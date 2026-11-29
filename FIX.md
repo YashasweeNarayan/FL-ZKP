@@ -4149,3 +4149,52 @@ from the root set, reusing the per-coordinate sketch commitments
 `_weighted_commitment_sum`, and the existing Bulletproofs range proof.
 Same idea as the cosine-similarity validation in LZKSA / BPFL / Vespa.
 Not started; see chat for the cost estimate.
+
+## Brutal-review gap #2 (seed variance): 5-part seed-benchmark notebooks built (2026-11-29)
+
+Per "Create this notebook in 5 notebook with github tokens for checkpoints
+like before, including the seeds benchmark discussed." New generator
+`notebooks/_build_seed_benchmark_split_notebooks.py` ->
+`RUN_MVP_SEED_BENCHMARK_PART{1..5}.ipynb`.
+
+**Scope** (as recommended 2026-11-28): the headline matrix -- 4 clean + 4
+attack7 combos, 20 rounds, §6.2 traceability wired -- under seeds 1 and 2.
+The existing seed-0 runs (`-clean-traceability` / `-attack7-traceability`
+branches, all 8 complete) are the third seed, giving mean +/- std over 3
+seeds per cell. 16 runs, split 4/3/3/3/3. Run cells are reused verbatim
+from `_build_mvp_run_notebooks.py` (`run_cell` / `attack_run_cell`), with
+the eval/preserve helpers from `_build_final_grid_notebook.py` -- no new
+training or crypto code.
+
+**What a seed controls, stated plainly**: a new per-run seed cell sets
+`CFG['seed']` (data partition incl. FEMNIST writer assignment and the
+unseen-writer test set, bootstrap rng, attack7 `w_target`) and seeds
+python/NumPy/torch CPU+CUDA RNGs (model init, minibatch order); torch is
+re-seeded right before `model_cell` so init does not depend on RNG use in
+the dataset/ring cells. **Not** controlled: `Scalar.random()` key
+generation, hence VRF sampling -- so a seed is an independent draw of
+everything seedable, not a bit-exact replay. Checking this also showed that
+**no existing run in this project was ever torch-seeded** (no
+`manual_seed` anywhere in `fl/` or the generators before now); the seed-0
+runs seeded only the partition. They remain valid independent draws, under
+a slightly looser protocol -- to be said so in the paper.
+
+**Checkpoints**: 16 brand-new branches (`<clean branch>-clean-seed{1,2}`,
+`<attack7 branch>-seed{1,2}`) + distinct clone dirs; `git ls-remote`
+confirmed no `seed` branch existed on the remote beforehand; grep confirms
+these names appear only in the new files.
+
+**Runtime**: ~4.5-5.2 h/run (measured from the seed-0 runs' commit
+timestamps), so ~14-21 h per part -- more than one Kaggle session. Resume is
+automatic (re-run all cells; finished runs restore at round 19 and exit).
+Known limitation, pre-existing in every notebook here: the in-notebook
+`traceability_log` covers only the current session; after a resume the
+full flagging record must come from the checkpoint's
+`evidence_newly_flagged` history (same extraction method as 2026-11-28).
+
+**Verification**: all 5 valid JSON, zero syntax errors (magic lines
+blanked to `pass`), 16 unique branches/dirs, `pytest -q` 194 passed /
+9 skipped unchanged. Personalized copies (real PAT, `/kaggle/working`
+clone dirs): token count per part = run count (4/3/3/3/3), zero `getpass(`
+left, full token absent from both repo clones -- delivered by file
+transfer, NOT committed. **Not yet run.**
