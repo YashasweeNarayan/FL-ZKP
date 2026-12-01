@@ -206,6 +206,13 @@ _opening_ring = list(ring)  # REPORTING-ONLY shrinking ring, for the H(T) curve 
                              # would need §6.4 committee/ring reconfiguration, out of scope here;
                              # see FIX.md's traceability-wiring entries for why).
 _n_opened_so_far = 0
+_opened_identity_checks = []  # (round, opened client index, was it a real attacker?) -- added 2026-12-01
+
+
+def _expected_attackers():
+    # CHEATER_CLIENT_IDX is set by every attack run cell; clean runs set it to []
+    # (or never define it). ring[i] is client i's public key (RING_CELL).
+    return set(globals().get("CHEATER_CLIENT_IDX") or [])
 
 
 def on_pseudonym_flagged(pseudonym_bytes, t_round, evidence_total, escrow_ciphertext, epoch, certificate):
@@ -229,10 +236,19 @@ def on_pseudonym_flagged(pseudonym_bytes, t_round, evidence_total, escrow_cipher
         _opening_ring, record = revoke(verdict, _opening_ring, epoch)
         _n_opened_so_far += 1
         entry["new_ring_size"] = record.new_ring_size
+        # End-to-end identity check (2026-12-01): which client did the committee
+        # actually de-anonymize, and is it one of the clients this run made malicious?
+        _opened_idx = next((i for i, pk in enumerate(ring) if pk == verdict.opened_pk), None)
+        _is_attacker = _opened_idx is not None and _opened_idx in _expected_attackers()
+        entry["opened_client_index"] = _opened_idx
+        entry["opened_is_attacker"] = _is_attacker
+        _opened_identity_checks.append((t_round, _opened_idx, _is_attacker))
         entry["residual_anonymity_bits"] = residual_anonymity_bits(len(ring), _n_opened_so_far)
         print(f"  round {t_round}: TRACEABILITY -- pseudonym {pseudonym_bytes.hex()[:12]}... OPENED "
               f"(evidence={evidence_total:.3f} > theta={certificate.theta:.3f}), "
               f"ring {len(ring)}->{record.new_ring_size}, H(T)={entry['residual_anonymity_bits']:.3f} bits")
+        print(f"  round {t_round}: IDENTITY CHECK -- opened identity is client {_opened_idx}: "
+              f"{'CORRECT (a real attacker)' if _is_attacker else 'WRONG (not an attacker -- false accusation)'}")
     else:
         entry["reason"] = verdict.reason
         print(f"  round {t_round}: TRACEABILITY -- pseudonym {pseudonym_bytes.hex()[:12]}... flagged but "

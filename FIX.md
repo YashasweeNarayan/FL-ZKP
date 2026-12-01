@@ -4249,3 +4249,43 @@ single runs with large round-to-round swings (the 30% cell moves 0.33 ->
 0.45 over its last six rounds, and the clean run finishes *below* the
 noise/scale cells), so only the 30% drop is clearly outside noise. The
 earlier "<= 0.6 pp" statement holds for tiny_cnn+MNIST only.
+
+## Live end-to-end identity check added to the opening handler (2026-12-01)
+
+**Why it was missing.** Every notebook's `OPENING_HANDLER_CELL` logged
+whether an opening *succeeded* (`verdict.opened`) and the ring shrinking,
+but never compared the de-anonymized key (`verdict.opened_pk`) with the
+clients the run had made malicious. Nobody asserted it -- an oversight,
+not a design limit. The only identity check that existed
+(`RUN_ATTACKS.ipynb`'s opening gate) escrows the key by hand, not from a
+live round. So "the traced client is the attacker" was verified link by
+link in unit tests, never in a live run.
+
+**Fix.** The handler now looks up which ring index the opened key belongs
+to (`ring[i]` is client i's key, as built by `RING_CELL`) and whether
+that index is in `CHEATER_CLIENT_IDX` (set by every attack run cell;
+empty in clean runs). Each opening prints `IDENTITY CHECK -- opened
+identity is client k: CORRECT (a real attacker)` or `WRONG (... false
+accusation)`, stores `opened_client_index`/`opened_is_attacker` in the
+log entry, and appends to `_opened_identity_checks`. The seed-benchmark
+generator resets `CHEATER_CLIENT_IDX = []` in every seed cell, so a clean
+run after an attack run cannot inherit stale attacker indices, and its
+summary/JSON now report `identity correct = x/y` per run.
+
+**Tests.** New `tests/test_opening_identity_check_cell.py` executes the
+real handler cell source against a real DKG committee and real escrows:
+an opened attacker is reported as that attacker; an opened honest client
+is reported as a false accusation; in a clean run any opening counts as
+wrong. 3 passed (pure-Python backend). Default suite: 194 passed,
+10 skipped. All regenerated notebooks: zero syntax errors; every
+non-seed notebook's diff is additions only (the handler lines).
+`CASE1_IID_MNIST.ipynb` and `RUN_ATTACKS.ipynb` were NOT regenerated --
+their generators lack cells that were added to the notebooks by hand, and
+regenerating would have deleted them.
+
+**Coverage.** Applies to future sessions only; completed runs are not
+re-checkable (opened keys were never persisted). Re-running seed Parts 1
+and 2 to resume their stalled runs gives the first live evidence: after a
+resume the attackers are re-flagged and re-opened (see the 2026-12-01
+resume note), so `case1-small_resnet-attack7-seed1` will produce 7
+identity checks.

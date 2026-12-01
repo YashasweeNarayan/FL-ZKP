@@ -103,6 +103,7 @@ import numpy as np
 import torch
 SEED = {seed}
 CFG['seed'] = SEED
+CHEATER_CLIENT_IDX = []  # reset; an attack run cell sets the real list. Read by the opening handler's identity check.
 random.seed(SEED)
 np.random.seed(SEED)
 torch.manual_seed(SEED)
@@ -136,11 +137,14 @@ v3_{slug} = "n/a (no attackers)"
 # Preserve this run's results before the next run resets shared state.
 traceability_log_{slug} = list(traceability_log)
 n_opened_{slug} = _n_opened_so_far
+id_checks_{slug} = list(_opened_identity_checks)  # (round, opened client index, is a real attacker)
+n_id_correct_{slug} = sum(1 for _r, _i, _ok in id_checks_{slug} if _ok)
 n_rounds_{slug} = len(real_history)
 n_accepted_{slug} = sum(1 for h in real_history if not h['aborted'])
 acc_curve_{slug} = [h['eval']['acc'] for h in real_history if (not h.get('aborted')) and 'eval' in h]
 {attack_part}print(f"run preserved: {label} -- {{n_accepted_{slug}}}/{{n_rounds_{slug}}} rounds accepted, "
-      f"{{len(traceability_log_{slug})}} flagged, {{n_opened_{slug}}} opened, V3={{v3_{slug}}}")
+      f"{{len(traceability_log_{slug})}} flagged, {{n_opened_{slug}}} opened "
+      f"({{n_id_correct_{slug}}}/{{len(id_checks_{slug})}} opened identities are real attackers), V3={{v3_{slug}}}")
 """
 
 
@@ -197,14 +201,16 @@ def _summary_cell(part_num, indices):
         lines.append(
             f"print(f'{label}: headline={{headline_acc_{slug}:.4f}}, global_val={{val_acc_{slug}:.4f}}, "
             f"rounds accepted={{n_accepted_{slug}}}/{{n_rounds_{slug}}}, V3={{v3_{slug}}}, "
-            f"flagged={{len(traceability_log_{slug})}}, opened={{n_opened_{slug}}}')"
+            f"flagged={{len(traceability_log_{slug})}}, opened={{n_opened_{slug}}}, "
+            f"identity correct={{n_id_correct_{slug}}}/{{len(id_checks_{slug})}}')"
         )
         lines.append(
             f"_seed_results.append({{'seed': {seed}, 'kind': '{kind}', 'model': '{d['model']}', "
             f"'dataset': '{d['dataset_label']}', 'branch': '{branch}', "
             f"'headline_acc': headline_acc_{slug}, 'global_val_acc': val_acc_{slug}, "
             f"'acc_curve': acc_curve_{slug}, 'rounds': n_rounds_{slug}, 'accepted_rounds': n_accepted_{slug}, "
-            f"'v3': v3_{slug}, 'n_flagged': len(traceability_log_{slug}), 'n_opened': n_opened_{slug}}})"
+            f"'v3': v3_{slug}, 'n_flagged': len(traceability_log_{slug}), 'n_opened': n_opened_{slug}, "
+            f"'identity_checks': id_checks_{slug}}})"
         )
     lines += [
         "_out_dir = '/kaggle/working' if os.path.isdir('/kaggle/working') else '/content'",
