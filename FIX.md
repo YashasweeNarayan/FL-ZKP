@@ -4198,3 +4198,54 @@ blanked to `pass`), 16 unique branches/dirs, `pytest -q` 194 passed /
 clone dirs): token count per part = run count (4/3/3/3/3), zero `getpass(`
 left, full token absent from both repo clones -- delivered by file
 transfer, NOT committed. **Not yet run.**
+
+## Real Kaggle results: small_resnet+MNIST and small_resnet+FEMNIST baseline-attack grids, all 24 cells -- gap #4 fully closed (2026-12-01)
+
+User pasted the Kaggle logs for all 5 parts of both small_resnet grids
+(several sessions each, with resumes). Every printed number was then
+re-checked against the committed checkpoints on GitHub (same torch-free
+extraction as 2026-11-28): all 24 branches exist, all at `checkpoint:
+round 19`, 0 aborted rounds, no tracebacks or failed pushes in either log.
+
+| attack | small_resnet+MNIST V3 / first flagged / final acc | small_resnet+FEMNIST V3 / first flagged / final acc |
+|---|---|---|
+| Sign-flip 10% | FAIL / never / 0.9868 | FAIL / never / 0.6067 |
+| Sign-flip 20% | FAIL / never / 0.9805 | FAIL / never / 0.5815 |
+| Sign-flip 30% | FAIL / never / 0.9726 | FAIL / never / 0.4487 |
+| Gaussian noise 10/20/30% | PASS / round 0 (all) / 0.9887, 0.9898, 0.9882 | PASS / round 0 (all) / 0.6648, 0.6320, 0.7026 |
+| Scale-to-threshold 10/20/30% | PASS / round 0 (all) / 0.9906, 0.9885, 0.9878 | PASS / round 0 (all) / 0.7002, 0.6628, 0.6702 |
+| Low-and-slow 10/20/30% | PASS / round 0 (all) / 0.9881, 0.9890, 0.9878 | PASS / round 0 (all) / 0.6526, 0.6714, 0.6682 |
+
+Clean references (seed-0 `-clean-traceability` branches): small_resnet+MNIST
+0.9878, small_resnet+FEMNIST 0.5577. Same qualitative pattern as both
+tiny_cnn grids: sign-flip evades V3 and is never traced; every other attack
+is rejected by V3 and flagged in round 0, every fraction. **Gap #4 is now
+closed for all four model x dataset combos (48/48 cells).**
+
+**Two printed-table entries are resume artifacts, not real results**:
+FEMNIST scale-to-threshold 10% and MNIST low-and-slow 20% print
+`traced 0 / opened 0`, but both sessions resumed at round 19 and ran zero
+new rounds; the in-notebook `traceability_log` only covers the current
+session. Checkpoint history shows both flagged all attackers in round 0.
+
+**Resume side effect (pre-existing, affects every resumed run in this
+project)**: the same attackers get flagged/opened again in the first round
+after each resume (e.g. MNIST noise 10% flags at rounds 0 and 9; resumed
+at 8). Cause: `RING_CELL` regenerates client keys every session, so
+pseudonyms change, and ring membership is not stored in the checkpoint --
+the log shows `ring 50->49` again after a resume, i.e. clients opened in an
+earlier session are back in the ring. V3 still rejects them every round, so
+accuracy and V3 results are unaffected, but "opened" counts summed across
+sessions double-count (distinct attackers opened = n_cheaters in every
+cell), and a paper claim that an opened client stays excluded for the rest
+of a run only holds within one session. Report it as an
+experimental-harness limitation.
+
+**Sign-flip harm is larger on FEMNIST than the MNIST-only figure in the
+2026-11-28 entry**: tiny_cnn+FEMNIST clean 0.7811 vs sign-flip
+0.7632/0.7396/0.7304 (up to ~5 pp); small_resnet+FEMNIST clean 0.5577 vs
+0.6067/0.5815/0.4487 at 10/20/30%. The small_resnet+FEMNIST numbers are
+single runs with large round-to-round swings (the 30% cell moves 0.33 ->
+0.45 over its last six rounds, and the clean run finishes *below* the
+noise/scale cells), so only the 30% drop is clearly outside noise. The
+earlier "<= 0.6 pp" statement holds for tiny_cnn+MNIST only.
