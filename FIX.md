@@ -4289,3 +4289,37 @@ and 2 to resume their stalled runs gives the first live evidence: after a
 resume the attackers are re-flagged and re-opened (see the 2026-12-01
 resume note), so `case1-small_resnet-attack7-seed1` will produce 7
 identity checks.
+
+## Seed-3 headline runs: 8 single-run notebooks with live identity verification (2026-12-02)
+
+New generator `notebooks/_build_seed3_identity_notebooks.py` ->
+`RUN_MVP_SEED3_{CLEAN,ATTACK7}_{TINY_CNN,SMALL_RESNET}_{MNIST,FEMNIST}.ipynb`:
+the 8 headline runs (50 clients, 20 rounds, traceability wired) under seed 3,
+one run per notebook so each fits one Kaggle session with no resume.
+Purpose: a third seed under the fully-seeded protocol (headline table =
+mean +/- std over seeds 1-3, seed 0 in the appendix) and live end-to-end
+identity evidence on all four combos.
+
+Reuses every cell from the seed-benchmark generator (same seed cell,
+dataset/ring/opening-handler/model/checkpoint/run/eval cells) plus three
+new cells: a session marker recording `resume_from`; a results JSON
+(`_results/seed3_<slug>.json`: accuracy curve, V3, every opening with the
+de-anonymized client index and whether it is a real attacker) committed
+and pushed to the run's own branch; and a verification cell. Attack7 PASS
+requires: 20 rounds, no aborts, V3 PASS, every opening names a real
+attacker, all 7 attackers opened, nobody opened twice. Clean PASS requires:
+nobody flagged, nobody de-anonymized. A resumed session reports RESUMED,
+never PASS, because a resume regenerates keys and re-opens earlier
+openings. A FAIL raises.
+
+Verified: 8 valid notebooks, zero syntax errors, 8 unique branches
+(`...-clean-seed3`, `...-attack7-seed3`, none on the remote beforehand);
+results and verification cells exercised against a mock namespace (PASS
+paths for clean and attack7, and a planted wrong opening correctly FAILs);
+default suite 194 passed / 10 skipped. Personalized real-PAT copies
+delivered by file transfer, not committed. **Not yet run.**
+
+Sign-flip: kept as a stated limitation for this submission (decision
+2026-12-02). A ZK direction check would add a new verifier, so every
+headline, grid and overhead run would need repeating for the results to
+describe one system -- out of scope for this paper; listed as future work.
