@@ -1,0 +1,92 @@
+{
+ "seed": 3,
+ "kind": "attack7",
+ "model": "tiny_cnn",
+ "dataset": "MNIST",
+ "branch": "colab-checkpoints-case1-tiny_cnn-attack7-seed3",
+ "n_clients": 50,
+ "rounds_in_history": 20,
+ "accepted_rounds": 20,
+ "resumed_from_round": 15,
+ "attacker_client_indices": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "v3": "PASS",
+ "acc_curve": [
+  0.9478,
+  0.9601,
+  0.9646,
+  0.9707,
+  0.9731,
+  0.9746,
+  0.9768,
+  0.978,
+  0.9789,
+  0.9799,
+  0.981,
+  0.9817,
+  0.9826,
+  0.9829,
+  0.9838,
+  0.9838,
+  0.9845,
+  0.984,
+  0.9846,
+  0.9847
+ ],
+ "headline_acc": 0.9847,
+ "global_val_acc": 0.9811924769907964,
+ "n_flagged_this_session": 7,
+ "openings": [
+  {
+   "round": 16,
+   "opened_client_index": 0,
+   "is_real_attacker": true
+  },
+  {
+   "round": 16,
+   "opened_client_index": 1,
+   "is_real_attacker": true
+  },
+  {
+   "round": 16,
+   "opened_client_index": 2,
+   "is_real_attacker": true
+  },
+  {
+   "round": 16,
+   "opened_client_index": 3,
+   "is_real_attacker": true
+  },
+  {
+   "round": 16,
+   "opened_client_index": 4,
+   "is_real_attacker": true
+  },
+  {
+   "round": 16,
+   "opened_client_index": 5,
+   "is_real_attacker": true
+  },
+  {
+   "round": 16,
+   "opened_client_index": 6,
+   "is_real_attacker": true
+  }
+ ],
+ "distinct_opened_clients": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ]
+}
