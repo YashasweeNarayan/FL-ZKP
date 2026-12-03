@@ -7,7 +7,7 @@
  "n_clients": 50,
  "rounds_in_history": 20,
  "accepted_rounds": 20,
- "resumed_from_round": 14,
+ "resumed_from_round": 19,
  "attacker_client_indices": [],
  "v3": "n/a (no attackers)",
  "acc_curve": [
