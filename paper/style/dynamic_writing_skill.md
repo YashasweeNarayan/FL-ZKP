@@ -92,7 +92,7 @@ Why sign-flip passes (norm invariance) and why robust aggregators complement the
 Do not: extend claims beyond the measured configurations.
 
 ### Limitations and Threats to Validity (Section 9)
-DP disabled; norm-only evidence; sign-flip; ≈4·B_t cap; sampling disjunction not enforced; PLONK not implemented; mixnet not in measured pipeline; small models; 20 rounds; single overhead configuration; resume re-keying; no formal proofs.
+DP disabled; norm-only evidence; sign-flip; sampling disjunction not enforced; mixnet not in measured pipeline; small models; 20 rounds; single overhead configuration; resume re-keying; no formal proofs.
 
 ### Conclusion (Section 10)
 One to two paragraphs: problem, design, measured findings, main limitation, one concrete next step.
