@@ -1,0 +1,463 @@
+{
+ "environment": {
+  "python": "3.13.16",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 4,
+  "group_backend": "rbcl",
+  "cuda": true,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ]
+ },
+ "config": {
+  "reps": 20,
+  "ring_size": 50,
+  "range_bits": [
+   16,
+   32,
+   64
+  ],
+  "sketch_ms": [
+   1024,
+   2048,
+   4096,
+   8192,
+   16384
+  ],
+  "n_c": 10,
+  "t": 7,
+  "ring_sizes": [
+   10,
+   25,
+   50,
+   100,
+   200
+  ],
+  "wrap_tests": [
+   8,
+   40
+  ],
+  "wrap_model_dim": 20586
+ },
+ "results": {
+  "pedersen_commit": {
+   "median_ms": 0.11361949998445198,
+   "q1_ms": 0.11168850001297415,
+   "q3_ms": 0.11901574998773867,
+   "reps": 20
+  },
+  "ring_sign": {
+   "median_ms": 21.1321569999825,
+   "q1_ms": 20.8094317499814,
+   "q3_ms": 21.261089999995875,
+   "reps": 20,
+   "bytes": 3264,
+   "ring_size": 50
+  },
+  "ring_verify": {
+   "median_ms": 21.039765999972815,
+   "q1_ms": 20.739080750018957,
+   "q3_ms": 21.3922917499616,
+   "reps": 20
+  },
+  "ring_scaling": {
+   "10": {
+    "sign": {
+     "median_ms": 4.087164999987181,
+     "q1_ms": 4.075099000004911,
+     "q3_ms": 5.3174960000319516,
+     "reps": 5
+    },
+    "verify": {
+     "median_ms": 4.660665000017161,
+     "q1_ms": 4.429156499980991,
+     "q3_ms": 4.8174124999889045,
+     "reps": 5
+    },
+    "bytes": 704
+   },
+   "25": {
+    "sign": {
+     "median_ms": 10.56913299998996,
+     "q1_ms": 10.368474999978616,
+     "q3_ms": 10.723983499985934,
+     "reps": 5
+    },
+    "verify": {
+     "median_ms": 10.369760000003225,
+     "q1_ms": 10.325250500045513,
+     "q3_ms": 10.483386499998915,
+     "reps": 5
+    },
+    "bytes": 1664
+   },
+   "50": {
+    "sign": {
+     "median_ms": 21.343472000012298,
+     "q1_ms": 21.120772500012208,
+     "q3_ms": 22.00251749999893,
+     "reps": 5
+    },
+    "verify": {
+     "median_ms": 21.464616000002934,
+     "q1_ms": 20.838826000016297,
+     "q3_ms": 21.56475099999966,
+     "reps": 5
+    },
+    "bytes": 3264
+   },
+   "100": {
+    "sign": {
+     "median_ms": 42.65505899996924,
+     "q1_ms": 41.71722999998906,
+     "q3_ms": 42.784562500003176,
+     "reps": 5
+    },
+    "verify": {
+     "median_ms": 41.9643029999861,
+     "q1_ms": 41.744210499985,
+     "q3_ms": 42.1569664999879,
+     "reps": 5
+    },
+    "bytes": 6464
+   },
+   "200": {
+    "sign": {
+     "median_ms": 87.22584200000938,
+     "q1_ms": 84.67514949995802,
+     "q3_ms": 87.68078599999285,
+     "reps": 5
+    },
+    "verify": {
+     "median_ms": 83.98463100002118,
+     "q1_ms": 83.76920899999618,
+     "q3_ms": 84.36872149999886,
+     "reps": 5
+    },
+    "bytes": 12864
+   }
+  },
+  "vrf_eval": {
+   "median_ms": 0.3969025000287729,
+   "q1_ms": 0.38896050000403193,
+   "q3_ms": 0.46894100000827166,
+   "reps": 20,
+   "bytes": 160
+  },
+  "vrf_verify": {
+   "median_ms": 0.3511125000272841,
+   "q1_ms": 0.34755925000240495,
+   "q3_ms": 0.35699024996915796,
+   "reps": 20
+  },
+  "rcons_prove": {
+   "median_ms": 0.44031450002535166,
+   "q1_ms": 0.43495025002471266,
+   "q3_ms": 0.44631950004259124,
+   "reps": 20,
+   "bytes": 192
+  },
+  "rcons_verify": {
+   "median_ms": 0.7670084999631399,
+   "q1_ms": 0.763762500000098,
+   "q3_ms": 0.7699510000094278,
+   "reps": 20
+  },
+  "dkg_total": {
+   "median_ms": 609.0348554999991,
+   "q1_ms": 520.8600944999944,
+   "q3_ms": 644.4602999999773,
+   "reps": 4,
+   "n_c": 10,
+   "t": 7
+  },
+  "escrow_encrypt": {
+   "median_ms": 0.11134300004300712,
+   "q1_ms": 0.10996874999591455,
+   "q3_ms": 0.11934374997224495,
+   "reps": 20,
+   "bytes": 64
+  },
+  "opening_partial": {
+   "median_ms": 0.3677075000325658,
+   "q1_ms": 0.36414924998950937,
+   "q3_ms": 0.3738817499936431,
+   "reps": 20,
+   "bytes": 129
+  },
+  "opening_partial_verify": {
+   "median_ms": 0.3297030000055656,
+   "q1_ms": 0.32663625000850516,
+   "q3_ms": 0.33813724999731676,
+   "reps": 20
+  },
+  "opening_combine": {
+   "median_ms": 0.622620999990886,
+   "q1_ms": 0.6184000000075685,
+   "q3_ms": 0.6246419999484942,
+   "reps": 20
+  },
+  "reshare_total": {
+   "median_ms": 323.42866499999445,
+   "q1_ms": 300.36474475001285,
+   "q3_ms": 366.8266047499742,
+   "reps": 4
+  },
+  "range_proof": {
+   "16": {
+    "prove": {
+     "median_ms": 6.819222999979502,
+     "q1_ms": 6.7669285000135915,
+     "q3_ms": 6.961634999981925,
+     "reps": 20
+    },
+    "verify": {
+     "median_ms": 5.358967500001199,
+     "q1_ms": 5.215752749990088,
+     "q3_ms": 5.487431750040628,
+     "reps": 20
+    },
+    "bytes": 3073
+   },
+   "32": {
+    "prove": {
+     "median_ms": 13.656001500010007,
+     "q1_ms": 13.415005499993526,
+     "q3_ms": 14.793424749967699,
+     "reps": 20
+    },
+    "verify": {
+     "median_ms": 10.972376999973221,
+     "q1_ms": 10.553804749974915,
+     "q3_ms": 11.342641749962468,
+     "reps": 20
+    },
+    "bytes": 6145
+   },
+   "64": {
+    "prove": {
+     "median_ms": 27.281730499993273,
+     "q1_ms": 26.89600300001871,
+     "q3_ms": 28.228949249992752,
+     "reps": 20
+    },
+    "verify": {
+     "median_ms": 21.622997999998006,
+     "q1_ms": 21.15874500003656,
+     "q3_ms": 23.30802999996706,
+     "reps": 20
+    },
+    "bytes": 12289
+   }
+  },
+  "sketch_norm_proof": {
+   "1024": {
+    "prove": {
+     "median_ms": 770.1353255000072,
+     "q1_ms": 761.4975019999974,
+     "q3_ms": 778.7731490000169,
+     "reps": 2
+    },
+    "verify": {
+     "median_ms": 473.1559534999974,
+     "q1_ms": 472.27348600000596,
+     "q3_ms": 474.03842099998883,
+     "reps": 2
+    },
+    "bytes": 229415,
+    "bytes_per_coordinate": 224.0380859375
+   },
+   "2048": {
+    "prove": {
+     "median_ms": 1558.3816879999972,
+     "q1_ms": 1546.9615879999878,
+     "q3_ms": 1569.8017880000066,
+     "reps": 2
+    },
+    "verify": {
+     "median_ms": 946.966046,
+     "q1_ms": 944.6490599999606,
+     "q3_ms": 949.2830320000394,
+     "reps": 2
+    },
+    "bytes": 458791,
+    "bytes_per_coordinate": 224.01904296875
+   },
+   "4096": {
+    "prove": {
+     "median_ms": 3124.786724000018,
+     "q1_ms": 3057.5252410000076,
+     "q3_ms": 3192.0482070000276,
+     "reps": 2
+    },
+    "verify": {
+     "median_ms": 1906.317965000028,
+     "q1_ms": 1870.817645000045,
+     "q3_ms": 1941.8182850000107,
+     "reps": 2
+    },
+    "bytes": 917543,
+    "bytes_per_coordinate": 224.009521484375
+   },
+   "8192": {
+    "prove": {
+     "median_ms": 6232.771310499998,
+     "q1_ms": 6148.634642999979,
+     "q3_ms": 6316.9079780000175,
+     "reps": 2
+    },
+    "verify": {
+     "median_ms": 3769.527535000009,
+     "q1_ms": 3753.3700870000075,
+     "q3_ms": 3785.68498300001,
+     "reps": 2
+    },
+    "bytes": 1835047,
+    "bytes_per_coordinate": 224.0047607421875
+   },
+   "16384": {
+    "prove": {
+     "median_ms": 12354.086965499959,
+     "q1_ms": 12237.694707999935,
+     "q3_ms": 12470.479222999984,
+     "reps": 2
+    },
+    "verify": {
+     "median_ms": 7540.870888500023,
+     "q1_ms": 7504.646382000033,
+     "q3_ms": 7577.095395000015,
+     "reps": 2
+    },
+    "bytes": 3670055,
+    "bytes_per_coordinate": 224.00238037109375
+   }
+  },
+  "wraparound": {
+   "8": {
+    "prove": {
+     "median_ms": 324.7705280000446,
+     "q1_ms": 324.7705280000446,
+     "q3_ms": 324.7705280000446,
+     "reps": 1
+    },
+    "verify": {
+     "median_ms": 5800.512225000034,
+     "q1_ms": 5800.512225000034,
+     "q3_ms": 5800.512225000034,
+     "reps": 1
+    },
+    "bytes": 65032,
+    "n_bits": 42,
+    "m": 8192,
+    "soundness_bits_per_attempt": 8
+   },
+   "40": {
+    "prove": {
+     "median_ms": 1626.4222940000082,
+     "q1_ms": 1626.4222940000082,
+     "q3_ms": 1626.4222940000082,
+     "reps": 1
+    },
+    "verify": {
+     "median_ms": 28908.823068999936,
+     "q1_ms": 28908.823068999936,
+     "q3_ms": 28908.823068999936,
+     "reps": 1
+    },
+    "bytes": 325160,
+    "n_bits": 42,
+    "m": 8192,
+    "soundness_bits_per_attempt": 40
+   }
+  }
+ },
+ "hardware": {
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 4,
+  "python": "3.13.16",
+  "group_backend": "rbcl"
+ },
+ "analytical_comparison": {
+  "range_proof": [
+   {
+    "n_bits": 16,
+    "ours_sigma": 3072,
+    "bulletproofs": 544,
+    "plonk_bn254": 480,
+    "groth16_bn254": 128
+   },
+   {
+    "n_bits": 32,
+    "ours_sigma": 6144,
+    "bulletproofs": 608,
+    "plonk_bn254": 480,
+    "groth16_bn254": 128
+   },
+   {
+    "n_bits": 64,
+    "ours_sigma": 12288,
+    "bulletproofs": 672,
+    "plonk_bn254": 480,
+    "groth16_bn254": 128
+   }
+  ],
+  "norm_proof": [
+   {
+    "m": 1024,
+    "ours_sigma": 229416,
+    "bulletproofs_circuit_plus_range": 34560,
+    "plonk_bn254_lower_bound": 33248,
+    "plonk_bls12_381_lower_bound": 33392,
+    "groth16_bn254_lower_bound": 32896,
+    "groth16_bls12_381_lower_bound": 32960,
+    "kept_commitments": 32768
+   },
+   {
+    "m": 2048,
+    "ours_sigma": 458792,
+    "bulletproofs_circuit_plus_range": 67392,
+    "plonk_bn254_lower_bound": 66016,
+    "plonk_bls12_381_lower_bound": 66160,
+    "groth16_bn254_lower_bound": 65664,
+    "groth16_bls12_381_lower_bound": 65728,
+    "kept_commitments": 65536
+   },
+   {
+    "m": 4096,
+    "ours_sigma": 917544,
+    "bulletproofs_circuit_plus_range": 132992,
+    "plonk_bn254_lower_bound": 131552,
+    "plonk_bls12_381_lower_bound": 131696,
+    "groth16_bn254_lower_bound": 131200,
+    "groth16_bls12_381_lower_bound": 131264,
+    "kept_commitments": 131072
+   },
+   {
+    "m": 8192,
+    "ours_sigma": 1835048,
+    "bulletproofs_circuit_plus_range": 264128,
+    "plonk_bn254_lower_bound": 262624,
+    "plonk_bls12_381_lower_bound": 262768,
+    "groth16_bn254_lower_bound": 262272,
+    "groth16_bls12_381_lower_bound": 262336,
+    "kept_commitments": 262144
+   },
+   {
+    "m": 16384,
+    "ours_sigma": 3670056,
+    "bulletproofs_circuit_plus_range": 526336,
+    "plonk_bn254_lower_bound": 524768,
+    "plonk_bls12_381_lower_bound": 524912,
+    "groth16_bn254_lower_bound": 524416,
+    "groth16_bls12_381_lower_bound": 524480,
+    "kept_commitments": 524288
+   }
+  ]
+ }
+}
