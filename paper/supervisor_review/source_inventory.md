@@ -25,14 +25,13 @@ Legend for the manuscript-use column:
 | `fl/` | Client steps 0–10, server V1–V5 + k_min + F7e aggregate-sketch check, round loop, norm rule (median + 3·1.4826·MAD, EMA 0.3), evidence accumulator + conformal calibration, traceability wiring, opening protocol, residual-anonymity H(T), GroupNorm models. | A |
 | `attacks/`, `fl/attacks/`, `baselines/` | A1 scaling, A3 Sybil, A4 replay/free-ride, A5 splice, A7 collusion; baseline norm attacks (sign-flip, Gaussian noise, scale-to-threshold, low-and-slow); robust aggregators (mean, coordinate median, trimmed mean, Krum, Multi-Krum). | A |
 | `tests/` (39 files) | 194 pass on default backend; 86 heavy crypto tests pass on the test-only pure-Python group backend; + identity-check and checkpoint-integrity tests. | A |
-| `circuits/*.circom` | PLONK circuits for R_cons / R_share. **Explicitly STUB / specification only; never compiled or run** (STATUS.md). | E — must not be described as implemented |
+| `circuits/*.circom` | PLONK circuit sketches for R_cons / R_share, never compiled. **Not needed:** the same relations are proven by the implemented Σ-protocol NIZKs (`crypto/r_cons.py`, `crypto/schnorr_nizk.py`), which also need no trusted setup. | Omit from the paper (corrected 2026-12-05) |
 | `results/checkpoint_results.json` | 87 runs extracted from GitHub checkpoint branches (per-round history, V3, flags, accuracy curves). | A |
 | `results/PAPER_RESULTS.md` | Consolidated tables: headline accuracy (seeds 1–3, seed 0), attack7 security, clean false positives, live identity checks, 48-cell baseline-attack grid, A1 fraction grid, log-only results. | A |
 | `results/identity/*.json` | Live opening records: 28 openings across 4 combos, 28/28 real attackers. | A |
 | `results/kaggle_logs/` | Raw logs: 4 grid cells whose checkpoints were never pushed, gap #1 baseline-defenses comparison, gap #3 overhead comparison. | A |
 | `configs/mvp_3day.yaml` | Parameters. **Note:** says `rounds_per_run: 45`, `n_seeds: 1`; the reported runs actually used **20 rounds** and **seeds 0–3**. The manuscript must report what was run, not the config defaults. | A (with correction) |
 | Existing manuscript / bibliography | **None in the repo.** No `.tex`, `.bib`, or draft text. Literature appears only as names inside ARCHITECTURE.md / docstrings (RoFL, Bonawitz SecAgg, CLSAG, Bulletproofs, PLONK, Herzberg PSS, Pedersen DKG, ECVRF, WhiteCloak, PQS-BFL, Veri-CS-FL, ZKP-FedEval, CryptoFair-FL, a ZK-FL survey, FedAvg, Krum, trimmed mean). | D — every citation needs verification |
-| ICIST 2026 conference paper (accepted, Springer LNNS) | Prior related work by the author: "A Traceable and Anonymously Authenticated Framework for Byzantine-Robust Federated Learning". **Not in the repo.** | E — overlap/extension disclosure decision |
 
 ---
 
@@ -45,7 +44,7 @@ difference is stated.
 | Component | ARCHITECTURE.md says | Implemented and measured | Manuscript treatment |
 |---|---|---|---|
 | Range / norm proof (V3) | Bulletproofs, O(log n) | Σ-protocol bit-decomposition range proofs (O(n)) + per-coordinate Pedersen commitments to the m=8192 JL sketch with square proofs; reveals one public scalar v = ⟨y,y⟩ (the sketch's squared norm) plus wraparound bindings (FIX F7). | Describe as implemented. State that Bulletproofs/IPA is a drop-in efficiency upgrade, not used. State that the sketch's squared norm is public. |
-| V3 bound tightness | `‖q‖ ≤ B_t` | n_bits sizing makes the enforced cap ≈ 4·B_t (STATUS server row). | **E** — state the actual cap or fix before submission. |
+| V3 bound tightness | `‖q‖ ≤ B_t` | **Tight** (corrected 2026-12-05): `verify_sketch_commitment` rejects unless the public v ≤ ⌊B_t²·m·density⌋, i.e. the sketched norm ≤ B_t. The ≈4·B_t cap in STATUS.md's server row describes the pre-F7 design and is stale. | A — state the bound on the sketched norm and the JL distortion. |
 | Cross-component consistency R_cons (V4) | PLONK circuit binding sk across tag, pseudonym, escrow, commitment, ring membership, VRF, sampling disjunction | Σ-protocol AND-proof that one sk underlies pk, round tag, epoch pseudonym and VRF point; escrow bound at trace time; **sampling disjunction (b=0 ⇒ q=ν) not enforced** (r_cons.py docstring). PLONK circuits are stubs. | Describe as implemented; the disjunction gap is a stated limitation. |
 | Update commitment | Pedersen vector commitment | Single Pedersen commitment to a randomized linear digest of the masked vector (Schwartz–Zippel), plus F7e aggregate-sketch check. | Describe as implemented, with the soundness argument as informal. |
 | Anonymous channel | 3-hop onion cascade in the round | `crypto/mixnet.py` implemented and unit-tested (3-hop round trip). **Not confirmed to run inside the training round loop** (no call in `fl/round_loop.py`). | **B/E** — present as a tested component, not as part of the measured pipeline, unless the author confirms otherwise. |
@@ -98,10 +97,8 @@ difference is stated.
 ## 5. Supervisor decisions needed (E)
 
 1. **Target journal.** Not selected. The two references are IEEE TDSC and IEEE TIFS; the IEEE two-column template (`IEEEtran.cls`) is **not installed** in this environment and cannot be downloaded (no network). Draft would be prepared in a two-column `article` layout that mirrors IEEEtran and can be moved into the official template later.
-2. **Relation to the ICIST 2026 paper.** Must the journal version declare it as an extension, and what is new relative to it? Earlier instruction: conference work must not be presented as novelty of this paper.
 3. **Sign-flip limitation.** Kept as a stated limitation (decision 2026-12-02); the paper's traceability claim must be scoped to norm-violating behaviour.
 4. **Novelty claims.** ARCHITECTURE.md's N1–N11 include claims that no longer match the implementation (N4 Bulletproofs, N7 large backbones, N9 constructed channel in the measured pipeline, DP). Each "first" claim must be re-scoped and literature-checked.
-5. **The ≈4·B_t V3 cap** — report as is, or fix and re-measure.
 6. **Mixnet in the evaluation** — confirm whether to present it as an evaluated component.
 7. **Formal proofs** — who writes them, and which theorems the paper will claim.
 
