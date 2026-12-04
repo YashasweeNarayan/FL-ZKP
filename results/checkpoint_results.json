@@ -1,15 +1,15 @@
 [
  {
   "branch": "colab-checkpoints-case1-small_resnet-attack7-seed1",
-  "checkpoint_round": 13,
-  "rounds_in_history": 14,
+  "checkpoint_round": 19,
+  "rounds_in_history": 20,
   "history_consistent": true,
   "aborted_rounds": 0,
   "n_attackers": 7,
   "v3": "PASS",
   "first_flag_round": 0,
-  "flag_events": 7,
-  "final_acc": 0.9836,
+  "flag_events": 14,
+  "final_acc": 0.9888,
   "acc_curve": [
    0.5695,
    0.8524,
@@ -24,7 +24,13 @@
    0.9811,
    0.9809,
    0.9832,
-   0.9836
+   0.9836,
+   0.9833,
+   0.9851,
+   0.9849,
+   0.9873,
+   0.9875,
+   0.9888
   ]
  },
  {
@@ -641,15 +647,15 @@
  },
  {
   "branch": "colab-checkpoints-case1-small_resnet-clean-seed3",
-  "checkpoint_round": 17,
-  "rounds_in_history": 18,
+  "checkpoint_round": 19,
+  "rounds_in_history": 20,
   "history_consistent": true,
   "aborted_rounds": 0,
   "n_attackers": 0,
   "v3": null,
   "first_flag_round": null,
   "flag_events": 0,
-  "final_acc": 0.9862,
+  "final_acc": 0.9873,
   "acc_curve": [
    0.7141,
    0.8741,
@@ -668,7 +674,9 @@
    0.9833,
    0.9843,
    0.986,
-   0.9862
+   0.9862,
+   0.9871,
+   0.9873
   ]
  },
  {
@@ -1614,15 +1622,15 @@
  },
  {
   "branch": "colab-checkpoints-case2-small_resnet-attack7-seed3",
-  "checkpoint_round": 18,
-  "rounds_in_history": 19,
+  "checkpoint_round": 19,
+  "rounds_in_history": 20,
   "history_consistent": true,
   "aborted_rounds": 0,
   "n_attackers": 7,
   "v3": "PASS",
   "first_flag_round": 0,
-  "flag_events": 21,
-  "final_acc": 0.6225240601827283,
+  "flag_events": 28,
+  "final_acc": 0.6463906140187318,
   "acc_curve": [
    0.049497282024067356,
    0.05808866768979217,
@@ -1642,7 +1650,8 @@
    0.5177349722465254,
    0.5765120982200485,
    0.6034049999282856,
-   0.6225240601827283
+   0.6225240601827283,
+   0.6463906140187318
   ]
  },
  {
@@ -2123,21 +2132,36 @@
  },
  {
   "branch": "colab-checkpoints-case2-small_resnet-clean-seed1",
-  "checkpoint_round": 4,
-  "rounds_in_history": 5,
+  "checkpoint_round": 19,
+  "rounds_in_history": 20,
   "history_consistent": true,
   "aborted_rounds": 0,
   "n_attackers": 0,
   "v3": null,
   "first_flag_round": null,
   "flag_events": 0,
-  "final_acc": 0.17510834829050476,
+  "final_acc": 0.6868187190824323,
   "acc_curve": [
    0.05178829400691678,
    0.07412920077631367,
    0.11978870259306279,
    0.15246100191159948,
-   0.17510834829050476
+   0.17510834829050476,
+   0.2258022151206059,
+   0.22399276218827066,
+   0.35446307402705424,
+   0.3754177063724846,
+   0.4336120474543624,
+   0.48907761677537975,
+   0.5279516700958719,
+   0.5204803805688103,
+   0.551620481839805,
+   0.586992368194487,
+   0.6052620058661297,
+   0.6580571728757169,
+   0.6483532519079513,
+   0.6590056764289571,
+   0.6868187190824323
   ]
  },
  {
@@ -2176,15 +2200,15 @@
  },
  {
   "branch": "colab-checkpoints-case2-small_resnet-clean-seed3",
-  "checkpoint_round": 17,
-  "rounds_in_history": 18,
+  "checkpoint_round": 19,
+  "rounds_in_history": 20,
   "history_consistent": true,
   "aborted_rounds": 0,
   "n_attackers": 0,
   "v3": null,
   "first_flag_round": null,
   "flag_events": 0,
-  "final_acc": 0.6211758293770887,
+  "final_acc": 0.6539779980206825,
   "acc_curve": [
    0.05314037377547654,
    0.0834468811405459,
@@ -2203,7 +2227,9 @@
    0.5653389939903329,
    0.5973666470647294,
    0.6142051892543137,
-   0.6211758293770887
+   0.6211758293770887,
+   0.6382295147803387,
+   0.6539779980206825
   ]
  },
  {

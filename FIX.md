@@ -4374,3 +4374,18 @@ seed 1 case2-small_resnet-clean (5/20), seed 3 case1-small_resnet-clean
 (18/20), seed 3 case2-small_resnet-clean (18/20), seed 3
 case2-small_resnet-attack7 (19/20). Everything else needed for the paper
 is complete and on GitHub.
+
+## Re-audit after the last 5 runs: every paper result complete and on GitHub (2026-12-05)
+
+Re-fetched all 24 seed branches and re-extracted every checkpoint. All 24
+seed runs (seeds 1-3 x 4 combos x clean/attack7) have 20 rounds, a
+history consistent with the checkpoint round, and 0 aborted rounds.
+Headline mean +/- std over seeds 1-3 is now complete for all four combos
+(`results/PAPER_RESULTS.md` section 1). Attack7: V3 PASS and all
+attackers flagged in round 0 in all 16 runs (seeds 0-3). Clean: 0 of 16
+runs flagged anyone. Live identity checks: 4/4 combos, 28 openings, every
+one a real attacker (7 of 7 per combo); small_resnet+FEMNIST came from the
+resumed seed-3 run (results commit 2daaf30). Section 8 "Still pending":
+nothing. Note for the appendix: small_resnet+FEMNIST seed 0 (clean 0.5577)
+sits well below seeds 1-3 (0.6868/0.6918/0.6540) -- consistent with that
+combo's large run-to-run variance and with seed 0's looser seeding.
