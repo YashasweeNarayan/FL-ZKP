@@ -27,10 +27,11 @@ from crypto.elgamal_threshold import encrypt as elgamal_encrypt
 from crypto.clsag import sign as clsag_sign, h_p as clsag_h_p
 from crypto.sketch import TorchSketchProjector  # GPU/torch (STATUS.md TODO #3); SketchProjector (NumPy) is the correctness reference used by tests, not the real training path
 from crypto.rangeproof import prove_range, recompose_commitment
-from crypto.r_cons import prove_identity_binding
+from crypto.r_cons import prove_consistency, rcons_transcript
+from crypto.ristretto import Scalar as _Scalar
 from crypto.vector_commit import weighted_digest
 from crypto.norm_proof import (
-    commit_sketch, subset_sum_challenge, wraparound_window, prove_wraparound_binding,
+    commit_sketch, subset_sum_challenge, wraparound_seed, wraparound_window, prove_wraparound_binding,
     mask_blinding_vector,
 )
 from crypto.secagg import pairwise_round_seed
@@ -71,6 +72,7 @@ class ClientSubmissionPhase1:
     _secret_q: np.ndarray = field(repr=False, default=None)   # q_k, kept until phase 2
     _secret_blinding: Scalar = field(repr=False, default=None)  # r_k, revealed only after acceptance
     _secret_masked_vector: np.ndarray = field(repr=False, default=None)  # q_k + m_k
+    _secret_escrow_ephemeral: Scalar = field(repr=False, default=None)  # e in tau_k = Enc(PK_trace, pk; e); needed for R_cons, never sent
 
 
 @dataclass
@@ -91,7 +93,7 @@ class ClientSubmissionPhase2:
                                       # sketch_commitment.y_commitments under that test's weights
     wraparound_range_proofs: list    # list[RangeProof] -- NO aggregate_blinding on the submission,
                                       # see round_step_phase2's comment on why revealing it would leak
-    identity_binding_proof: object   # R_cons AND-proof
+    identity_binding_proof: object   # R_cons consistency proof (crypto.r_cons.RConsProof): escrow encrypts the signer's key; no pk on the wire
     masked_y_blindings: list = field(default=None)   # FIX.md F7e: rho_{k,i} = r_{k,i} + pairwise masks (mod L).
                                                      # PUBLIC and safe to publish; the raw r_{k,i} never leave the
                                                      # client. See crypto/norm_proof.py's F7e section for why the
@@ -522,7 +524,8 @@ def round_step_phase1(
 
     # Step 6: identity escrow.
     plaintext_point = ctx.keys.pk  # escrow the client's own identity point
-    escrow_ct = elgamal_encrypt(plaintext_point, pk_trace)
+    escrow_ephemeral = _Scalar.random()   # kept for R_cons (phase 2), never sent
+    escrow_ct = elgamal_encrypt(plaintext_point, pk_trace, ephemeral=escrow_ephemeral)
 
     # Step 7: dual-scope ring signature.
     #
@@ -563,6 +566,7 @@ def round_step_phase1(
         was_sampled=b_k,
         _secret_q=q_k,
         _secret_blinding=blinding,
+        _secret_escrow_ephemeral=escrow_ephemeral,
         _secret_masked_vector=masked,
     )
 
@@ -625,9 +629,10 @@ def round_step_phase2(
     rho_t: bytes,
     rho_e: bytes,
     vrf_alpha: bytes,
-    n_tests: int = 8,
+    n_tests: int = 40,   # 2026-12-05: was 8; soundness error per attempt is 2^-n_tests (see crypto.norm_proof.wraparound_seed)
     _secret_q_override: np.ndarray | None = None,
     _cheat_zero_sketch: bool = False,
+    pk_trace=None,   # 2026-12-05: the escrow key, needed for R_cons; required
 ) -> ClientSubmissionPhase2:
     """Steps 8-10, run AFTER the server reveals sigma_t.
 
@@ -722,7 +727,8 @@ def round_step_phase2(
     # (fl/server.py threads it through run_round/verify_submission for
     # exactly this reason): the two sides derive the SAME public weight
     # vectors from it, so a mismatch fails every honest client.
-    weights_list = subset_sum_challenge(seed=sketch_seed, m=sketch_dim, n_tests=n_tests)
+    weights_list = subset_sum_challenge(seed=wraparound_seed(sketch_seed, sketch_commitment, transcript),
+                                        m=sketch_dim, n_tests=n_tests)
     # PUBLIC window -- derived only from (sketch_dim, model_dim, density,
     # quant_bits), never from this client's own data, so the server can
     # recompute the identical value. See wraparound_window's docstring
@@ -759,7 +765,15 @@ def round_step_phase2(
         wraparound_bindings.append(bind_proof)
         wraparound_range_proofs.append(range_proof)
 
-    identity_proof = prove_identity_binding(ctx.keys.sk, rho_t, rho_e, vrf_alpha, b"r_cons:" + phase1.commitment_point.b)
+    if pk_trace is None:
+        raise ValueError("round_step_phase2: pk_trace is required (R_cons proves the escrow under it)")
+    # R_cons (2026-12-05 rewrite): the escrow encrypts the SAME key whose
+    # sk produced the ring signature's two key images. Statement taken from
+    # phase 1's own public fields; pk_trace is the round's escrow key.
+    identity_proof = prove_consistency(
+        ctx.keys.sk, phase1._secret_escrow_ephemeral, phase1.key_image_round, phase1.key_image_epoch,
+        phase1.escrow_ciphertext, rho_t, rho_e, pk_trace,
+        rcons_transcript(phase1.commitment_point, phase1.masked_vector_hash))
 
     # FIX.md F7e: publish the PAIRWISE-MASKED blinding vector, not the
     # blindings themselves. Derived from the same per-round pair seeds

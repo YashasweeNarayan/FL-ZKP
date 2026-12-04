@@ -1,0 +1,233 @@
+"""Gradient-inversion attack against what a JANUS-FL server actually
+observes (ARCHITECTURE.md attack A6). Added 2026-12-05.
+
+Question answered: can a malicious server reconstruct a client's
+training images from what it receives?
+
+Three server views of the same client batch are attacked with the same
+optimiser, so the only variable is what the server sees:
+
+  plaintext   the client's raw update (plain FedAvg / FedSGD) -- the
+              baseline that published attacks break;
+  masked      the client's double-masked, quantized vector q_k + m_k as
+              JANUS-FL transmits it (crypto/secagg.py masks, fl/client.py
+              quantization), dequantized as the server would;
+  aggregate   the unmasked sum of K clients' updates (what V5 publishes);
+              the target client's batch is one of K batches inside it.
+
+Attacker strength (all choices favour the attacker): white-box model at a
+known weights state; labels of the target batch known; single local step
+(the update is one gradient, as in FedSGD) instead of JANUS-FL's 5 local
+epochs, which is known to make inversion harder; best-match scoring (each
+target image is scored against its closest reconstruction).
+
+Attacks: Inverting Gradients (cosine distance + total variation, Adam)
+and DLG (L2 gradient matching, L-BFGS). Each is run against two models:
+the deployed tiny_cnn (ReLU, GroupNorm) and the sigmoid LeNet used in the
+DLG paper, an attacker-friendly upper bound on leakage.
+
+Metrics on de-normalised [0,1] images: MSE, PSNR, and SSIM when
+scikit-image is installed. Reported as mean and std over target batches.
+
+TORCH-DEPENDENT; run on Kaggle (notebooks/RUN_FIX_GRADIENT_INVERSION.ipynb).
+"""
+from __future__ import annotations
+
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+MNIST_MEAN, MNIST_STD = 0.1307, 0.3081
+
+
+def _torch():
+    import torch
+    return torch
+
+
+def lenet_sigmoid(num_classes: int = 10):
+    """The DLG paper's attack model: LeNet variant with sigmoid
+    activations and no pooling (twice-differentiable everywhere)."""
+    nn = _torch().nn
+    return nn.Sequential(
+        nn.Conv2d(1, 12, 5, padding=2, stride=2), nn.Sigmoid(),
+        nn.Conv2d(12, 12, 5, padding=2, stride=2), nn.Sigmoid(),
+        nn.Conv2d(12, 12, 5, padding=2, stride=1), nn.Sigmoid(),
+        nn.Flatten(), nn.Linear(12 * 7 * 7, num_classes),
+    )
+
+
+def flat_grad(model, x, y):
+    torch = _torch()
+    loss = torch.nn.functional.cross_entropy(model(x), y)
+    gs = torch.autograd.grad(loss, [p for p in model.parameters()])
+    return torch.cat([g.reshape(-1) for g in gs]).detach()
+
+
+def unflatten_like(model, vec):
+    out, i = [], 0
+    for p in model.parameters():
+        n = p.numel()
+        out.append(vec[i:i + n].view_as(p))
+        i += n
+    return out
+
+
+def janus_masked_view(g_flat, n_peers: int = 49, quant_bits: int = 16, seed: int = 0):
+    """What the server receives from one client: quantize as fl/client.py
+    does, add the real pairwise + self masks from crypto/secagg.py, then
+    dequantize the way a server would read any vector."""
+    from crypto.secagg import P_MASK, new_self_mask_secret, pairwise_mask, self_mask, self_secret_bytes
+    from fl.client import dequantize, quantize
+    torch = _torch()
+    rng = np.random.default_rng(seed)
+    g = g_flat.double().cpu().numpy()
+    q = quantize(g, bits=quant_bits)
+    d = q.shape[0]
+    rho = rng.bytes(16)
+    m = np.zeros(d, dtype=q.dtype)
+    for j in range(n_peers):
+        m = np.mod(m + pairwise_mask(rng.bytes(32), rho, d, sign=1 if j % 2 else -1), P_MASK)
+    m = np.mod(m + self_mask(self_secret_bytes(new_self_mask_secret()), rho, d), P_MASK)
+    masked = np.mod(q + m, P_MASK)
+    return torch.tensor(dequantize(masked, bits=quant_bits), dtype=g_flat.dtype, device=g_flat.device)
+
+
+def _tv(x):
+    return (x[:, :, 1:, :] - x[:, :, :-1, :]).abs().mean() + (x[:, :, :, 1:] - x[:, :, :, :-1]).abs().mean()
+
+
+def invert(model, target_flat, labels, n_images, method: str, iters: int, device, seed: int = 0):
+    """Reconstruct `n_images` images whose gradient matches `target_flat`."""
+    torch = _torch()
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    x = torch.randn((n_images, 1, 28, 28), generator=gen).to(device).requires_grad_(True)
+    target = unflatten_like(model, target_flat)
+    params = list(model.parameters())
+
+    def grad_of(xx):
+        loss = torch.nn.functional.cross_entropy(model(xx), labels)
+        return torch.autograd.grad(loss, params, create_graph=True)
+
+    if method == "ig":
+        opt = torch.optim.Adam([x], lr=0.1)
+        sched = torch.optim.lr_scheduler.MultiStepLR(opt, milestones=[int(iters * f) for f in (0.375, 0.625, 0.875)], gamma=0.1)
+        for _ in range(iters):
+            opt.zero_grad()
+            gs = grad_of(x)
+            num = sum((a * b).sum() for a, b in zip(gs, target))
+            den = math.sqrt(1e-12) + torch.sqrt(sum((a * a).sum() for a in gs)) * torch.sqrt(sum((b * b).sum() for b in target))
+            obj = 1 - num / den + 1e-4 * _tv(x)
+            obj.backward()
+            x.grad.sign_()
+            opt.step()
+            sched.step()
+            with torch.no_grad():
+                x.clamp_(-MNIST_MEAN / MNIST_STD, (1 - MNIST_MEAN) / MNIST_STD)
+    elif method == "dlg":
+        opt = torch.optim.LBFGS([x], lr=1.0, max_iter=20, history_size=100, line_search_fn="strong_wolfe")
+        for _ in range(max(1, iters // 20)):
+            def closure():
+                opt.zero_grad()
+                gs = grad_of(x)
+                d = sum(((a - b) ** 2).sum() for a, b in zip(gs, target))
+                d.backward()
+                return d
+            opt.step(closure)
+    else:
+        raise ValueError(method)
+    return x.detach()
+
+
+def _to_unit(x):
+    return (x * MNIST_STD + MNIST_MEAN).clamp(0, 1)
+
+
+def score(recon, truth):
+    """Best-match metrics: every true image is scored against its closest
+    reconstruction (attacker-favourable)."""
+    r = _to_unit(recon).cpu().numpy()[:, 0]
+    t = _to_unit(truth).cpu().numpy()[:, 0]
+    try:
+        from skimage.metrics import structural_similarity as ssim
+    except Exception:
+        ssim = None
+    rows = []
+    for ti in t:
+        mses = [float(((ri - ti) ** 2).mean()) for ri in r]
+        j = int(np.argmin(mses))
+        mse = mses[j]
+        psnr = 10 * math.log10(1.0 / max(mse, 1e-12))
+        s = float(ssim(r[j], ti, data_range=1.0)) if ssim else None
+        rows.append((mse, psnr, s))
+    mse, psnr, s = zip(*rows)
+    return {"mse": float(np.mean(mse)), "psnr": float(np.mean(psnr)),
+            "ssim": (float(np.mean(s)) if s[0] is not None else None)}
+
+
+def run(images, labels, models=("tiny_cnn", "lenet_sigmoid"), batch_sizes=(1, 4), k_clients: int = 12,
+        n_targets: int = 8, iters: int = 2000, methods=("ig", "dlg"), device=None, seed: int = 0,
+        save_examples_to: str | None = None):
+    """Runs the full grid; returns a list of result rows."""
+    torch = _torch()
+    from fl.models import build_model
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    rng = np.random.default_rng(seed)
+    rows, examples = [], {}
+    for model_name in models:
+        for B in batch_sizes:
+            for t in range(n_targets):
+                torch.manual_seed(seed + 1000 * t + B)
+                model = (build_model("tiny_cnn", 10, 1) if model_name == "tiny_cnn" else lenet_sigmoid()).to(device)
+                for p in model.parameters():
+                    p.requires_grad_(True)
+                idx = rng.choice(len(images), size=B * k_clients, replace=False)
+                xs = images[idx].to(device)
+                ys = labels[idx].to(device)
+                x_t, y_t = xs[:B], ys[:B]                        # target client's batch
+                g_target = flat_grad(model, x_t, y_t)
+                views = {
+                    "plaintext": (g_target, y_t, B),
+                    "masked": (janus_masked_view(g_target, seed=seed + t), y_t, B),
+                }
+                g_sum = g_target.clone()
+                for k in range(1, k_clients):
+                    g_sum += flat_grad(model, xs[k * B:(k + 1) * B], ys[k * B:(k + 1) * B])
+                # cross_entropy averages over the batch, so the sum of K batch-mean
+                # gradients equals K times the gradient of the K*B-image batch mean:
+                # rescale so the attacker matches the correct object.
+                views["aggregate"] = (g_sum / k_clients, ys, B * k_clients)
+                for view, (target, lab, n_img) in views.items():
+                    for method in methods:
+                        rec = invert(model, target, lab, n_img, method, iters, device, seed=seed + t)
+                        m = score(rec, x_t)
+                        rows.append({"model": model_name, "batch": B, "target": t, "view": view,
+                                     "method": method, "k_clients": k_clients, **m})
+                        if t == 0:
+                            examples[(model_name, B, view, method)] = (rec[:B].cpu(), x_t.cpu())
+                        print(f"{model_name} B={B} t={t} {view:9s} {method}: "
+                              f"PSNR={m['psnr']:.2f} dB MSE={m['mse']:.4f} SSIM={m['ssim']}")
+    if save_examples_to:
+        torch.save({str(k): v for k, v in examples.items()}, save_examples_to)
+    return rows
+
+
+def summarize(rows):
+    import collections
+    g = collections.defaultdict(list)
+    for r in rows:
+        g[(r["model"], r["batch"], r["view"], r["method"])].append(r)
+    out = []
+    for key, rs in sorted(g.items()):
+        ps = [r["psnr"] for r in rs]
+        ss = [r["ssim"] for r in rs if r["ssim"] is not None]
+        out.append({"model": key[0], "batch": key[1], "view": key[2], "method": key[3], "n": len(rs),
+                    "psnr_mean": float(np.mean(ps)), "psnr_std": float(np.std(ps)),
+                    "ssim_mean": (float(np.mean(ss)) if ss else None),
+                    "ssim_std": (float(np.std(ss)) if ss else None),
+                    "mse_mean": float(np.mean([r["mse"] for r in rs]))})
+    return out

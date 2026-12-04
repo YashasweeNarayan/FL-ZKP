@@ -298,6 +298,89 @@ def load_checkpoint(path: str) -> dict:
     return torch.load(path, weights_only=False, map_location="cpu")
 
 
+def _compare_round_outcomes(a, b) -> dict:
+    """Field-by-field comparison of two RoundOutcomes for the same round
+    (transported vs direct). Every field the protocol's decision or output
+    depends on must match for `identical` to be True."""
+    def _eq_arr(x, y):
+        if x is None or y is None:
+            return x is None and y is None
+        return bool(np.array_equal(np.asarray(x), np.asarray(y)))
+    out = {
+        "accepted_same": sorted(a.accepted_client_indices) == sorted(b.accepted_client_indices),
+        "aborted_same": bool(a.aborted) == bool(b.aborted),
+        "rejected_same": ({k: sorted(v) for k, v in a.rejected_reasons.items()}
+                          == {k: sorted(v) for k, v in b.rejected_reasons.items()}),
+        "f7e_same": a.aggregate_sketch_check_passed == b.aggregate_sketch_check_passed,
+        "aggregate_same": _eq_arr(a.aggregate_quantized, b.aggregate_quantized),
+        "v5_opening_same": (a.published_sum_value == b.published_sum_value),
+    }
+    out["identical"] = all(out.values())
+    return out
+
+
+def _send_through_mixnet(eligible, phase1_by_client, phase2_by_client, store, cell_size, rng):
+    """FIX.md 2026-12-05: carry one round's submissions across the 3-hop
+    onion cascade and hand the server only what comes out the far end.
+
+    Three batches cross the cascade: phase-1 payloads (public submission
+    fields + the masked update vector), phase-2 payloads (proofs, tagged
+    with the c_k they bind to), and the blinding reveal (c_k, r_k) used by
+    V5. The server pairs the three by c_k -- a public value, not an
+    identity.
+
+    The returned submissions are keyed by sender index ONLY because the
+    simulated unmasking round and the evaluation labels need it: that map
+    is built from the CLIENTS' side of the hand-off (which commitment each
+    client produced), never from anything the cascade delivers. Every
+    object the server verifies is the transported copy.
+    """
+    import pickle
+    from .anon_transport import (MixCascade, TransportStats, public_phase1_bytes,
+                                 public_phase2_bytes, safe_loads, send_batch)
+
+    sender_of = {phase1_by_client[i].commitment_point.b: i for i in eligible}   # harness-only
+
+    cascade = MixCascade.fresh(cell_size=cell_size)
+    msgs1, st1 = send_batch([public_phase1_bytes(phase1_by_client[i], store.get(("x", i))) for i in eligible],
+                            cascade, rng)
+    cascade = MixCascade.fresh(cell_size=cell_size)          # fresh path per batch
+    msgs2, st2 = send_batch([pickle.dumps((phase1_by_client[i].commitment_point.b,
+                                           public_phase2_bytes(phase2_by_client[i])))
+                             for i in eligible], cascade, rng)
+    cascade = MixCascade.fresh(cell_size=cell_size)
+    msgs3, st3 = send_batch([pickle.dumps((phase1_by_client[i].commitment_point.b,
+                                           phase1_by_client[i]._secret_blinding))
+                             for i in eligible], cascade, rng)
+
+    p1_by_c, masked_by_c = {}, {}
+    for m in msgs1:
+        pub, masked = safe_loads(m)
+        p1_by_c[pub.commitment_point.b] = pub
+        masked_by_c[pub.commitment_point.b] = masked
+    p2_by_c = {}
+    for m in msgs2:
+        c, p2 = safe_loads(m)
+        p2_by_c[c] = safe_loads(p2)
+    for m in msgs3:
+        c, r = safe_loads(m)
+        p1_by_c[c]._secret_blinding = r      # the post-acceptance reveal V5 consumes
+    if set(p1_by_c) != set(sender_of) or set(p2_by_c) != set(sender_of):
+        raise RuntimeError("mixnet delivered a different set of commitments than the clients sent")
+
+    submissions = [(sender_of[c], p1_by_c[c]) for c in p1_by_c]      # delivery order, not client order
+    phase2_transported = {sender_of[c]: p2_by_c[c] for c in p2_by_c}
+    masked_transported = {sender_of[c]: masked_by_c[c] for c in masked_by_c}
+    stats = TransportStats(
+        payload_bytes_max=st1.payload_bytes_max + st2.payload_bytes_max + st3.payload_bytes_max,
+        fragments_per_client=st1.fragments_per_client + st2.fragments_per_client + st3.fragments_per_client,
+        cells_total=st1.cells_total + st2.cells_total + st3.cells_total,
+        wire_bytes_per_client=st1.wire_bytes_per_client + st2.wire_bytes_per_client + st3.wire_bytes_per_client,
+        seconds=st1.seconds + st2.seconds + st3.seconds,
+    )
+    return submissions, phase2_transported, masked_transported, stats
+
+
 def run_training_loop(
     model,
     model_dim: int,
@@ -324,6 +407,9 @@ def run_training_loop(
     cheater_delta_transform: "Callable[[np.ndarray, float], np.ndarray] | None" = None,  # ATTACK SIMULATION ONLY (2026-11-20, alongside the baseline-attack craft functions in attacks/baseline_norm_attacks.py). For an attack that needs this round's REAL trained delta and/or this round's active norm bound rather than a hand-picked replacement (sign-flip, noise injection, scale-to-threshold, low-and-slow evidence evasion) -- unlike cheater_force_delta, which replaces Step 1's output outright. Called as `cheater_delta_transform(real_delta, threshold.B_t)` for every index named by cheater_client_idx, where `real_delta` is that client's actual Step-1 output (trained, or zero if not VRF-sampled this round) and `threshold.B_t` is THIS round's active R_norm bound (as it stood before this round's own update, same timing `fl/trace_wiring.py`'s per-round evidence uses) -- plumbed down to `round_step_phase1`'s `_delta_transform` as a single-argument closure over `threshold.B_t`, so `fl/client.py` itself never needs to know what B_t means. None -> no transform (default; also a no-op if cheater_client_idx is None). Mutually exclusive with `cheater_force_delta` (asserted below) -- set at most one.
     eval_fn: "callable | None" = None,  # FIX.md F21 (2026-11-17): optional (round_idx, w_t) -> dict|float callback, called once per successfully-completed round, right after this round's w_t is applied -- result stored under history[-1]["eval"]. Lets a caller get an accuracy-vs-round curve (the standard convergence-curve benchmark expected of an FL paper) without this module importing torch/eval logic itself: the caller's notebook already has evaluate_accuracy + model_shapes + the test set, so it closes over those and passes a thin wrapper. None -> no eval, no extra cost, existing callers (tests, attack notebooks that don't pass this) are unaffected. An exception from eval_fn is caught and logged, never allowed to abort training -- an eval bug must not cost a round of already-paid-for GPU + crypto work.
     f7f_share_threshold: int = 4,  # FIX.md F7f (2026-11-15): a SEPARATE, low Shamir threshold for F7f's subgroup reconstruction during bisection -- NEVER the main secagg_share_threshold. The main threshold (default (2n/3)+1, a super-majority chosen for the WHOLE round's dropout/collusion resistance) is almost always bigger than any bisection-floor-sized subgroup, so reusing it for F7f made every leaf group unverifiable and therefore automatically "suspect" regardless of guilt (Gate E caught this: an innocent client got banned, the real cheater never did). This threshold governs a SECOND, independent Shamir sharing of each client's secrets, used ONLY during F7f's subgroup checks -- the main round's security is untouched by this value.
+    anon_transport: bool = False,  # FIX.md 2026-12-05 (mixnet in the round): True -> every phase-1 payload, phase-2 payload and post-acceptance blinding reveal crosses a fresh 3-hop onion mix cascade (fl/anon_transport.py) and the server verifies the copies that come out the far end, unordered and unlabeled. False -> previous in-process hand-off (default, unchanged behaviour).
+    mix_cell_size: int = 4096,     # onion cell size in bytes when anon_transport=True (configs: mixnet.cell_size_bytes)
+    anon_transport_check_equivalence: bool = False,  # 2026-12-05, EVALUATION ONLY: with anon_transport=True, also verify the SAME round's untransported submissions and record in history[-1]["transport_equivalence"] whether both give the same accepted set, abort decision, F7e verdict, unmasked aggregate and V5 opening. Doubles verification cost; never needed in a real deployment.
     checkpoint_path: str = None,  # 2026-11-15, scaling to real multi-hour Colab free-tier runs: if given, save {w_t, threshold, history, suspect_tracker, round} to this path after EVERY round -- a run that spans hours on a free-tier runtime that can disconnect at any time otherwise loses everything on a disconnect. None -> no checkpointing (matches every prior call site's behavior exactly).
     resume_from: dict = None,  # output of load_checkpoint(checkpoint_path) from an earlier, interrupted call. Restores w_t/threshold/history/suspect_tracker and resumes at the round AFTER the checkpointed one, instead of starting over at round 0. None -> fresh start (default, matches every prior call site).
     on_checkpoint_saved: "Callable[[str, int], None] | None" = None,  # 2026-11-16: fires right after save_checkpoint() writes checkpoint_path for a round, with (checkpoint_path, round_idx). Deliberately generic -- this library has no opinion on WHERE durability comes from (Drive, git, S3, nothing); a caller wires up its own persistence (e.g. a notebook's git-commit-and-push helper, for a Colab session where Drive isn't mounted) without this module importing subprocess/git at all. A no-op if checkpoint_path is None (nothing was saved to call back about). Exceptions raised here are NOT caught -- a persistence failure should be visible, not swallowed; the checkpoint itself is already safely on local disk by the time this fires, so a raised exception here costs you a retry next round, not the checkpoint.
@@ -488,6 +574,8 @@ def run_training_loop(
             print(f"resuming from checkpoint: round {resume_from['round']} done, "
                   f"continuing at round {start_round} (of {rounds} total)")
 
+    import random as _random
+    _mix_rng = _random.SystemRandom()   # mix nodes permute with OS randomness, never a seeded PRG
     for t_round in range(start_round, rounds):
         rho_t = f"round-{t_round}".encode()
         rho_e = f"epoch-{t_round // epoch_rounds}".encode()
@@ -613,6 +701,7 @@ def run_training_loop(
                 phase2_by_client[client_idx] = round_step_phase2(
                     ctx_by_client[client_idx], phase1_by_client[client_idx],
                     sigma_t, sketch_m, threshold.B_t, rho_t, rho_e, vrf_alpha,
+                    pk_trace=pk_trace,
                     _secret_q_override=store.get(("q", client_idx)),
                     # FIX.md F11 (2026-11-15): this used to fire unconditionally
                     # for cheater_client_idx -- fine for the original F7e/F7f
@@ -642,7 +731,17 @@ def run_training_loop(
             _t_phase2 = time.time() - _t_phase2_start
 
             _t_verify_start = time.time()
-            submissions = [(i, phase1_by_client[i]) for i in eligible_this_round]
+            _transport_stats = None
+            _direct_phase2_by_client = phase2_by_client
+            if anon_transport:
+                (submissions, phase2_by_client, _transported_masked,
+                 _transport_stats) = _send_through_mixnet(
+                    eligible_this_round, phase1_by_client, phase2_by_client, store,
+                    mix_cell_size, _mix_rng)
+                _masked_provider = lambda k, _m=_transported_masked: _m[k]
+            else:
+                submissions = [(i, phase1_by_client[i]) for i in eligible_this_round]
+                _masked_provider = lambda k: store.get(("x", k))
 
             def unmask_provider(accepted_idx, excluded_idx, _held=self_mask_shares_held,
                                  _bheld=blinding_self_mask_shares_held, _rho=rho_t):
@@ -734,7 +833,7 @@ def run_training_loop(
 
             outcome = run_round(submissions, phase2_by_client, rho_t, rho_e, vrf_alpha, threshold.B_t, n_clients, model_dim,
                                 unmask_provider=unmask_provider,
-                                masked_vector_provider=lambda k: store.get(("x", k)),
+                                masked_vector_provider=_masked_provider,
                                 sketch_dim=sketch_m, sigma_t=sigma_t,
                                 sketch_projector=TorchSketchProjector(seed=sigma_t, m=sketch_m, d=model_dim),
                                 blame_material_provider=blame_material_provider,
@@ -743,8 +842,29 @@ def run_training_loop(
                                 # divided by len(accepted), which counts the
                                 # ~(1-p)*n dummy (q_k=0) submissions and
                                 # shrinks every update by ~1/p.
-                                sampling_rate=sampling_rate)
+                                sampling_rate=sampling_rate, pk_trace=pk_trace)
             _t_verify = time.time() - _t_verify_start
+
+            _transport_equivalence = None
+            if anon_transport and anon_transport_check_equivalence:
+                _t_direct_start = time.time()
+                _direct = run_round([(i, phase1_by_client[i]) for i in eligible_this_round],
+                                    _direct_phase2_by_client, rho_t, rho_e, vrf_alpha, threshold.B_t,
+                                    n_clients, model_dim,
+                                    unmask_provider=unmask_provider,
+                                    masked_vector_provider=lambda k: store.get(("x", k)),
+                                    sketch_dim=sketch_m, sigma_t=sigma_t,
+                                    sketch_projector=TorchSketchProjector(seed=sigma_t, m=sketch_m, d=model_dim),
+                                    blame_material_provider=blame_material_provider,
+                                    f7f_share_threshold=f7f_share_threshold,
+                                    sampling_rate=sampling_rate, pk_trace=pk_trace)
+                _transport_equivalence = _compare_round_outcomes(outcome, _direct)
+                _transport_equivalence["direct_verify_seconds"] = time.time() - _t_direct_start
+                _transport_equivalence["transported_verify_seconds"] = _t_verify
+                if verbose:
+                    print(f"  transport equivalence (mixnet vs direct, same round): "
+                          f"{'IDENTICAL' if _transport_equivalence['identical'] else 'DIFFERENT'} "
+                          f"{ {k: v for k, v in _transport_equivalence.items() if k != 'identical'} }")
 
             # FIX.md F7f: what happens to a suspect group. Record whatever
             # groups F7f attributed THIS round (a no-op if there were none),
@@ -771,6 +891,8 @@ def run_training_loop(
                         # replaced, so the distinction matters in the log.
                         print(f"  F7e suspect groups: {outcome.aggregate_sketch_suspect_groups or 'none (not localized)'}")
                 history.append({
+                    "transport": (None if _transport_stats is None else vars(_transport_stats)),
+                    "transport_equivalence": _transport_equivalence,
                     "round": t_round, "aborted": True, "reason": outcome.abort_reason,
                     "rejected_reasons": outcome.rejected_reasons,
                     "f7e_passed": outcome.aggregate_sketch_check_passed,
@@ -882,6 +1004,8 @@ def run_training_loop(
                 "evidence_newly_flagged": [p.hex() for p in newly_flagged],
                 "evidence_theta": evidence_state.theta,
                 "evidence_epoch": evidence_state.epoch,
+                "transport": (None if _transport_stats is None else vars(_transport_stats)),  # 2026-12-05: mixnet cost this round (anon_transport=True only)
+                "transport_equivalence": _transport_equivalence,  # 2026-12-05: anon_transport_check_equivalence=True only
             })
 
             # FIX.md F21: per-round accuracy, if the caller asked for it.

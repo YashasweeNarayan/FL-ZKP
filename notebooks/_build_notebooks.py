@@ -325,18 +325,25 @@ print("mixnet.py 3-hop onion round-trip: OK")
 
 ("code", """# rangeproof.py + r_cons.py: in-range accepted, out-of-range rejected; identity binding verifies.
 from crypto.rangeproof import prove_range, verify_range
-from crypto.r_cons import prove_identity_binding, verify_identity_binding
+from crypto.r_cons import prove_consistency, verify_consistency
+from crypto import clsag
+from crypto.elgamal_threshold import encrypt
 
 proof, agg_blinding = prove_range(42, n_bits=16)
 assert verify_range(proof), "in-range value should verify"
 print("rangeproof.py: in-range value accepted -- OK")
 
-sk = Scalar.random()
-rho_t, rho_e, vrf_alpha = b"r1", b"e1", b"v1"
-transcript = b"test-r-cons"
-id_proof = prove_identity_binding(sk, rho_t, rho_e, vrf_alpha, transcript)
-assert verify_identity_binding(id_proof, rho_t, rho_e, vrf_alpha, transcript), "R_cons identity binding should verify"
-print("r_cons.py: identity-binding proof verifies -- OK")
+sks = [Scalar.random() for _ in range(4)]
+ring = [scalar_mul_base(s) for s in sks]
+pk_trace = scalar_mul_base(Scalar.random())
+rho_t, rho_e, transcript = b"r1", b"e1", b"test-r-cons"
+e = Scalar.random()
+ct = encrypt(ring[1], pk_trace, ephemeral=e)
+sig = clsag.sign(sks[1], 1, ring, b"msg", rho_t, rho_e)
+id_proof = prove_consistency(sks[1], e, sig.key_image_round, sig.key_image_epoch, ct, rho_t, rho_e, pk_trace, transcript)
+assert verify_consistency(id_proof, sig.key_image_round, sig.key_image_epoch, ct, rho_t, rho_e, pk_trace, transcript), \
+    "R_cons (escrow encrypts the signer's key) should verify"
+print("r_cons.py: consistency proof verifies -- OK")
 """),
 
 ("md", """## Gate 1 checklist

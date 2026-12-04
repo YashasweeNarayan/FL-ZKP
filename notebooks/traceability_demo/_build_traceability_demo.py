@@ -35,7 +35,7 @@ integration step that comes after this is validated):
     (`OpeningRequest.evidence_total`/`.calibration_certificate` are
     stubbed here with a fake-but-honest certificate, since this demo
     isn't running any training rounds to accrue real evidence from).
-  - `verify_opening_binds_to_identity_proof` (§6.2 step 5's R_cons
+  - `opened_identity_in_ring` (§6.2 step 5, rewritten 2026-12-05 with R_cons;
     re-check) -- that needs a genuine round's rho_t/rho_e/vrf_alpha
     and identity-binding proof, which only exist once this is wired
     into fl/round_loop.py.

@@ -57,7 +57,7 @@ from crypto.clsag import sign as clsag_sign
 from crypto.elgamal_threshold import encrypt as elgamal_encrypt
 from crypto.pedersen import commit as pedersen_commit
 from crypto.rangeproof import prove_range, recompose_commitment
-from crypto.r_cons import prove_identity_binding
+from crypto.r_cons import prove_consistency, rcons_transcript
 from crypto.ristretto import Point, Scalar, scalar_mul_base
 from crypto.secagg import (
     P_MASK, pairwise_mask, pairwise_round_seed, self_mask,
@@ -103,7 +103,8 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
 
     blinding = Scalar.random()
     commitment = pedersen_commit(Scalar.from_int(weighted_digest(masked, seed=rho_t)), blinding)
-    escrow = elgamal_encrypt(ring[k], PK_TRACE)
+    _escrow_e = Scalar.random()
+    escrow = elgamal_encrypt(ring[k], PK_TRACE, ephemeral=_escrow_e)
     masked_hash = hashlib.sha256(b"janus-f7a-masked:" + rho_t + masked.tobytes()).digest()
     message = commitment.point.b + escrow.c1.b + escrow.c2.b + masked_hash
     sig = clsag_sign(sk, k, ring, message, rho_t, RHO_E)
@@ -122,7 +123,7 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
     y = [int(v) for v in projector.project_int(q_k)]
     transcript = b"norm_proof:" + commitment.point.b
     sc, y_bl, _ = NP.commit_sketch(y, transcript)
-    weights_list = NP.subset_sum_challenge(seed=SIGMA_T, m=SKETCH_M, n_tests=N_TESTS)
+    weights_list = NP.subset_sum_challenge(seed=NP.wraparound_seed(SIGMA_T, sc, transcript), m=SKETCH_M, n_tests=N_TESTS)
     window = NP.wraparound_window(SKETCH_M, MODEL_DIM, DENSITY, QUANT_BITS)
     n_bits = max(8, int(np.ceil(np.log2(max(2 * window + 2, 2)))))
     bindings, rps = [], []
@@ -138,7 +139,7 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
         sketch_commitment=sc,
         wraparound_bindings=bindings,
         wraparound_range_proofs=rps,
-        identity_binding_proof=prove_identity_binding(sk, rho_t, RHO_E, VRF_ALPHA, b"r_cons:" + commitment.point.b),
+        identity_binding_proof=prove_consistency(sk, _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, rho_t, RHO_E, PK_TRACE, rcons_transcript(commitment.point, masked_hash)),
         masked_y_blindings=NP.mask_blinding_vector(
             y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), rho_t,
         ),
@@ -226,7 +227,7 @@ def _run(env):
         unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: env.masked_vectors[k],
         sketch_dim=SKETCH_M, sigma_t=SIGMA_T, quant_bits=QUANT_BITS, density=DENSITY,
-        n_tests=N_TESTS, sketch_projector=env.projector,
+        pk_trace=PK_TRACE, n_tests=N_TESTS, sketch_projector=env.projector,
     )
 
 
@@ -309,7 +310,7 @@ def test_same_client_fresh_round_t_submission_would_have_been_accepted():
         unmask_provider=unmask_provider,
         masked_vector_provider=lambda k: masked_vectors[k],
         sketch_dim=SKETCH_M, sigma_t=SIGMA_T, quant_bits=QUANT_BITS, density=DENSITY,
-        n_tests=N_TESTS, sketch_projector=projector2,
+        pk_trace=PK_TRACE, n_tests=N_TESTS, sketch_projector=projector2,
     )
     assert not outcome.aborted, outcome.abort_reason
     assert REPLAYER_IDX in set(outcome.accepted_client_indices), (

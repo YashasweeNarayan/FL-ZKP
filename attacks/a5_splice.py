@@ -1,57 +1,47 @@
 """A5: identity-laundering / transcript splicing (ARCHITECTURE.md §10,
-marked the paper's "money figure"). An attacker takes a valid
-ring-signature/key-image/escrow bundle from one client's genuine
-submission and splices in a DIFFERENT commitment/update (or a
-different VRF sampling claim) from elsewhere, hoping the pieces
-individually verify even though they were never meant to go together.
-Defense under test: V4 -- crypto.r_cons's AND-composition binds ONE
-secret key across pk, I_t, P_e, and the VRF point in a SINGLE Sigma-
-protocol proof with a SHARED challenge; splicing in a different
-component (e.g. a different commitment's VRF alpha, or another
-client's key image) breaks that single joint proof even if each
-spliced-in piece, verified on its own against ITS OWN original
-context, would have passed. "Ablate with R_cons off -> innocent client
-framed." EC-DEPENDENT.
+marked the paper's "money figure"). An attacker submits its OWN poisoned
+update, signed with its OWN key, but escrows a VICTIM's public key, so
+that if the committee ever opens the accusation the victim is named.
+Every other piece verifies: the ring signature, the norm proof, the
+escrow is a well-formed ciphertext.
+
+Defense under test: V4, R_cons (crypto/r_cons.py, rewritten 2026-12-05).
+R_cons proves that the escrow encrypts sk*G for the SAME sk that produced
+the ring signature's key images. The attacker knows its own sk and the
+escrow randomness, but the escrow holds the victim's key, so no witness
+exists and the proof fails. Ablation ("R_cons off"): the same submission
+is accepted and the opening names the victim -- run_attack reports both.
+EC-DEPENDENT.
 """
 from __future__ import annotations
 
 from . import AttackResult
-from crypto.r_cons import prove_identity_binding, verify_identity_binding
+from crypto import clsag
+from crypto.elgamal_threshold import encrypt
+from crypto.r_cons import prove_consistency, rcons_transcript, verify_consistency
+from crypto.ristretto import Point, Scalar
 
 
-def run_attack(sk_victim, sk_attacker, rho_t: bytes, rho_e: bytes, vrf_alpha_victim: bytes, vrf_alpha_attacker: bytes):
-    """The attacker has its OWN valid R_cons proof (sk_attacker, its
-    own vrf_alpha). It tries to splice: reuse the attacker's AND-proof
-    structure but swap in the VICTIM's public round/epoch tags (as if
-    claiming the attacker's contribution came from the victim's
-    identity), without actually knowing sk_victim.
-
-    Concretely: the spliced "proof" presented to the verifier pairs
-    the ATTACKER's genuine proof object with the VICTIM's (rho_t,
-    rho_e, vrf_alpha) verification inputs, hoping and_verify doesn't
-    notice the bases changed. It does notice: and_verify recomputes
-    the Fiat-Shamir challenge from the EXACT bases passed to it, and
-    the attacker's proof's responses were computed against a different
-    set of bases (its own, not the victim's) -- the challenge-response
-    algebra only closes for the bases it was actually built with.
-    """
-    transcript = b"r_cons:splice-attempt"
-
-    attacker_proof = prove_identity_binding(sk_attacker, rho_t, rho_e, vrf_alpha_attacker, transcript)
-
-    # honest baseline: attacker's own proof verifies against its OWN inputs
-    attacker_proof_valid_honestly = verify_identity_binding(attacker_proof, rho_t, rho_e, vrf_alpha_attacker, transcript)
-
-    # the splice: present the attacker's proof object but claim it
-    # corresponds to the victim's vrf_alpha (as if impersonating which
-    # round-sampling outcome belongs to whom)
-    spliced_verifies = verify_identity_binding(attacker_proof, rho_t, rho_e, vrf_alpha_victim, transcript)
-
-    defense_triggered = attacker_proof_valid_honestly and (not spliced_verifies)
+def run_attack(sks, ring, attacker: int, victim: int, pk_trace, rho_t: bytes, rho_e: bytes, open_fn=None):
+    """sks/ring: the clients' keys. open_fn(ciphertext) -> Point is the
+    committee's threshold opening, used only to show what an opening WOULD
+    name in the "R_cons off" ablation; None skips that part."""
+    e = Scalar.random()
+    laundered = encrypt(ring[victim], pk_trace, ephemeral=e)
+    message = b"attacker-update" + laundered.c1.b + laundered.c2.b
+    sig = clsag.sign(sks[attacker], attacker, ring, message, rho_t, rho_e)
+    signature_valid = clsag.verify_with_scopes(sig, message, rho_t, rho_e)
+    tx = rcons_transcript(Point.hash_to_point(b"attacker-commitment"), b"\x00" * 32)
+    proof = prove_consistency(sks[attacker], e, sig.key_image_round, sig.key_image_epoch, laundered,
+                              rho_t, rho_e, pk_trace, tx)
+    v4_accepts = verify_consistency(proof, sig.key_image_round, sig.key_image_epoch, laundered,
+                                    rho_t, rho_e, pk_trace, tx)
+    ablation_frames_victim = (signature_valid and open_fn(laundered) == ring[victim]) if open_fn else None
+    defense_triggered = signature_valid and not v4_accepts
     return AttackResult(
-        "A5_splice", defense_triggered=defense_triggered, defense_name="V4_r_cons_and_binding",
-        detail=f"attacker_proof_valid_on_own_inputs={attacker_proof_valid_honestly}, "
-               f"spliced_proof_valid_on_victim_inputs={spliced_verifies} (must be False for the defense to hold)",
+        "A5_splice", defense_triggered=defense_triggered, defense_name="V4_r_cons_escrow_binding",
+        detail=f"signature_valid={signature_valid}, V4_accepts={v4_accepts} (must be False), "
+               f"without_R_cons_opening_names_victim={ablation_frames_victim}",
     )
 
 
@@ -61,7 +51,7 @@ def run_attack_key_image_splice(sk_attacker, pk_index_attacker: int, ring: list,
     authenticates the VICTIM's commitment (swap the message after
     signing). CLSAG's Fiat-Shamir transcript binds the message into
     every challenge in the ring equation (crypto/clsag.py's `sign`:
-    `transcript = message + I_t.b + I_e.b`), so changing the message
+    `transcript = ring digest + message + I_t.b + I_e.b`), so changing the message
     post-hoc breaks the closing equation at verification.
     """
     from crypto.clsag import sign as clsag_sign, verify_with_scopes

@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from crypto.pedersen import Commitment, commit_sum, verify_opening
 from crypto.ristretto import Scalar
 from crypto.clsag import verify_with_scopes
-from crypto.r_cons import verify_identity_binding, bind_escrow_to_identity
+from crypto.r_cons import verify_consistency, rcons_transcript, opened_identity_ring_index
 from crypto.elgamal_threshold import verify_partial, combine_partials
 
 
@@ -80,34 +80,36 @@ class OpeningAuditReport:
 
 
 def independent_opening_reverification(
-    escrow_ciphertext,
+    accused_submission,
+    accused_phase2,
     partials: list,
     pk_shares: dict,
     t: int,
     transcript: bytes,
-    identity_binding_proof,
     rho_t: bytes,
     rho_e: bytes,
-    vrf_alpha: bytes,
+    pk_trace,
+    ring: list,
 ) -> OpeningAuditReport:
-    """§6.2 step 5: 'Any third party can re-verify the entire
-    accusation' -- re-runs every check the opening committee claimed
-    to have performed, from only the public transcript the committee
-    posted (partials, their Chaum-Pedersen proofs, the roster's
-    published pk_shares, and the R_cons proof from the accused round).
-    """
-    valid_partials = [p for p in partials if verify_partial(p, escrow_ciphertext, pk_shares[p.holder_id], transcript)]
+    """§6.2 step 5: 'Any third party can re-verify the entire accusation'
+    -- from public data only: the accused round's phase-1 submission (its
+    escrow, key images, commitment), its R_cons proof, the committee's
+    partial decryptions with their Chaum-Pedersen proofs, the roster's
+    published pk_shares, PK_trace and the ring. (2026-12-05: rewritten for
+    the new R_cons, which proves the escrow encrypts the signer's key, so
+    the check is that the opened key is a ring member.)"""
+    ct = accused_submission.escrow_ciphertext
+    r_cons_valid = verify_consistency(
+        accused_phase2.identity_binding_proof, accused_submission.key_image_round,
+        accused_submission.key_image_epoch, ct, rho_t, rho_e, pk_trace,
+        rcons_transcript(accused_submission.commitment_point, accused_submission.masked_vector_hash))
+    if not r_cons_valid:
+        return OpeningAuditReport(opening_valid=False, detail="the accused round's R_cons proof does not verify -- the escrow is not proven to encrypt the signer's key")
+    valid_partials = [p for p in partials if verify_partial(p, ct, pk_shares[p.holder_id], transcript)]
     if len(valid_partials) < t:
         return OpeningAuditReport(opening_valid=False, detail=f"only {len(valid_partials)} of {len(partials)} partials verify; need t={t}")
-
-    opened_pk = combine_partials(escrow_ciphertext, valid_partials[:t])
-
-    identity_matches = bind_escrow_to_identity(opened_pk, identity_binding_proof)
-    if not identity_matches:
-        return OpeningAuditReport(opening_valid=False, detail="opened plaintext does not match the accused round's R_cons identity-binding proof -- opening points at the wrong key")
-
-    r_cons_valid = verify_identity_binding(identity_binding_proof, rho_t, rho_e, vrf_alpha, transcript)
-    if not r_cons_valid:
-        return OpeningAuditReport(opening_valid=False, detail="the accused round's own R_cons proof does not verify -- the accusation's evidentiary basis is itself invalid")
-
-    return OpeningAuditReport(opening_valid=True, detail=f"re-verified {len(valid_partials[:t])} partials, identity binding, and R_cons independently -- opening stands")
+    opened_pk = combine_partials(ct, valid_partials[:t])
+    idx = opened_identity_ring_index(opened_pk, ring)
+    if idx is None:
+        return OpeningAuditReport(opening_valid=False, detail="opened key is not a ring member -- invalid opening")
+    return OpeningAuditReport(opening_valid=True, detail=f"re-verified R_cons, {t} partials and ring membership (index {idx}) -- opening stands")

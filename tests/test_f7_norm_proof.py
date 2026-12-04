@@ -249,7 +249,7 @@ def test_localize_fault_no_fault_means_no_suspects():
 def _build_phase2(y_vec, commitment_point, sketch_seed, sketch_dim, n_tests=8):
     transcript = b"norm_proof:" + commitment_point.b
     sc, y_bl, _ = NP.commit_sketch(y_vec, transcript)
-    weights_list = NP.subset_sum_challenge(seed=sketch_seed, m=sketch_dim, n_tests=n_tests)
+    weights_list = NP.subset_sum_challenge(seed=NP.wraparound_seed(sketch_seed, sc, transcript), m=sketch_dim, n_tests=n_tests)
     window = NP.wraparound_window(sketch_dim, MODEL_DIM, DENSITY, QUANT_BITS)
     n_bits = max(8, int(np.ceil(np.log2(max(2 * window + 2, 2)))))
     bindings, rps = [], []
@@ -319,3 +319,86 @@ def test_server_check_V3_rejects_swapped_wraparound_proof():
     )
     assert not server.check_V3_norm_bound(phase2, 500.0, commitment_point, sketch_dim, MODEL_DIM,
                                            sketch_seed, QUANT_BITS, DENSITY, 8)
+
+
+# --------------------------------------------------------------------
+# 2026-12-05: the mod-L wraparound attack on V3 when the wraparound
+# weights are known before y is committed (FIX.md "V3 weights after
+# commitment"). Two coordinates j, k whose public weights are opposite in
+# every test carry X and X, so X cancels in every weighted sum; X is a
+# square root mod L of (s/2) for a small s, so y_j^2 + y_k^2 = 2X^2 = s
+# mod L and the claimed v stays tiny. Against weights derived from
+# sigma_t alone this passes every V3 check with |X| ~ 2^250.
+# --------------------------------------------------------------------
+
+def _sqrt_mod_prime(a, p):
+    """Tonelli-Shanks; returns None if a is not a QR mod p."""
+    a %= p
+    if pow(a, (p - 1) // 2, p) != 1:
+        return None
+    q, s = p - 1, 0
+    while q % 2 == 0:
+        q //= 2; s += 1
+    z = 2
+    while pow(z, (p - 1) // 2, p) != p - 1:
+        z += 1
+    m, c, t, r = s, pow(z, q, p), pow(a, q, p), pow(a, (q + 1) // 2, p)
+    while t != 1:
+        i, t2 = 0, t
+        while t2 != 1:
+            t2 = t2 * t2 % p; i += 1
+        b = pow(c, 1 << (m - i - 1), p)
+        m, c, t, r = i, b * b % p, t * b * b % p, r * b % p
+    return r
+
+
+def _wrap_attack_phase2(sketch_seed, sketch_dim, n_tests, commitment_point, weights_from):
+    from crypto.ristretto import group_order
+    L = group_order()
+    rng = np.random.default_rng(5)
+    y = [int(v) for v in rng.integers(-3, 4, size=sketch_dim)]
+    old_w = NP.subset_sum_challenge(seed=sketch_seed, m=sketch_dim, n_tests=4)
+    pair = next((j, k) for j in range(sketch_dim) for k in range(j + 1, sketch_dim)
+                if all(w[j] == -w[k] for w in old_w))
+    X = next(r for s in range(3, 400) if (r := _sqrt_mod_prime(s * pow(2, -1, L), L)) and r > 2 ** 200)
+    y[pair[0]] = y[pair[1]] = X
+    transcript = b"norm_proof:" + commitment_point.b
+    sc, y_bl, _ = NP.commit_sketch(y, transcript)
+    sc.v = sum(v * v for v in y) % L                      # the attacker reports v mod L
+    weights_list = old_w[:n_tests] if weights_from == "sigma_t" else NP.subset_sum_challenge(
+        seed=NP.wraparound_seed(sketch_seed, sc, transcript), m=sketch_dim, n_tests=n_tests)
+    window = NP.wraparound_window(sketch_dim, MODEL_DIM, DENSITY, QUANT_BITS)
+    n_bits = max(8, int(np.ceil(np.log2(max(2 * window + 2, 2)))))
+    bindings, rps = [], []
+    for j, w in enumerate(weights_list):
+        tx = transcript + b":wrap:" + j.to_bytes(4, "little")
+        s = sum(wi * yi for wi, yi in zip(w, y))
+        shifted = min(max(s + window, 0), (1 << n_bits) - 1)
+        rp, agg_bl = prove_range(shifted, n_bits)
+        bindings.append(NP.prove_wraparound_binding(y, y_bl, w, window, tx, recompose_commitment(rp), agg_bl))
+        rps.append(rp)
+    from types import SimpleNamespace
+    return SimpleNamespace(sketch_commitment=sc, wraparound_bindings=bindings, wraparound_range_proofs=rps), \
+        weights_list, window, transcript
+
+
+def test_wraparound_attack_passes_if_weights_are_known_in_advance():
+    """Demonstrates the attack the 2026-12-05 change closes: every check V3
+    performs passes, with weights derived from sigma_t alone."""
+    commitment_point = pedersen_commit(Scalar.from_int(4242), Scalar.random()).point
+    ph2, weights, window, tx = _wrap_attack_phase2(b"sigma-known", 16, 4, commitment_point, "sigma_t")
+    assert NP.verify_sketch_commitment(ph2.sketch_commitment, tx, norm_bound_sq=10 ** 6)
+    for j, w in enumerate(weights):
+        tj = tx + b":wrap:" + j.to_bytes(4, "little")
+        assert verify_range(ph2.wraparound_range_proofs[j])
+        assert NP.verify_wraparound_binding(recompose_commitment(ph2.wraparound_range_proofs[j]),
+                                            ph2.wraparound_bindings[j], w,
+                                            ph2.sketch_commitment.y_commitments, window, tj)
+
+
+def test_wraparound_attack_is_rejected_with_weights_after_commitment():
+    import fl.server as server
+    commitment_point = pedersen_commit(Scalar.from_int(4243), Scalar.random()).point
+    ph2, _, _, _ = _wrap_attack_phase2(b"sigma-known", 16, 16, commitment_point, "after_commitment")
+    assert not server.check_V3_norm_bound(ph2, 1000.0, commitment_point, 16, MODEL_DIM,
+                                           b"sigma-known", QUANT_BITS, DENSITY, 16)

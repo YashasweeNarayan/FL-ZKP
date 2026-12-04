@@ -42,13 +42,24 @@ class RingSignature:
     key_image_epoch: Point     # P_k^e
 
 
+def _ring_digest(ring: list[Point]) -> bytes:
+    import hashlib
+    h = hashlib.sha512(b"janus-fl-ring:" + len(ring).to_bytes(4, "little"))
+    for P in ring:
+        h.update(P.b)
+    return h.digest()
+
+
 def sign(sk: Scalar, pk_index: int, ring: list[Point], message: bytes,
          rho_t: bytes, rho_e: bytes) -> RingSignature:
     n = len(ring)
     base_t, base_e = h_p(rho_t), h_p(rho_e)
     I_t = base_t.scalar_mul(sk)
     I_e = base_e.scalar_mul(sk)
-    transcript = message + I_t.b + I_e.b
+    # 2026-12-05: the ring itself is hashed into every challenge (as in
+    # Liu-Wei-Wong's LSAG, H(L, m, ...)), so a signature cannot be
+    # re-presented against a different ring.
+    transcript = _ring_digest(ring) + message + I_t.b + I_e.b
 
     challenges: list[Scalar | None] = [None] * n
     responses: list[Scalar | None] = [None] * n
@@ -83,7 +94,7 @@ def verify_with_scopes(sig: RingSignature, message: bytes, rho_t: bytes, rho_e: 
     if n == 0 or len(sig.challenges) != n or len(sig.responses) != n:
         return False
     base_t, base_e = h_p(rho_t), h_p(rho_e)
-    transcript = message + sig.key_image_round.b + sig.key_image_epoch.b
+    transcript = _ring_digest(sig.ring) + message + sig.key_image_round.b + sig.key_image_epoch.b
 
     for j in range(n):
         L_j = scalar_mul_base(sig.responses[j]) + sig.ring[j].scalar_mul(sig.challenges[j])

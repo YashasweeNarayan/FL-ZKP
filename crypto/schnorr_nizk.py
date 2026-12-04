@@ -22,6 +22,23 @@ like Bulletproofs/PLONK, so this doesn't carry the camera-ready paper's
 efficiency numbers. circuits/*.circom is kept as the documented upgrade
 path for that pass. See STATUS.md.
 
+Fiat-Shamir (2026-12-05): every challenge hashes the domain transcript,
+the bases, the PUBLIC STATEMENT POINTS and the prover's commitments
+("strong" Fiat-Shamir). Before this date the statement points were left
+out ("weak" Fiat-Shamir), which lets a prover who may choose a statement
+point after seeing the challenge produce an accepting proof with no
+witness: pick responses and commitments, compute c, then solve each
+P_i = c^{-1}(s*B_i - R_i). Bernhard, Pereira and Warinschi (ASIACRYPT
+2012) show this breaks Helios-style systems; tests/test_strong_fiat_shamir.py
+reproduces the forgery against the old hashing and checks it now fails.
+
+`linear_prove`/`linear_verify` (2026-12-05) prove knowledge of a witness
+VECTOR satisfying several linear equations over fixed bases (Maurer's
+unified Sigma-protocol for group homomorphisms, Africacrypt 2009) -- the
+shape R_cons needs once it proves the escrow ciphertext encrypts the
+signer's key, which involves two witnesses (sk and the ElGamal
+randomness e).
+
 This module provides the general AND/OR Sigma-protocol toolkit;
 r_cons.py and rangeproof.py build the two specific JANUS-FL relations
 on top of it.
@@ -46,13 +63,17 @@ class SchnorrProof:
 def schnorr_prove(x: Scalar, base: Point, transcript: bytes, k: Scalar | None = None) -> SchnorrProof:
     k = k if k is not None else Scalar.random()
     R = base.scalar_mul(k)
-    c = fiat_shamir_challenge(transcript, base.b, R.b)
+    P = base.scalar_mul(x)
+    # Strong Fiat-Shamir (2026-12-05): the public statement P is hashed
+    # into the challenge, not only the base and the commitment. See the
+    # module docstring's "Fiat-Shamir" note.
+    c = fiat_shamir_challenge(transcript, base.b, P.b, R.b)
     s = k + c * x
     return SchnorrProof(R, s)
 
 
 def schnorr_verify(proof: SchnorrProof, P: Point, base: Point, transcript: bytes) -> bool:
-    c = fiat_shamir_challenge(transcript, base.b, proof.commitment.b)
+    c = fiat_shamir_challenge(transcript, base.b, P.b, proof.commitment.b)
     lhs = base.scalar_mul(proof.response)
     rhs = proof.commitment + P.scalar_mul(c)
     return lhs == rhs
@@ -74,7 +95,8 @@ class AndProof:
 def and_prove(x: Scalar, bases: list[Point], transcript: bytes, k: Scalar | None = None) -> AndProof:
     k = k if k is not None else Scalar.random()
     Rs = [base.scalar_mul(k) for base in bases]
-    c = fiat_shamir_challenge(transcript, *[b.b for b in bases], *[r.b for r in Rs])
+    Ps = [base.scalar_mul(x) for base in bases]
+    c = fiat_shamir_challenge(transcript, *[b.b for b in bases], *[p.b for p in Ps], *[r.b for r in Rs])
     s = k + c * x
     return AndProof(Rs, s)
 
@@ -82,7 +104,7 @@ def and_prove(x: Scalar, bases: list[Point], transcript: bytes, k: Scalar | None
 def and_verify(proof: AndProof, points: list[Point], bases: list[Point], transcript: bytes) -> bool:
     if not (len(proof.commitments) == len(points) == len(bases)):
         return False
-    c = fiat_shamir_challenge(transcript, *[b.b for b in bases], *[r.b for r in proof.commitments])
+    c = fiat_shamir_challenge(transcript, *[b.b for b in bases], *[p.b for p in points], *[r.b for r in proof.commitments])
     for R, P, base in zip(proof.commitments, points, bases):
         if base.scalar_mul(proof.response) != R + P.scalar_mul(c):
             return False
@@ -122,14 +144,15 @@ def or_prove_branch0_true(x0: Scalar, base0: Point, P1: Point, base1: Point, tra
     k0 = Scalar.random()
     R0 = base0.scalar_mul(k0)
 
-    c_total = fiat_shamir_challenge(transcript, base0.b, base1.b, R0.b, R1.b)
+    P0 = base0.scalar_mul(x0)
+    c_total = fiat_shamir_challenge(transcript, base0.b, base1.b, P0.b, P1.b, R0.b, R1.b)
     c0 = c_total - c1
     s0 = k0 + c0 * x0
     return OrProof(R0, R1, s0, s1, c0)
 
 
 def or_verify(proof: OrProof, P0: Point, base0: Point, P1: Point, base1: Point, transcript: bytes) -> bool:
-    c_total = fiat_shamir_challenge(transcript, base0.b, base1.b, proof.R0.b, proof.R1.b)
+    c_total = fiat_shamir_challenge(transcript, base0.b, base1.b, P0.b, P1.b, proof.R0.b, proof.R1.b)
     c1 = c_total - proof.c0
     ok0 = base0.scalar_mul(proof.s0) == proof.R0 + P0.scalar_mul(proof.c0)
     ok1 = base1.scalar_mul(proof.s1) == proof.R1 + P1.scalar_mul(c1)
@@ -156,7 +179,60 @@ def or_prove_branch1_true(x1: Scalar, base1: Point, P0: Point, base0: Point, tra
     k1 = Scalar.random()
     R1 = base1.scalar_mul(k1)
 
-    c_total = fiat_shamir_challenge(transcript, base0.b, base1.b, R0.b, R1.b)
+    P1 = base1.scalar_mul(x1)
+    c_total = fiat_shamir_challenge(transcript, base0.b, base1.b, P0.b, P1.b, R0.b, R1.b)
     c1 = c_total - c0
     s1 = k1 + c1 * x1
     return OrProof(R0, R1, s0, s1, c0)
+
+
+# ---------------------------------------------------------------------------
+# Linear relations with several witnesses (Maurer 2009). A statement is a
+# list of equations; equation j reads  P_j = sum_i  w_{idx_i} * B_i  over
+# its own (base, witness-index) terms.
+# ---------------------------------------------------------------------------
+
+@dataclass
+class LinearProof:
+    commitments: list[Point]   # A_j = sum k_{idx} * B, one per equation
+    responses: list[Scalar]    # z_i = k_i + c * w_i, one per witness
+
+
+def _lin_eval(terms, scalars) -> Point:
+    acc = None
+    for base, idx in terms:
+        term = base.scalar_mul(scalars[idx])
+        acc = term if acc is None else acc + term
+    return acc
+
+
+def _lin_challenge(transcript: bytes, statement, commitments, n_witnesses: int) -> Scalar:
+    parts = [transcript, n_witnesses.to_bytes(4, "little"), len(statement).to_bytes(4, "little")]
+    for terms, P in statement:
+        parts.append(len(terms).to_bytes(4, "little"))
+        for base, idx in terms:
+            parts += [base.b, idx.to_bytes(4, "little")]
+        parts.append(P.b)
+    parts += [A.b for A in commitments]
+    return fiat_shamir_challenge(*parts)
+
+
+def linear_prove(witnesses: list[Scalar], statement, transcript: bytes) -> LinearProof:
+    """statement: list of (terms, P) with terms = [(base, witness_index), ...]."""
+    ks = [Scalar.random() for _ in witnesses]
+    As = [_lin_eval(terms, ks) for terms, _ in statement]
+    c = _lin_challenge(transcript, statement, As, len(witnesses))
+    return LinearProof(As, [k + c * w for k, w in zip(ks, witnesses)])
+
+
+def linear_verify(proof: LinearProof, statement, n_witnesses: int, transcript: bytes) -> bool:
+    if len(proof.commitments) != len(statement) or len(proof.responses) != n_witnesses:
+        return False
+    for terms, _ in statement:
+        if any(not (0 <= idx < n_witnesses) for _, idx in terms):
+            return False
+    c = _lin_challenge(transcript, statement, proof.commitments, n_witnesses)
+    for (terms, P), A in zip(statement, proof.commitments):
+        if _lin_eval(terms, proof.responses) != A + P.scalar_mul(c):
+            return False
+    return True

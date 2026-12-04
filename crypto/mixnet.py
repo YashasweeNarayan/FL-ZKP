@@ -98,7 +98,8 @@ def _decode_addr(field: bytes) -> str:
     return field.rstrip(b"\x00").decode()
 
 
-def build_onion(payload: bytes, hop_public_keys: list, hop_addresses: list[str]) -> bytes:
+def build_onion(payload: bytes, hop_public_keys: list, hop_addresses: list[str],
+                cell_size: int = CELL_SIZE) -> bytes:
     """Layer encryption from the INNERMOST hop outward, so the client
     produces a single blob that peels off one layer per hop.
 
@@ -124,11 +125,11 @@ def build_onion(payload: bytes, hop_public_keys: list, hop_addresses: list[str])
     import nacl.public
 
     n_hops = len(hop_public_keys)
-    capacity = CELL_SIZE - n_hops * WRAP_OVERHEAD
+    capacity = cell_size - n_hops * WRAP_OVERHEAD
     if len(payload) > capacity:
         raise ValueError(
             f"payload {len(payload)} bytes exceeds max {capacity} bytes "
-            f"for a {n_hops}-hop onion with CELL_SIZE={CELL_SIZE}"
+            f"for a {n_hops}-hop onion with cell size {cell_size}"
         )
 
     layer = _pad(payload, size=capacity)
@@ -142,7 +143,7 @@ def build_onion(payload: bytes, hop_public_keys: list, hop_addresses: list[str])
         pad_target = len(plaintext_for_this_hop) + LEN_PREFIX  # minimum -- no slack needed, size is already exact
         box = nacl.public.SealedBox(hop_public_keys[i])
         layer = box.encrypt(_pad(plaintext_for_this_hop, size=pad_target))
-    assert len(layer) == CELL_SIZE, f"internal sizing bug: outermost cell is {len(layer)}, expected {CELL_SIZE}"
+    assert len(layer) == cell_size, f"internal sizing bug: outermost cell is {len(layer)}, expected {cell_size}"
     return layer
 
 

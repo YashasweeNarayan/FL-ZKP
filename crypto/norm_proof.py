@@ -118,9 +118,10 @@ def prove_square(y: Scalar, r_y: Scalar, r_c: Scalar, transcript: bytes,
     s1 = s1 if s1 is not None else Scalar.random()
     s2 = s2 if s2 is not None else Scalar.random()
     C_y = commit(y, r_y).point
+    C_c = commit(y * y, r_c).point
     D = scalar_mul_base(k) + PEDERSEN_H.scalar_mul(s1)
     E = C_y.scalar_mul(k) + PEDERSEN_H.scalar_mul(s2)
-    e = fiat_shamir_challenge(transcript, C_y.b, D.b, E.b)
+    e = fiat_shamir_challenge(transcript, C_y.b, C_c.b, D.b, E.b)   # strong Fiat-Shamir: C_c hashed too (2026-12-05)
     u = k + e * y
     v1 = s1 + e * r_y
     v2 = s2 + e * (r_c - y * r_y)
@@ -128,7 +129,7 @@ def prove_square(y: Scalar, r_y: Scalar, r_c: Scalar, transcript: bytes,
 
 
 def verify_square(proof: SquareProof, C_y: Point, C_c: Point, transcript: bytes) -> bool:
-    e = fiat_shamir_challenge(transcript, C_y.b, proof.D.b, proof.E.b)
+    e = fiat_shamir_challenge(transcript, C_y.b, C_c.b, proof.D.b, proof.E.b)
     check1 = scalar_mul_base(proof.u) + PEDERSEN_H.scalar_mul(proof.v1) == proof.D + C_y.scalar_mul(e)
     check2 = C_y.scalar_mul(proof.u) + PEDERSEN_H.scalar_mul(proof.v2) == proof.E + C_c.scalar_mul(e)
     return check1 and check2
@@ -238,6 +239,27 @@ def subset_sum_challenge(seed: bytes, m: int, n_tests: int = 8) -> list[list[int
             weights.append(1 if (rng_state >> 63) else -1)
         tests.append(weights)
     return tests
+
+
+def wraparound_seed(sketch_seed: bytes, sketch_commitment, transcript: bytes) -> bytes:
+    """Seed for the wraparound weights (2026-12-05). Derived from the round
+    seed AND every per-coordinate commitment C_{y_i} (Fiat-Shamir), so the
+    weights are fixed only after y is committed. Before this date the
+    weights came from sigma_t alone, which every client knows before it
+    commits y: a client could then choose y orthogonal to the n_tests known
+    weight vectors with coordinates large enough that sum_i y_i^2 wraps mod
+    L to a small value, passing V3 with an arbitrarily large sketch.
+    With weights fixed after the commitments, each test catches a sketch
+    with any coordinate outside the window with probability >= 1/2
+    (flip-one-sign pairing argument), so n_tests tests leave at most
+    2^-n_tests per attempt; a client that regrinds its commitments Q times
+    gets Q * 2^-n_tests, which is why the default n_tests is 40."""
+    import hashlib
+    h = hashlib.sha256(b"janus-fl-wrap-weights:v2:" + len(sketch_seed).to_bytes(4, "little") + sketch_seed
+                       + len(transcript).to_bytes(4, "little") + transcript)
+    for c in sketch_commitment.y_commitments:
+        h.update(c.point.b)
+    return h.digest()
 
 
 def wraparound_test_values(y: list[int], weights_list: list[list[int]]) -> list[int]:

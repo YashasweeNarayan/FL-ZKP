@@ -4389,3 +4389,99 @@ resumed seed-3 run (results commit 2daaf30). Section 8 "Still pending":
 nothing. Note for the appendix: small_resnet+FEMNIST seed 0 (clean 0.5577)
 sits well below seeds 1-3 (0.6868/0.6918/0.6540) -- consistent with that
 combo's large run-to-run variance and with seed 0's looser seeding.
+
+## Research fixes 1-6 and three protocol defects found while writing the proofs (2026-12-05)
+
+**Defects found (reading R_cons and V3 line by line for the security
+section).** None changes any accuracy, rejection or opening number
+already measured; all three would have made theorems false for the code.
+
+1. *R_cons published the client's public key.* `RConsIdentityProof`
+   carried `pk = sk*G` and the VRF point in the clear; V4 verified them.
+   Anyone seeing phase 2 could match `pk` to the ring: the ring
+   signature's anonymity was undone by the next message. V4 also checked
+   the proof against its own copies of the key images (not the ring
+   signature's) and never looked at the escrow, so it bound nothing.
+   **Fix:** `crypto/r_cons.py` rewritten: Maurer linear-relation proof of
+   `(sk, e)` for `I_t = sk*H(rho_t)`, `P_e = sk*H(rho_e)`, `c1 = e*G`,
+   `c2 = sk*G + e*PK_trace`, statement taken from the submission (its
+   signature's key images, its escrow), transcript bound to `c_k` and the
+   masked-vector hash. 192 bytes; no key, no VRF point on the wire.
+   Clients keep the escrow randomness (`_secret_escrow_ephemeral`).
+   `run_round`/`verify_submission`/`round_step_phase2` now take
+   `pk_trace` (required). Trace-time check is "opened key is a ring
+   member" (`fl/trace.py::opened_identity_in_ring`,
+   `verifier/audit.py::independent_opening_reverification`). A4's
+   "false not-sampled claim" is now reported as NOT defended: it only
+   looked defended because `pk` was public. Tests:
+   `tests/test_r_cons_consistency.py` (7), `attacks/a5_splice.py`
+   rewritten as the real identity-laundering attack (escrow of the
+   victim's key with the attacker's own signature): V4 rejects; without
+   R_cons the opening names the victim.
+2. *Weak Fiat-Shamir.* Every Sigma-protocol challenge hashed bases and
+   commitments but not the statement points; with free statement points
+   an accepting AND-proof needs no witness (Bernhard-Pereira-Warinschi
+   2012). **Fix:** statement points hashed in Schnorr, AND, OR, square
+   proofs; ring hashed into every ring-signature challenge. Test:
+   `tests/test_strong_fiat_shamir.py` reproduces the forgery against the
+   old hashing and shows it fails now.
+3. *V3 wraparound weights known before the sketch was committed.* Weights
+   came from `sigma_t`, which clients know before committing `y`. A
+   client can place `X, X` on two coordinates with opposite weights in
+   every test and `2X^2 = s (mod L)` for a small `s`: every V3 check
+   passes with `|X| ~ 2^250` (`tests/test_f7_norm_proof.py::
+   test_wraparound_attack_passes_if_weights_are_known_in_advance`).
+   **Fix:** weights from `H(sigma_t, transcript, C_y)`
+   (`crypto/norm_proof.py::wraparound_seed`); default `n_tests` 8 -> 40
+   (soundness 2^-40 per attempt; a client that regrinds Q times gets
+   Q*2^-40). The attack is rejected now (second test).
+
+**Fix 1 (mixnet in the round loop).** `fl/anon_transport.py`: fixed-size
+4096-byte cells, 3-hop onion cascade, per-hop shuffle, unordered
+reassembly, allow-listing unpickler, `_secret*` fields stripped.
+`run_training_loop(anon_transport=True)` sends phase-1, phase-2 and the
+post-acceptance blinding reveal through fresh cascades; with
+`anon_transport_check_equivalence=True` each round is also verified on
+the direct hand-off and the outcomes compared field by field
+(`_compare_round_outcomes`). Tests: `tests/test_anon_transport.py` (7),
+`tests/test_mixnet_round_end_to_end.py` (8, incl. the F7e cheat caught
+and localized through the mixnet). Notebook:
+`RUN_FIX_MIXNET_TRANSPORT.ipynb` (tiny_cnn+MNIST, 50 clients, 3 rounds:
+paired clean, paired attack7, direct baseline; PASS/FAIL cell; results
+to branch `results-fix-mixnet`). **Design finding, for the paper:**
+cancelling a rejected submission's pairwise masks needs the accepted
+clients to release seeds shared with its author, so the server learns
+who authored rejected submissions (never accepted ones); F7f groups are
+known by identity too.
+
+**Fix 2 (formal security analysis).** `paper/security_analysis.md`:
+model, assumptions, Lemmas 1-4, Theorems 1-10 with reductions and code
+map; explicit leakage; sampling integrity and DP dropped; dual-scope ring
+signature and one V3 edge case marked [expert check].
+
+**Fix 3 (bibliography).** `paper/references.bib`, 56 entries; 44 DOIs
+resolved at Crossref (0 not found, 0 retracted, no notices), 12 arXiv /
+ePrint records checked. `paper/references_verification.md` has the
+table. Veri-CS-FL, ZKP-FedEval, CryptoFair-FL (ARCHITECTURE gap table)
+were not located: find and verify, or drop.
+
+**Fix 4 (gradient inversion, A6).** `tools/gradient_inversion.py`:
+Inverting Gradients and DLG against plaintext / JANUS-masked (real
+`crypto/secagg.py` masks, 16-bit quantization) / 12-client aggregate
+views, tiny_cnn and the DLG paper's sigmoid LeNet, B in {1,4}, 8 targets.
+Smoke-tested on CPU with synthetic images (code path only, no numbers to
+report). Notebook: `RUN_FIX_GRADIENT_INVERSION.ipynb` (branch
+`results-fix-gradient-inversion`).
+
+**Fix 5 (hardware).** Kaggle GPU T4 x2 recorded; every new notebook
+prints GPU, CPU, Python and the group backend and refuses timings on a
+non-rbcl backend.
+
+**Fix 6 (proof-system comparison).** `tools/proof_microbench.py`
+(time + wire size per primitive on rbcl; ring sizes 10-200; sketch m
+1024-16384; range 16/32/64 bits; wraparound n_tests 8 vs 40) and
+`tools/proof_system_comparison.py` (Bulletproofs / PLONK / Groth16 sizes
+from the papers' formulas; SNARK rows are lower bounds because the
+per-coordinate commitments are kept for F7e). Sizes cross-checked against
+the measured objects in `tests/test_proof_microbench.py`. Notebook:
+`RUN_FIX_PROOF_MICROBENCH.ipynb` (branch `results-fix-microbench`).

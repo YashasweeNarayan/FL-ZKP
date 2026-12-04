@@ -214,11 +214,16 @@ print(result_a4_false_claim)
 from crypto.ristretto import Scalar as _Scalar
 
 VICTIM_IDX = 5
-vrf_alpha_victim = f"round-{ROUND_T}-victim".encode()
-vrf_alpha_attacker = f"round-{ROUND_T}-attacker".encode()
 
+def _committee_open(ct):
+    # threshold opening by the first t holders (Chaum-Pedersen-proved partials)
+    parts = [compute_partial(ct, final_shares[h], pk_shares[h], b"a5-ablation") for h in holder_ids[:t]]
+    return combine_partials(ct, parts)
+
+# 2026-12-05: R_cons now proves the escrow encrypts the signer's own key.
+# The attacker signs its own update but escrows the victim's key.
 result_a5_splice = a5_splice.run_attack(
-    client_sks[VICTIM_IDX], client_sks[ATTACKER_IDX], rho_t, rho_e, vrf_alpha_victim, vrf_alpha_attacker,
+    client_sks, ring, ATTACKER_IDX, VICTIM_IDX, pk_trace, rho_t, rho_e, open_fn=_committee_open,
 )
 print(result_a5_splice)
 

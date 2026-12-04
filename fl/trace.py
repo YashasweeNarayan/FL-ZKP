@@ -14,7 +14,7 @@ import math
 from dataclasses import dataclass, field
 
 from crypto.elgamal_threshold import compute_partial, verify_partial, combine_partials
-from crypto.r_cons import bind_escrow_to_identity
+from crypto.r_cons import opened_identity_ring_index
 
 
 @dataclass
@@ -83,17 +83,14 @@ def run_opening_protocol(
     return OpeningVerdict(opened=True, opened_pk=opened_pk, partials=verified_partials[:t])
 
 
-def verify_opening_binds_to_identity_proof(verdict: OpeningVerdict, identity_proof) -> bool:
-    """§6.2 step 5's re-verifiability: before revoking pk_k, confirm
-    the opened plaintext actually matches the SAME pk that the
-    accused round's R_cons identity-binding proof committed to (see
-    crypto/r_cons.py's bind_escrow_to_identity docstring for why this
-    check exists -- without it, an opening could point at a pk
-    unrelated to the actual signer).
-    """
-    if not verdict.opened:
-        return False
-    return bind_escrow_to_identity(verdict.opened_pk, identity_proof)
+def opened_identity_in_ring(verdict: OpeningVerdict, ring: list) -> int | None:
+    """§6.2 step 5 (2026-12-05 rewrite). R_cons proves, at submission time,
+    that the escrow encrypts the signer's own key, so a valid opening of an
+    accepted submission must land on a ring member. Returns that member's
+    index, or None (the opening is invalid evidence)."""
+    if not verdict.opened or verdict.opened_pk is None:
+        return None
+    return opened_identity_ring_index(verdict.opened_pk, ring)
 
 
 @dataclass

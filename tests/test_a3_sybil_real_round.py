@@ -64,7 +64,7 @@ from crypto.clsag import sign as clsag_sign
 from crypto.elgamal_threshold import encrypt as elgamal_encrypt
 from crypto.pedersen import commit as pedersen_commit
 from crypto.rangeproof import prove_range, recompose_commitment
-from crypto.r_cons import prove_identity_binding
+from crypto.r_cons import prove_consistency, rcons_transcript
 from crypto.ristretto import Point, Scalar, scalar_mul_base
 from crypto.secagg import (
     P_MASK, pairwise_mask, pairwise_round_seed, self_mask,
@@ -113,7 +113,8 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
     blinding = Scalar.random()
     commitment = pedersen_commit(Scalar.from_int(weighted_digest(masked, seed=RHO_T)), blinding)
     pk_trace = Point.hash_to_point(b"a3-real-round-pk-trace")
-    escrow = elgamal_encrypt(ring[k], pk_trace)
+    _escrow_e = Scalar.random()
+    escrow = elgamal_encrypt(ring[k], pk_trace, ephemeral=_escrow_e)
     masked_hash = hashlib.sha256(message_tag + masked.tobytes()).digest()
     message = commitment.point.b + escrow.c1.b + escrow.c2.b + masked_hash
     sig = clsag_sign(sk, k, ring, message, RHO_T, RHO_E)
@@ -132,7 +133,7 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
     y = [int(v) for v in projector.project_int(q_k)]
     transcript = b"norm_proof:" + commitment.point.b
     sc, y_bl, _ = NP.commit_sketch(y, transcript)
-    weights_list = NP.subset_sum_challenge(seed=SIGMA_T, m=SKETCH_M, n_tests=N_TESTS)
+    weights_list = NP.subset_sum_challenge(seed=NP.wraparound_seed(SIGMA_T, sc, transcript), m=SKETCH_M, n_tests=N_TESTS)
     window = NP.wraparound_window(SKETCH_M, MODEL_DIM, DENSITY, QUANT_BITS)
     n_bits = max(8, int(np.ceil(np.log2(max(2 * window + 2, 2)))))
     bindings, rps = [], []
@@ -148,7 +149,7 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
         sketch_commitment=sc,
         wraparound_bindings=bindings,
         wraparound_range_proofs=rps,
-        identity_binding_proof=prove_identity_binding(sk, RHO_T, RHO_E, VRF_ALPHA, b"r_cons:" + commitment.point.b),
+        identity_binding_proof=prove_consistency(sk, _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash)),
         masked_y_blindings=NP.mask_blinding_vector(
             y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
         ),
@@ -250,7 +251,7 @@ def _run(env):
         unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: env.masked_vectors[k],
         sketch_dim=SKETCH_M, sigma_t=SIGMA_T, quant_bits=QUANT_BITS, density=DENSITY,
-        n_tests=N_TESTS, sketch_projector=env.projector,
+        pk_trace=Point.hash_to_point(b"a3-real-round-pk-trace"), n_tests=N_TESTS, sketch_projector=env.projector,
     )
 
 

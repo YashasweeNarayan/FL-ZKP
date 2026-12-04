@@ -19,13 +19,13 @@ from fl.aggregation import real_contributor_count
 
 from crypto.clsag import verify_with_scopes, same_round_same_signer
 from crypto.rangeproof import verify_range, verify_recomposition, recompose_commitment
-from crypto.r_cons import verify_identity_binding
+from crypto.r_cons import verify_consistency, rcons_transcript
 from crypto.pedersen import commit_sum, verify_opening, commit as pedersen_commit, Commitment
 from crypto.ristretto import Scalar
 from crypto.secagg import aggregate_masked, unmask_aggregate, P_MASK
 from crypto.vector_commit import weighted_digest
 from crypto.norm_proof import (
-    verify_sketch_commitment, subset_sum_challenge, wraparound_window, verify_wraparound_binding,
+    verify_sketch_commitment, subset_sum_challenge, wraparound_seed, wraparound_window, verify_wraparound_binding,
     verify_aggregate_sketch, localize_fault, reconstruct_blinding_sum,
 )
 from crypto.sketch import int_sketch_norm_sq_bound
@@ -82,7 +82,7 @@ def check_V2_no_double_submission(submission, seen_key_images_this_round: set) -
 
 def check_V3_norm_bound(phase2, B_t: float, commitment_point, sketch_dim: int, model_dim: int,
                          sketch_seed: bytes, quant_bits: int = 16, density: float = 1.0 / 3.0,
-                         n_tests: int = 8) -> bool:
+                         n_tests: int = 40) -> bool:
     """FIX.md F7 (V3 redesign): the server NEVER sees a cleartext
     sketch or any individual sketch coordinate now. Three independent
     things have to hold:
@@ -111,7 +111,8 @@ def check_V3_norm_bound(phase2, B_t: float, commitment_point, sketch_dim: int, m
     norm_bound_sq = int_sketch_norm_sq_bound(B_t, sketch_dim, density)
     if not verify_sketch_commitment(phase2.sketch_commitment, transcript, norm_bound_sq):
         return False
-    weights_list = subset_sum_challenge(seed=sketch_seed, m=sketch_dim, n_tests=n_tests)
+    weights_list = subset_sum_challenge(seed=wraparound_seed(sketch_seed, phase2.sketch_commitment, transcript),
+                                        m=sketch_dim, n_tests=n_tests)
     window = wraparound_window(sketch_dim, model_dim, density, quant_bits)
     if not (len(phase2.wraparound_range_proofs) == len(phase2.wraparound_bindings) == len(weights_list)):
         return False
@@ -127,15 +128,22 @@ def check_V3_norm_bound(phase2, B_t: float, commitment_point, sketch_dim: int, m
     return True
 
 
-def check_V4_consistency(phase2, rho_t: bytes, rho_e: bytes, vrf_alpha: bytes, commitment_point) -> bool:
-    transcript = b"r_cons:" + commitment_point.b
-    return verify_identity_binding(phase2.identity_binding_proof, rho_t, rho_e, vrf_alpha, transcript)
+def check_V4_consistency(submission, phase2, rho_t: bytes, rho_e: bytes, pk_trace) -> bool:
+    """R_cons (2026-12-05 rewrite). The statement is the submission's OWN
+    ring-signature key images and escrow ciphertext, so the proof says the
+    escrow encrypts the key of whoever produced this signature."""
+    return verify_consistency(
+        phase2.identity_binding_proof, submission.key_image_round, submission.key_image_epoch,
+        submission.escrow_ciphertext, rho_t, rho_e, pk_trace,
+        rcons_transcript(submission.commitment_point, submission.masked_vector_hash))
 
 
 def verify_submission(submission, phase2, rho_t: bytes, rho_e: bytes, vrf_alpha: bytes, B_t: float,
                        seen_key_images_this_round: set, sketch_dim: int, model_dim: int,
                        sigma_t: bytes, quant_bits: int = 16, density: float = 1.0 / 3.0,
-                       n_tests: int = 8) -> VerificationResult:
+                       n_tests: int = 40, pk_trace=None) -> VerificationResult:
+    if pk_trace is None:
+        raise ValueError("verify_submission: pk_trace is required for V4 (R_cons)")
     reasons = []
     if not check_V1_ring_signature(submission, rho_t, rho_e):
         reasons.append("V1_ring_signature_failed")
@@ -152,7 +160,7 @@ def verify_submission(submission, phase2, rho_t: bytes, rho_e: bytes, vrf_alpha:
             f"V3_norm_bound_exceeded (v={phase2.sketch_commitment.v}, "
             f"norm_bound_sq={norm_bound_sq}, B_t={B_t:.3f})"
         )
-    if not check_V4_consistency(phase2, rho_t, rho_e, vrf_alpha, submission.commitment_point):
+    if not check_V4_consistency(submission, phase2, rho_t, rho_e, pk_trace):
         reasons.append("V4_consistency_failed")
     return VerificationResult(accepted=(len(reasons) == 0), reasons_rejected=reasons)
 
@@ -358,10 +366,11 @@ def run_round(
     sigma_t: bytes = None,        # positional call sites fail loudly instead of silently mis-seeding V3
     quant_bits: int = 16,
     density: float = 1.0 / 3.0,
-    n_tests: int = 8,             # FIX.md F7d: MUST match round_step_phase2's own n_tests, or the server derives a different number of public weight vectors than the client proved against and every honest client fails V3. Threaded explicitly rather than left as two independent hardcoded 8s.
+    n_tests: int = 40,            # 2026-12-05: was 8 (soundness 2^-n_tests per attempt, see crypto.norm_proof.wraparound_seed). FIX.md F7d: MUST match round_step_phase2's own n_tests, or the server derives a different number of public weight vectors than the client proved against and every honest client fails V3. Threaded explicitly rather than left as two independent hardcoded 8s.
     sampling_rate: float = 1.0,   # FIX.md F20: p, the VRF self-sampling rate. Needed to scale the aggregate by the expected REAL cohort size rather than by len(accepted), which counts dummies. Defaults to 1.0 = "no dummies, every accepted client is a real contributor", which is both the pre-F20 behaviour and correct for callers that don't subsample (e.g. the unit tests).
     sketch_projector=None,        # FIX.md F7e: MUST be the same projector class the clients used (see _true_aggregate_sketch); None -> TorchSketchProjector, matching round_step_phase2
     blame_material_provider=None,  # FIX.md F7f: callable(group) -> (partial_q, straddling_pair_seeds, group_blinding_self_mask_shares, group_share_threshold) or None. Omit to abort without attribution on an F7e failure.
+    pk_trace=None,                 # 2026-12-05: the trace committee's escrow key; REQUIRED (V4 verifies the escrow under it)
     f7f_share_threshold: int = 4,  # FIX.md F7f (2026-11-15): bisection's min_group_size floor -- MUST be <= whatever threshold blame_material_provider's own subgroup reconstruction actually uses, or every leaf group becomes unverifiable regardless of guilt (see fl/round_loop.py's f7f_share_threshold docstring). NOT the main secagg share_threshold.
 ) -> RoundOutcome:
     if sketch_dim is None or sigma_t is None:
@@ -393,7 +402,8 @@ def run_round(
         phase2 = phase2s[client_index]
         result = verify_submission(submission, phase2, rho_t, rho_e, vrf_alpha, B_t, seen_key_images,
                                     sketch_dim=sketch_dim, model_dim=model_dim, sigma_t=sigma_t,
-                                    quant_bits=quant_bits, density=density, n_tests=n_tests)
+                                    quant_bits=quant_bits, density=density, n_tests=n_tests,
+                                    pk_trace=pk_trace)
         if result.accepted:
             seen_key_images.add(submission.key_image_round.b)
             accepted.append((client_index, submission))

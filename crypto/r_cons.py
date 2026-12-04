@@ -1,45 +1,40 @@
-"""R_cons: the compound consistency relation (ARCHITECTURE.md §5.4).
+"""R_cons: the cross-component consistency relation (ARCHITECTURE.md §5.4).
 EC-DEPENDENT.
 
-Purpose (the "identity-laundering" fix): without R_cons, nothing stops
-a malicious client from using key A to produce its ring signature /
-round tag / epoch pseudonym, but key B to decide (via the VRF) whether
-it was sampled this round, or key C's escrow ciphertext for the
-identity-tracing committee. That decouples "who signed" from "who can
-be traced" from "who was legitimately sampled" -- exactly the gap a
-server-side or coalition attacker would exploit to frame an innocent
-key image, or to have a sampled contribution attributed to an escrow
-that doesn't open to the real signer. R_cons closes it by requiring
-ONE Sigma-protocol AND-proof that the SAME secret key sk underlies
-every one of these artifacts simultaneously:
+The relation (rewritten 2026-12-05, FIX.md "R_cons anonymity and
+soundness fix"). Witness (sk, e); public statement taken FROM THE
+SUBMISSION ITSELF -- its ring signature's two key images and its escrow
+ciphertext -- plus the public round/epoch scopes and PK_trace:
 
-    pk        = sk * G                     (long-term identity key)
-    I_t       = sk * H_p(rho_t)             (round key image, clsag.py)
-    P_e       = sk * H_p(rho_e)             (epoch pseudonym, clsag.py)
-    gamma     = sk * H_p(alpha)             (VRF point, vrf.py)
+    I_t = sk * H_p(rho_t)               (round tag; = the ring signature's key image)
+    P_e = sk * H_p(rho_e)               (epoch pseudonym; = the ring signature's key image)
+    c1  = e  * G                        (escrow ciphertext, first half)
+    c2  = sk * G + e * PK_trace         (escrow ciphertext, second half: Enc(PK_trace, sk*G; e))
 
-all four reuse crypto.schnorr_nizk.and_prove/and_verify directly (same
-"same secret, many bases" shape already used by elgamal_threshold.py's
-partial-decryption proof). The identity-escrow binding is checked at
-TRACE time (see bind_escrow_to_identity below), not inside the AND
-proof itself, because the committee never sees sk or pk in the clear
-during normal operation -- only at a successful trace opening,
-consistent with ARCHITECTURE.md's anonymity-accountability budget.
+proved with one Maurer linear-relation Sigma-protocol (crypto/schnorr_nizk.py
+`linear_prove`), strong Fiat-Shamir, transcript bound to the update's
+commitment c_k and the hash of the masked vector. The dual-scope ring
+signature already proves that the sk behind I_t and P_e is the secret
+key of some ring member; R_cons adds that the escrow encrypts THAT
+member's public key. Consequences:
 
-The VRF-sampling disjunction ("b=0 => q=nu", i.e. an unsampled client
-still submits a cover-traffic commitment to pure DP noise rather than a
-real update, so the server cannot distinguish sampled from unsampled
-submissions by submission pattern alone) is exposed here as a generic
-two-branch OR statement (`prove_sampling_disjunction` /
-`verify_sampling_disjunction`) over whatever two (point, base) pairs
-the caller supplies. This is intentionally left generic rather than
-hard-coded to a specific noise-commitment encoding: the exact
-noise-cover commitment construction is finalized alongside the DP
-mechanism in fl/ (Task #10, not yet built), and committing to a
-specific encoding here before that code exists would risk silently
-mismatching it. What IS fully specified and tested here is the
-identity-binding AND-proof, which is the actual fix for the
-identity-laundering gap -- see tests/test_r_cons.py (Colab-side).
+  * identity laundering (an attacker pairing its own update with an
+    escrow of someone else's key) is impossible without the victim's sk:
+    the escrow must encrypt sk*G for the same sk as the key images;
+  * no public key, and no VRF point, appears on the wire -- the previous
+    version of this module put pk = sk*G and the VRF point gamma in the
+    proof object in the clear, which de-anonymized every submission to
+    anyone who saw phase 2, and it verified the proof against its own
+    copies of the key images rather than the signature's, so the proof
+    tied nothing to the submission. Both are fixed here; see
+    tests/test_r_cons_consistency.py for the regression tests.
+
+Sampling. The VRF sampling decision is not part of the public statement:
+publishing the VRF point would tell the server who was sampled. The
+sampling disjunction ("b = 0 => q = nu") is still not enforced in zero
+knowledge; `prove_sampling_disjunction`/`verify_sampling_disjunction`
+below are the generic two-branch OR building block for it. This is a
+stated limitation (sampling integrity is not claimed).
 """
 from __future__ import annotations
 
@@ -47,61 +42,61 @@ from dataclasses import dataclass
 
 from .ristretto import Point, Scalar, scalar_mul_base
 from .schnorr_nizk import (
-    AndProof, OrProof, and_prove, and_verify,
+    LinearProof, OrProof, linear_prove, linear_verify,
     or_prove_branch0_true, or_prove_branch1_true, or_verify,
 )
 from .clsag import h_p as ring_h_p
-from .vrf import h_p as vrf_h_p
 
 
 @dataclass
-class RConsIdentityProof:
-    and_proof: AndProof
-    pk: Point
-    key_image_round: Point
-    key_image_epoch: Point
-    vrf_gamma: Point
+class RConsProof:
+    proof: LinearProof    # 4 commitment points + 2 response scalars; nothing else on the wire
 
 
-def prove_identity_binding(sk: Scalar, rho_t: bytes, rho_e: bytes, vrf_alpha: bytes, transcript: bytes) -> RConsIdentityProof:
-    """The core R_cons proof: one AND-composition binding sk across
-    the identity key, both clsag.py scope tags, and the VRF point.
-    """
-    base_g = Point.base()
-    base_t = ring_h_p(rho_t)
-    base_e = ring_h_p(rho_e)
-    base_vrf = vrf_h_p(vrf_alpha)
-
-    bases = [base_g, base_t, base_e, base_vrf]
-    proof = and_prove(sk, bases, transcript)
-
-    pk = scalar_mul_base(sk)
-    I_t = base_t.scalar_mul(sk)
-    P_e = base_e.scalar_mul(sk)
-    gamma = base_vrf.scalar_mul(sk)
-    return RConsIdentityProof(proof, pk, I_t, P_e, gamma)
+def rcons_transcript(commitment_point: Point, masked_vector_hash: bytes) -> bytes:
+    """Binds the proof to this submission's update (c_k and the hash of its
+    masked vector), so a proof cannot be moved onto another update."""
+    return b"janus-fl-r_cons:v2:" + commitment_point.b + masked_vector_hash
 
 
-def verify_identity_binding(proof: RConsIdentityProof, rho_t: bytes, rho_e: bytes, vrf_alpha: bytes, transcript: bytes) -> bool:
-    base_g = Point.base()
-    base_t = ring_h_p(rho_t)
-    base_e = ring_h_p(rho_e)
-    base_vrf = vrf_h_p(vrf_alpha)
+def _statement(key_image_round: Point, key_image_epoch: Point, escrow_ct, rho_t: bytes, rho_e: bytes,
+               pk_trace: Point):
+    G = Point.base()
+    SK, E = 0, 1
+    return [
+        ([(ring_h_p(rho_t), SK)], key_image_round),
+        ([(ring_h_p(rho_e), SK)], key_image_epoch),
+        ([(G, E)], escrow_ct.c1),
+        ([(G, SK), (pk_trace, E)], escrow_ct.c2),
+    ]
 
-    bases = [base_g, base_t, base_e, base_vrf]
-    points = [proof.pk, proof.key_image_round, proof.key_image_epoch, proof.vrf_gamma]
-    return and_verify(proof.and_proof, points, bases, transcript)
+
+def prove_consistency(sk: Scalar, escrow_ephemeral: Scalar, key_image_round: Point, key_image_epoch: Point,
+                      escrow_ct, rho_t: bytes, rho_e: bytes, pk_trace: Point, transcript: bytes) -> RConsProof:
+    st = _statement(key_image_round, key_image_epoch, escrow_ct, rho_t, rho_e, pk_trace)
+    return RConsProof(linear_prove([sk, escrow_ephemeral], st, transcript))
 
 
-def bind_escrow_to_identity(opened_plaintext_point: Point, proof: RConsIdentityProof) -> bool:
-    """Trace-time check (ARCHITECTURE.md §6.2's opening protocol): once
-    the committee cooperatively decrypts a client's escrow ciphertext
-    (via elgamal_threshold.combine_partials) to recover the plaintext
-    identity point, it must equal THIS proof's pk -- otherwise the
-    escrow was for a different key than the one that actually produced
-    the signed artifacts, and the opening is invalid evidence.
-    """
-    return opened_plaintext_point == proof.pk
+def verify_consistency(proof: RConsProof, key_image_round: Point, key_image_epoch: Point, escrow_ct,
+                       rho_t: bytes, rho_e: bytes, pk_trace: Point, transcript: bytes) -> bool:
+    """V4. Every statement point comes from the caller -- i.e. from the
+    submission's own ring signature and escrow -- never from the proof."""
+    if not isinstance(proof, RConsProof):
+        return False
+    st = _statement(key_image_round, key_image_epoch, escrow_ct, rho_t, rho_e, pk_trace)
+    return linear_verify(proof.proof, st, 2, transcript)
+
+
+def opened_identity_ring_index(opened_point: Point, ring: list) -> int | None:
+    """Trace-time check: the committee's threshold decryption of an
+    accepted submission's escrow must be a ring member's public key.
+    Under R_cons soundness it is the signer's own key; returns its ring
+    index, or None if the opening points outside the ring (an invalid
+    opening)."""
+    for i, P in enumerate(ring):
+        if P == opened_point:
+            return i
+    return None
 
 
 # ---------------------------------------------------------------------------
