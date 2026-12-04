@@ -4323,3 +4323,54 @@ Sign-flip: kept as a stated limitation for this submission (decision
 2026-12-02). A ZK direction check would add a new verifier, so every
 headline, grid and overhead run would need repeating for the results to
 describe one system -- out of scope for this paper; listed as future work.
+
+## Full results audit against GitHub; interrupted-round checkpoint bug fixed (2026-12-04)
+
+User asked to verify that every result needed for the paper is saved on
+GitHub. All 95 remote branches listed; every checkpoint branch's `.pt`
+read with the torch-free extractor (now `tools/extract_checkpoint_results.py`).
+Consolidated output committed: `results/checkpoint_results.json` (87 runs),
+`results/PAPER_RESULTS.md` (all paper tables, built by
+`tools/build_paper_results.py`), `results/identity/` (every seed-3
+`_results` JSON from git history), `results/log_only_results.json` and
+`results/kaggle_logs/` (raw logs for results with no checkpoint branch).
+
+**Bug found: an interrupted round was checkpointed as done.**
+`run_training_loop` saves the checkpoint in a `finally`, which also runs
+when a round is interrupted (e.g. a Kaggle session shutting down
+mid-round). The round was then recorded as complete without a history
+entry, and the next resume skipped it. Seen in 3 seed-3 runs
+(case1-small_resnet-clean, case2-small_resnet-clean: history 0-17 under a
+round-19 checkpoint; case2-small_resnet-attack7: history 0-18). All 84
+other branches are consistent. Fix: `round_completed()` gates the save
+(only after the round's history entry exists); `resume_start_round()`
+resumes one past the last recorded round, and warns if the checkpoint
+disagrees. 4 tests in `tests/test_checkpoint_round_integrity.py`. The 3
+branches were repaired by a new commit (no force push) restoring the last
+checkpoint whose round matches its history (rounds 17, 17, 18); resuming
+them re-runs only the missing rounds.
+
+**Identity evidence recovered from git history.** Each seed-3 branch's
+final `_results` JSON came from a session that resumed at round 19 and so
+contains no openings, but earlier results commits survive in history.
+Three of them come from sessions that re-opened the attackers after a
+resume, and every opening named a real attacker: tiny_cnn+MNIST 7/7,
+tiny_cnn+FEMNIST 7/7, small_resnet+MNIST 7/7 (21 openings, 0 wrong).
+small_resnet+FEMNIST has none yet; resuming its seed-3 run re-opens the
+attackers and supplies it.
+
+**tiny_cnn+FEMNIST grid**: 8/12 cells on GitHub; the other 4
+(scale_to_threshold 30%, low_and_slow 10/20/30%) ran to round 19 in
+sessions whose pushes all failed (the credential bug fixed 2026-11-25).
+Their numbers come from the raw logs, now committed. Correction to the
+2026-11-25 table above: noise 10% and 20% showing "0 traced" were per-session
+counts after resumes; checkpoints show both flagged all attackers in
+round 0. The paragraph there saying sign-flip is "rejected outright" by V3
+is wrong -- sign-flip is accepted every round (V3 FAIL), as its own table
+row says.
+
+**Still pending (5 runs)**: seed 1 case1-small_resnet-attack7 (14/20),
+seed 1 case2-small_resnet-clean (5/20), seed 3 case1-small_resnet-clean
+(18/20), seed 3 case2-small_resnet-clean (18/20), seed 3
+case2-small_resnet-attack7 (19/20). Everything else needed for the paper
+is complete and on GitHub.

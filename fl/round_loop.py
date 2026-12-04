@@ -223,6 +223,27 @@ def bootstrap_norms_from_model_dim(
     return norms
 
 
+def round_completed(history: list, t_round: int) -> bool:
+    """True only if round `t_round` actually finished, i.e. its history entry
+    (normal or aborted) was appended. Added 2026-12-04: the checkpoint is
+    written in a `finally`, which also runs when a round is interrupted by an
+    exception (e.g. a Kaggle session shutting down mid-round). Before this
+    check, such a round was still checkpointed as done, so the next resume
+    silently skipped it -- found in 3 seed-3 runs whose history stopped at
+    round 17/18 while the checkpoint said round 19."""
+    return bool(history) and history[-1].get("round") == t_round
+
+
+def resume_start_round(resume_from: dict) -> int:
+    """Round to continue at after loading a checkpoint: one past the last
+    round recorded in history, never past it (2026-12-04, see
+    round_completed). For checkpoints written by the fixed loop this equals
+    resume_from["round"] + 1."""
+    history = resume_from.get("history") or []
+    last_recorded = history[-1]["round"] if history else -1
+    return min(resume_from["round"], last_recorded) + 1
+
+
 def save_checkpoint(path: str, round_idx: int, w_t, threshold, history: list, suspect_tracker: SuspectTracker) -> None:
     """2026-11-15, scaling to multi-hour free-tier Colab runs: persist
     everything `run_training_loop` needs to resume after round
@@ -448,7 +469,11 @@ def run_training_loop(
         threshold = resume_from["threshold"]
         history = resume_from["history"]
         suspect_tracker = resume_from["suspect_tracker"]
-        start_round = resume_from["round"] + 1
+        start_round = resume_start_round(resume_from)
+        if verbose and start_round != resume_from["round"] + 1:
+            print(f"WARNING: checkpoint says round {resume_from['round']} but history ends at "
+                  f"round {start_round - 1} -- an interrupted round was checkpointed as done "
+                  f"(pre-2026-12-04 bug); re-running from round {start_round}.")
         # KNOWN GAP (2026-11-19): evidence_state is NOT part of the
         # checkpoint -- a resumed run starts a fresh epoch's
         # accumulator/theta rather than restoring evidence totaled
@@ -893,7 +918,7 @@ def run_training_loop(
             # Cheap insurance against a Colab free-tier disconnect losing
             # hours of already-paid-for GPU + crypto work -- see
             # load_checkpoint()'s docstring for the resume path.
-            if checkpoint_path:
+            if checkpoint_path and round_completed(history, t_round):
                 save_checkpoint(checkpoint_path, t_round, w_t, threshold, history, suspect_tracker)
                 if on_checkpoint_saved is not None:
                     on_checkpoint_saved(checkpoint_path, t_round)

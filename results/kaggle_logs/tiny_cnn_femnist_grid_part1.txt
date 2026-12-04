@@ -1,0 +1,617 @@
+Time
+#
+Log Message
+8.0s	1	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.0s	2	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.0s	3	0.00s - to python to disable frozen modules.
+8.0s	4	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.5s	5	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.5s	6	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.5s	7	0.00s - to python to disable frozen modules.
+8.5s	8	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+9.7s	9	Cloning into '/content/FL-ZKP'...
+10.4s	10	remote: Enumerating objects: 4216, done.[K
+10.4s	11	remote: Counting objects:   0% (1/157)[K
+remote: Counting objects:   1% (2/157)[K
+remote: Counting objects:   2% (4/157)[K
+remote: Counting objects:   3% (5/157)[K
+remote: Counting objects:   4% (7/157)[K
+remote: Counting objects:   5% (8/157)[K
+remote: Counting objects:   6% (10/157)[K
+remote: Counting objects:   7% (11/157)[K
+remote: Counting objects:   8% (13/157)[K
+remote: Counting objects:   9% (15/157)[K
+remote: Counting objects:  10% (16/157)[K
+remote: Counting objects:  11% (18/157)[K
+remote: Counting objects:  12% (19/157)[K
+remote: Counting objects:  13% (21/157)[K
+remote: Counting objects:  14% (22/157)[K
+remote: Counting objects:  15% (24/157)[K
+remote: Counting objects:  16% (26/157)[K
+remote: Counting objects:  17% (27/157)[K
+remote: Counting objects:  18% (29/157)[K
+remote: Counting objects:  19% (30/157)[K
+remote: Counting objects:  20% (32/157)[K
+remote: Counting objects:  21% (33/157)[K
+remote: Counting objects:  22% (35/157)[K
+remote: Counting objects:  23% (37/157)[K
+remote: Counting objects:  24% (38/157)[K
+remote: Counting objects:  25% (40/157)[K
+remote: Counting objects:  26% (41/157)[K
+remote: Counting objects:  27% (43/157)[K
+remote: Counting objects:  28% (44/157)[K
+remote: Counting objects:  29% (46/157)[K
+remote: Counting objects:  30% (48/157)[K
+remote: Counting objects:  31% (49/157)[K
+remote: Counting objects:  32% (51/157)[K
+remote: Counting objects:  33% (52/157)[K
+remote: Counting objects:  34% (54/157)[K
+remote: Counting objects:  35% (55/157)[K
+remote: Counting objects:  36% (57/157)[K
+remote: Counting objects:  37% (59/157)[K
+remote: Counting objects:  38% (60/157)[K
+remote: Counting objects:  39% (62/157)[K
+remote: Counting objects:  40% (63/157)[K
+remote: Counting objects:  41% (65/157)[K
+remote: Counting objects:  42% (66/157)[K
+remote: Counting objects:  43% (68/157)[K
+remote: Counting objects:  44% (70/157)[K
+remote: Counting objects:  45% (71/157)[K
+remote: Counting objects:  46% (73/157)[K
+remote: Counting objects:  47% (74/157)[K
+remote: Counting objects:  48% (76/157)[K
+remote: Counting objects:  49% (77/157)[K
+remote: Counting objects:  50% (79/157)[K
+remote: Counting objects:  51% (81/157)[K
+remote: Counting objects:  52% (82/157)[K
+remote: Counting objects:  53% (84/157)[K
+remote: Counting objects:  54% (85/157)[K
+remote: Counting objects:  55% (87/157)[K
+remote: Counting objects:  56% (88/157)[K
+remote: Counting objects:  57% (90/157)[K
+remote: Counting objects:  58% (92/157)[K
+remote: Counting objects:  59% (93/157)[K
+remote: Counting objects:  60% (95/157)[K
+remote: Counting objects:  61% (96/157)[K
+remote: Counting objects:  62% (98/157)[K
+remote: Counting objects:  63% (99/157)[K
+remote: Counting objects:  64% (101/157)[K
+remote: Counting objects:  65% (103/157)[K
+remote: Counting objects:  66% (104/157)[K
+remote: Counting objects:  67% (106/157)[K
+remote: Counting objects:  68% (107/157)[K
+remote: Counting objects:  69% (109/157)[K
+remote: Counting objects:  70% (110/157)[K
+remote: Counting objects:  71% (112/157)[K
+remote: Counting objects:  72% (114/157)[K
+remote: Counting objects:  73% (115/157)[K
+remote: Counting objects:  74% (117/157)[K
+remote: Counting objects:  75% (118/157)[K
+remote: Counting objects:  76% (120/157)[K
+remote: Counting objects:  77% (121/157)[K
+remote: Counting objects:  78% (123/157)[K
+remote: Counting objects:  79% (125/157)[K
+remote: Counting objects:  80% (126/157)[K
+remote: Counting objects:  81% (128/157)[K
+remote: Counting objects:  82% (129/157)[K
+remote: Counting objects:  83% (131/157)[K
+remote: Counting objects:  84% (132/157)[K
+remote: Counting objects:  85% (134/157)[K
+remote: Counting objects:  86% (136/157)[K
+remote: Counting objects:  87% (137/157)[K
+remote: Counting objects:  88% (139/157)[K
+remote: Counting objects:  89% (140/157)[K
+remote: Counting objects:  90% (142/157)[K
+remote: Counting objects:  91% (143/157)[K
+remote: Counting objects:  92% (145/157)[K
+remote: Counting objects:  93% (147/157)[K
+remote: Counting objects:  94% (148/157)[K
+remote: Counting objects:  95% (150/157)[K
+remote: Counting objects:  96% (151/157)[K
+remote: Counting objects:  97% (153/157)[K
+remote: Counting objects:  98% (154/157)[K
+remote: Counting objects:  99% (156/157)[K
+remote: Counting objects: 100% (157/157)[K
+remote: Counting objects: 100% (157/157), done.[K
+11.4s	12	remote: Compressing objects:   0% (1/152)[K
+remote: Compressing objects:   1% (2/152)[K
+remote: Compressing objects:   2% (4/152)[K
+remote: Compressing objects:   3% (5/152)[K
+remote: Compressing objects:   4% (7/152)[K
+remote: Compressing objects:   5% (8/152)[K
+remote: Compressing objects:   6% (10/152)[K
+remote: Compressing objects:   7% (11/152)[K
+remote: Compressing objects:   8% (13/152)[K
+remote: Compressing objects:   9% (14/152)[K
+remote: Compressing objects:  10% (16/152)[K
+remote: Compressing objects:  11% (17/152)[K
+remote: Compressing objects:  12% (19/152)[K
+remote: Compressing objects:  13% (20/152)[K
+remote: Compressing objects:  14% (22/152)[K
+remote: Compressing objects:  15% (23/152)[K
+remote: Compressing objects:  16% (25/152)[K
+remote: Compressing objects:  17% (26/152)[K
+remote: Compressing objects:  18% (28/152)[K
+remote: Compressing objects:  19% (29/152)[K
+remote: Compressing objects:  20% (31/152)[K
+remote: Compressing objects:  21% (32/152)[K
+remote: Compressing objects:  22% (34/152)[K
+remote: Compressing objects:  23% (35/152)[K
+remote: Compressing objects:  24% (37/152)[K
+remote: Compressing objects:  25% (38/152)[K
+remote: Compressing objects:  26% (40/152)[K
+remote: Compressing objects:  27% (42/152)[K
+remote: Compressing objects:  28% (43/152)[K
+remote: Compressing objects:  29% (45/152)[K
+remote: Compressing objects:  30% (46/152)[K
+remote: Compressing objects:  31% (48/152)[K
+remote: Compressing objects:  32% (49/152)[K
+remote: Compressing objects:  33% (51/152)[K
+remote: Compressing objects:  34% (52/152)[K
+remote: Compressing objects:  35% (54/152)[K
+remote: Compressing objects:  36% (55/152)[K
+remote: Compressing objects:  37% (57/152)[K
+remote: Compressing objects:  38% (58/152)[K
+remote: Compressing objects:  39% (60/152)[K
+remote: Compressing objects:  40% (61/152)[K
+remote: Compressing objects:  41% (63/152)[K
+remote: Compressing objects:  42% (64/152)[K
+remote: Compressing objects:  43% (66/152)[K
+remote: Compressing objects:  44% (67/152)[K
+remote: Compressing objects:  45% (69/152)[K
+remote: Compressing objects:  46% (70/152)[K
+remote: Compressing objects:  47% (72/152)[K
+remote: Compressing objects:  48% (73/152)[K
+remote: Compressing objects:  49% (75/152)[K
+remote: Compressing objects:  50% (76/152)[K
+remote: Compressing objects:  51% (78/152)[K
+remote: Compressing objects:  52% (80/152)[K
+remote: Compressing objects:  53% (81/152)[K
+remote: Compressing objects:  54% (83/152)[K
+remote: Compressing objects:  55% (84/152)[K
+remote: Compressing objects:  56% (86/152)[K
+remote: Compressing objects:  57% (87/152)[K
+remote: Compressing objects:  58% (89/152)[K
+remote: Compressing objects:  59% (90/152)[K
+remote: Compressing objects:  60% (92/152)[K
+remote: Compressing objects:  61% (93/152)[K
+remote: Compressing objects:  62% (95/152)[K
+remote: Compressing objects:  63% (96/152)[K
+remote: Compressing objects:  64% (98/152)[K
+remote: Compressing objects:  65% (99/152)[K
+remote: Compressing objects:  66% (101/152)[K
+remote: Compressing objects:  67% (102/152)[K
+remote: Compressing objects:  68% (104/152)[K
+remote: Compressing objects:  69% (105/152)[K
+remote: Compressing objects:  70% (107/152)[K
+remote: Compressing objects:  71% (108/152)[K
+remote: Compressing objects:  72% (110/152)[K
+remote: Compressing objects:  73% (111/152)[K
+remote: Compressing objects:  74% (113/152)[K
+remote: Compressing objects:  75% (114/152)[K
+remote: Compressing objects:  76% (116/152)[K
+remote: Compressing objects:  77% (118/152)[K
+remote: Compressing objects:  78% (119/152)[K
+remote: Compressing objects:  79% (121/152)[K
+remote: Compressing objects:  80% (122/152)[K
+remote: Compressing objects:  81% (124/152)[K
+remote: Compressing objects:  82% (125/152)[K
+remote: Compressing objects:  83% (127/152)[K
+remote: Compressing objects:  84% (128/152)[K
+remote: Compressing objects:  85% (130/152)[K
+remote: Compressing objects:  86% (131/152)[K
+remote: Compressing objects:  87% (133/152)[K
+remote: Compressing objects:  88% (134/152)[K
+remote: Compressing objects:  89% (136/152)[K
+remote: Compressing objects:  90% (137/152)[K
+remote: Compressing objects:  91% (139/152)[K
+remote: Compressing objects:  92% (140/152)[K
+remote: Compressing objects:  93% (142/152)[K
+remote: Compressing objects:  94% (143/152)[K
+remote: Compressing objects:  95% (145/152)[K
+remote: Compressing objects:  96% (146/152)[K
+remote: Compressing objects:  97% (148/152)[K
+remote: Compressing objects:  98% (149/152)[K
+remote: Compressing objects:  99% (151/152)[K
+remote: Compressing objects: 100% (152/152)[K
+remote: Compressing objects: 100% (152/152), done.[K
+17.6s	13	Receiving objects:   0% (1/4216)
+Receiving objects:   1% (43/4216)
+Receiving objects:   2% (85/4216)
+Receiving objects:   3% (127/4216)
+Receiving objects:   4% (169/4216)
+Receiving objects:   5% (211/4216)
+Receiving objects:   6% (253/4216)
+Receiving objects:   7% (296/4216)
+Receiving objects:   8% (338/4216)
+Receiving objects:   9% (380/4216)
+Receiving objects:  10% (422/4216)
+Receiving objects:  11% (464/4216)
+Receiving objects:  12% (506/4216)
+Receiving objects:  13% (549/4216)
+Receiving objects:  14% (591/4216), 19.79 MiB | 39.55 MiB/s
+Receiving objects:  15% (633/4216), 19.79 MiB | 39.55 MiB/s
+Receiving objects:  16% (675/4216), 19.79 MiB | 39.55 MiB/s
+Receiving objects:  17% (717/4216), 19.79 MiB | 39.55 MiB/s
+Receiving objects:  18% (759/4216), 19.79 MiB | 39.55 MiB/s
+Receiving objects:  18% (767/4216), 42.74 MiB | 42.73 MiB/s
+Receiving objects:  19% (802/4216), 42.74 MiB | 42.73 MiB/s
+Receiving objects:  20% (844/4216), 42.74 MiB | 42.73 MiB/s
+Receiving objects:  21% (886/4216), 42.74 MiB | 42.73 MiB/s
+Receiving objects:  22% (928/4216), 42.74 MiB | 42.73 MiB/s
+Receiving objects:  23% (970/4216), 64.50 MiB | 42.99 MiB/s
+Receiving objects:  24% (1012/4216), 64.50 MiB | 42.99 MiB/s
+Receiving objects:  25% (1054/4216), 64.50 MiB | 42.99 MiB/s
+Receiving objects:  25% (1065/4216), 84.36 MiB | 42.18 MiB/s
+Receiving objects:  26% (1097/4216), 84.36 MiB | 42.18 MiB/s
+Receiving objects:  27% (1139/4216), 84.36 MiB | 42.18 MiB/s
+Receiving objects:  28% (1181/4216), 84.36 MiB | 42.18 MiB/s
+Receiving objects:  29% (1223/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  30% (1265/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  31% (1307/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  32% (1350/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  33% (1392/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  34% (1434/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  35% (1476/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  36% (1518/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  37% (1560/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  38% (1603/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  39% (1645/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  40% (1687/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  41% (1729/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  42% (1771/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  43% (1813/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  44% (1856/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  45% (1898/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  46% (1940/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  47% (1982/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  48% (2024/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  49% (2066/4216), 105.50 MiB | 42.20 MiB/s
+Receiving objects:  49% (2069/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  50% (2108/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  51% (2151/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  52% (2193/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  53% (2235/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  54% (2277/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  55% (2319/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  56% (2361/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  57% (2404/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  58% (2446/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  59% (2488/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  60% (2530/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  61% (2572/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  62% (2614/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  63% (2657/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  64% (2699/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  65% (2741/4216), 127.67 MiB | 42.55 MiB/s
+Receiving objects:  66% (2783/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  67% (2825/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  68% (2867/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  69% (2910/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  70% (2952/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  71% (2994/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  72% (3036/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  73% (3078/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  74% (3120/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  75% (3162/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  76% (3205/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  76% (3237/4216), 151.88 MiB | 43.39 MiB/s
+Receiving objects:  77% (3247/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  78% (3289/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  79% (3331/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  80% (3373/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  81% (3415/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  82% (3458/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  83% (3500/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  84% (3542/4216), 173.09 MiB | 43.27 MiB/s
+Receiving objects:  85% (3584/4216), 193.42 MiB | 42.98 MiB/s
+Receiving objects:  86% (3626/4216), 193.42 MiB | 42.98 MiB/s
+Receiving objects:  87% (3668/4216), 193.42 MiB | 42.98 MiB/s
+Receiving objects:  88% (3711/4216), 193.42 MiB | 42.98 MiB/s
+Receiving objects:  89% (3753/4216), 193.42 MiB | 42.98 MiB/s
+Receiving objects:  90% (3795/4216), 193.42 MiB | 42.98 MiB/s
+Receiving objects:  91% (3837/4216), 193.42 MiB | 42.98 MiB/s
+Receiving objects:  91% (3837/4216), 214.93 MiB | 43.37 MiB/s
+Receiving objects:  92% (3879/4216), 214.93 MiB | 43.37 MiB/s
+Receiving objects:  93% (3921/4216), 214.93 MiB | 43.37 MiB/s
+Receiving objects:  94% (3964/4216), 232.88 MiB | 42.25 MiB/s
+Receiving objects:  95% (4006/4216), 232.88 MiB | 42.25 MiB/s
+Receiving objects:  96% (4048/4216), 232.88 MiB | 42.25 MiB/s
+Receiving objects:  97% (4090/4216), 232.88 MiB | 42.25 MiB/s
+Receiving objects:  98% (4132/4216), 232.88 MiB | 42.25 MiB/s
+Receiving objects:  98% (4141/4216), 232.88 MiB | 42.25 MiB/s
+Receiving objects:  99% (4174/4216), 252.40 MiB | 41.75 MiB/s
+remote: Total 4216 (delta 41), reused 115 (delta 5), pack-reused 4059 (from 3)[K
+17.6s	14	Receiving objects: 100% (4216/4216), 252.40 MiB | 41.75 MiB/s
+Receiving objects: 100% (4216/4216), 261.33 MiB | 42.15 MiB/s, done.
+17.8s	15	Resolving deltas:   0% (0/1789)
+Resolving deltas:   1% (18/1789)
+Resolving deltas:   2% (36/1789)
+Resolving deltas:   3% (54/1789)
+Resolving deltas:   4% (74/1789)
+Resolving deltas:   5% (90/1789)
+Resolving deltas:   6% (109/1789)
+Resolving deltas:   7% (126/1789)
+Resolving deltas:   8% (144/1789)
+Resolving deltas:   9% (162/1789)
+Resolving deltas:  10% (179/1789)
+Resolving deltas:  11% (197/1789)
+Resolving deltas:  12% (215/1789)
+Resolving deltas:  13% (233/1789)
+Resolving deltas:  14% (251/1789)
+Resolving deltas:  15% (269/1789)
+Resolving deltas:  16% (287/1789)
+Resolving deltas:  17% (305/1789)
+Resolving deltas:  18% (323/1789)
+Resolving deltas:  19% (340/1789)
+Resolving deltas:  20% (358/1789)
+Resolving deltas:  21% (376/1789)
+Resolving deltas:  22% (394/1789)
+Resolving deltas:  23% (412/1789)
+Resolving deltas:  24% (430/1789)
+Resolving deltas:  25% (448/1789)
+Resolving deltas:  26% (466/1789)
+Resolving deltas:  27% (484/1789)
+Resolving deltas:  28% (501/1789)
+Resolving deltas:  29% (519/1789)
+Resolving deltas:  30% (537/1789)
+Resolving deltas:  31% (555/1789)
+Resolving deltas:  32% (573/1789)
+Resolving deltas:  33% (591/1789)
+Resolving deltas:  34% (610/1789)
+Resolving deltas:  35% (627/1789)
+Resolving deltas:  36% (645/1789)
+Resolving deltas:  37% (662/1789)
+Resolving deltas:  38% (680/1789)
+Resolving deltas:  39% (698/1789)
+Resolving deltas:  40% (716/1789)
+Resolving deltas:  41% (734/1789)
+Resolving deltas:  42% (752/1789)
+Resolving deltas:  43% (770/1789)
+Resolving deltas:  44% (788/1789)
+Resolving deltas:  45% (806/1789)
+Resolving deltas:  46% (823/1789)
+Resolving deltas:  47% (841/1789)
+Resolving deltas:  48% (859/1789)
+Resolving deltas:  49% (877/1789)
+Resolving deltas:  50% (895/1789)
+Resolving deltas:  51% (913/1789)
+Resolving deltas:  52% (931/1789)
+Resolving deltas:  53% (949/1789)
+Resolving deltas:  54% (967/1789)
+Resolving deltas:  55% (984/1789)
+Resolving deltas:  56% (1002/1789)
+Resolving deltas:  57% (1020/1789)
+Resolving deltas:  58% (1038/1789)
+Resolving deltas:  59% (1056/1789)
+Resolving deltas:  60% (1074/1789)
+Resolving deltas:  61% (1092/1789)
+Resolving deltas:  62% (1110/1789)
+Resolving deltas:  63% (1128/1789)
+Resolving deltas:  64% (1145/1789)
+Resolving deltas:  65% (1163/1789)
+Resolving deltas:  66% (1181/1789)
+Resolving deltas:  67% (1199/1789)
+Resolving deltas:  68% (1217/1789)
+Resolving deltas:  69% (1235/1789)
+Resolving deltas:  70% (1253/1789)
+Resolving deltas:  71% (1271/1789)
+Resolving deltas:  72% (1289/1789)
+Resolving deltas:  73% (1306/1789)
+Resolving deltas:  74% (1324/1789)
+Resolving deltas:  75% (1342/1789)
+Resolving deltas:  76% (1360/1789)
+Resolving deltas:  77% (1378/1789)
+Resolving deltas:  78% (1396/1789)
+Resolving deltas:  79% (1414/1789)
+Resolving deltas:  80% (1432/1789)
+Resolving deltas:  81% (1450/1789)
+Resolving deltas:  82% (1467/1789)
+Resolving deltas:  83% (1485/1789)
+Resolving deltas:  84% (1503/1789)
+Resolving deltas:  85% (1522/1789)
+Resolving deltas:  86% (1539/1789)
+Resolving deltas:  87% (1558/1789)
+Resolving deltas:  88% (1575/1789)
+Resolving deltas:  89% (1593/1789)
+Resolving deltas:  90% (1612/1789)
+Resolving deltas:  91% (1628/1789)
+Resolving deltas:  92% (1646/1789)
+Resolving deltas:  93% (1664/1789)
+Resolving deltas:  94% (1682/1789)
+Resolving deltas:  95% (1700/1789)
+Resolving deltas:  96% (1718/1789)
+Resolving deltas:  97% (1736/1789)
+Resolving deltas:  98% (1754/1789)
+Resolving deltas:  99% (1772/1789)
+Resolving deltas: 100% (1789/1789)
+Resolving deltas: 100% (1789/1789), done.
+19.1s	16	/content/FL-ZKP
+28.0s	17	[31mERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+28.0s	18	bigframes 2.51.0 requires google-cloud-bigquery-storage<3.0.0,>=2.30.0, which is not installed.
+28.0s	19	bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 14.3.4 which is incompatible.[0m[31m
+36.8s	20	[0mrbcl OK. torch OK, CUDA available: True
+36.8s	21	{'protocol': {'n_clients': 50, 'n_key_holders': 10, 'threshold': 7, 'sampling_rate': 0.25, 'epoch_rounds': 25, 'k_min': 8, 'quant_bits': 16}, 'mvp_scope': {'rounds_per_run': 45, 'n_seeds': 1, 'models': ['tiny_cnn', 'small_resnet'], 'attacks': ['a1_scaling', 'a3_sybil', 'a4_freeride', 'a5_splice', 'a7_collusion'], 'attacker_fractions': [0.1, 0.3]}, 'local_training': {'lr': 0.01, 'local_epochs': 5, 'batch_size': 20, 'momentum': 0.0}, 'sketch': {'m': 8192, 'density': 0.3333333333333333}, 'norm_rule': {'k': 3.0, 'ema_alpha': 0.3}, 'evidence': {'alpha': 0.05, 'n_permutations': 3000}, 'dp': {'sigma': 0.0, 'delta': 1e-05}, 'mixnet': {'n_hops': 3, 'cell_size_bytes': 4096, 'window_ms': [50, 500]}, 'datasets': {'mnist': {'source': 'csv', 'csv_path': '/content/drive/MyDrive/FL-ZKP/data/mnist/train.csv', 'client_train_per_client': 950, 'client_val_per_client': 100, 'server_root': 5000, 'global_val': 2500}, 'femnist': {'hf_dataset': 'flwrlabs/femnist', 'cache_dir': '/content/drive/MyDrive/FL-ZKP/data/femnist_cache/', 'writers_per_client': 4, 'client_writers': 200, 'server_root_writers': 60, 'global_val_writers': 40, 'unseen_test_writers': 300, 'min_samples_per_writer': 120, 'local_val_fraction': 0.2}}, 'seed': 0, 'paths': {'repo_root': '/content/FL-ZKP', 'drive_root': '/content/drive/MyDrive/FL-ZKP', 'results_dir': '/content/FL-ZKP/results'}}
+41.7s	22	Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+41.7s	23	
+41.7s	24	Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+138.0s	25	clients: 50
+138.0s	26	server_root writers: 60
+138.0s	27	unseen_test writers (headline metric source): 300
+139.0s	28	ring of 50 published, PK_trace established among 10 key holders (t=7)
+139.0s	29	50 X25519 keypairs + 2450 pairwise secrets precomputed
+139.3s	30	training device: cuda
+139.3s	31	tiny_cnn param count: 102174
+140.3s	32	found an existing 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-10pct' branch on the remote -- resuming from it.
+140.5s	33	bootstrap_norms_from_model_dim: 10 samples at model_dim=102174, device=cuda (NumPy-CPU upper-bound estimate ~4.1s/sample, ~0.7 min total -- should be much faster on GPU)
+140.9s	34	  samples 1-10/10 done (0.3s for 10 in one pass)
+140.9s	35	======================================================================
+140.9s	36	[femnist-signflip_10pct] MALICIOUS CLIENTS: [0, 1, 2, 3, 4] (5 of 50 = 10%), attack='Sign-flip'
+140.9s	37	======================================================================
+140.9s	38	[femnist-signflip_10pct] found checkpoint at round 19 -- resuming, not restarting from round 0
+140.9s	39	resuming from checkpoint: round 19 done, continuing at round 20 (of 20 total)
+140.9s	40	[femnist-signflip_10pct]   round 0: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	41	[femnist-signflip_10pct]   round 1: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	42	[femnist-signflip_10pct]   round 2: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	43	[femnist-signflip_10pct]   round 3: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	44	[femnist-signflip_10pct]   round 4: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	45	[femnist-signflip_10pct]   round 5: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	46	[femnist-signflip_10pct]   round 6: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	47	[femnist-signflip_10pct]   round 7: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	48	[femnist-signflip_10pct]   round 8: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	49	[femnist-signflip_10pct]   round 9: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	50	[femnist-signflip_10pct]   round 10: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	51	[femnist-signflip_10pct]   round 11: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	52	[femnist-signflip_10pct]   round 12: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	53	[femnist-signflip_10pct]   round 13: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	54	[femnist-signflip_10pct]   round 14: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	55	[femnist-signflip_10pct]   round 15: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	56	[femnist-signflip_10pct]   round 16: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	57	[femnist-signflip_10pct]   round 17: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	58	[femnist-signflip_10pct]   round 18: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	59	[femnist-signflip_10pct]   round 19: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4], aggregate_exact=True
+140.9s	60	
+140.9s	61	[femnist-signflip_10pct] 20 of 20 rounds completed, 0 aborted.
+140.9s	62	[femnist-signflip_10pct] V3 FAIL: attacker(s) [0, 1, 2, 3, 4] had a crafted update accepted at least once.
+140.9s	63	
+140.9s	64	[femnist-signflip_10pct] §6 traceability summary:
+140.9s	65	[femnist-signflip_10pct]   no pseudonym ever crossed theta in these 20 rounds.
+141.8s	66	ring of 50 published, PK_trace established among 10 key holders (t=7)
+141.8s	67	50 X25519 keypairs + 2450 pairwise secrets precomputed
+141.9s	68	training device: cuda
+141.9s	69	tiny_cnn param count: 102174
+143.3s	70	found an existing 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-20pct' branch on the remote -- resuming from it.
+143.5s	71	bootstrap_norms_from_model_dim: 10 samples at model_dim=102174, device=cuda (NumPy-CPU upper-bound estimate ~4.1s/sample, ~0.7 min total -- should be much faster on GPU)
+143.6s	72	  samples 1-10/10 done (0.2s for 10 in one pass)
+143.6s	73	======================================================================
+143.6s	74	[femnist-signflip_20pct] MALICIOUS CLIENTS: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] (10 of 50 = 20%), attack='Sign-flip'
+143.6s	75	======================================================================
+143.6s	76	[femnist-signflip_20pct] found checkpoint at round 19 -- resuming, not restarting from round 0
+143.8s	77	resuming from checkpoint: round 19 done, continuing at round 20 (of 20 total)
+143.8s	78	[femnist-signflip_20pct]   round 0: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	79	[femnist-signflip_20pct]   round 1: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	80	[femnist-signflip_20pct]   round 2: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	81	[femnist-signflip_20pct]   round 3: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	82	[femnist-signflip_20pct]   round 4: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	83	[femnist-signflip_20pct]   round 5: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	84	[femnist-signflip_20pct]   round 6: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	85	[femnist-signflip_20pct]   round 7: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	86	[femnist-signflip_20pct]   round 8: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	87	[femnist-signflip_20pct]   round 9: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	88	[femnist-signflip_20pct]   round 10: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	89	[femnist-signflip_20pct]   round 11: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	90	[femnist-signflip_20pct]   round 12: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	91	[femnist-signflip_20pct]   round 13: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	92	[femnist-signflip_20pct]   round 14: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	93	[femnist-signflip_20pct]   round 15: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	94	[femnist-signflip_20pct]   round 16: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	95	[femnist-signflip_20pct]   round 17: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	96	[femnist-signflip_20pct]   round 18: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	97	[femnist-signflip_20pct]   round 19: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aggregate_exact=True
+143.8s	98	
+143.8s	99	[femnist-signflip_20pct] 20 of 20 rounds completed, 0 aborted.
+143.8s	100	[femnist-signflip_20pct] V3 FAIL: attacker(s) [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] had a crafted update accepted at least once.
+143.8s	101	
+143.8s	102	[femnist-signflip_20pct] §6 traceability summary:
+143.8s	103	[femnist-signflip_20pct]   no pseudonym ever crossed theta in these 20 rounds.
+144.8s	104	ring of 50 published, PK_trace established among 10 key holders (t=7)
+144.8s	105	50 X25519 keypairs + 2450 pairwise secrets precomputed
+144.9s	106	training device: cuda
+144.9s	107	tiny_cnn param count: 102174
+146.0s	108	found an existing 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' branch on the remote -- resuming from it.
+146.2s	109	bootstrap_norms_from_model_dim: 10 samples at model_dim=102174, device=cuda (NumPy-CPU upper-bound estimate ~4.1s/sample, ~0.7 min total -- should be much faster on GPU)
+146.3s	110	  samples 1-10/10 done (0.2s for 10 in one pass)
+146.3s	111	======================================================================
+146.3s	112	[femnist-signflip_30pct] MALICIOUS CLIENTS: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] (15 of 50 = 30%), attack='Sign-flip'
+146.3s	113	======================================================================
+146.3s	114	[femnist-signflip_30pct] found checkpoint at round 10 -- resuming, not restarting from round 0
+146.5s	115	resuming from checkpoint: round 10 done, continuing at round 11 (of 20 total)
+146.5s	116	  round 11: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+978.4s	117	  round 11 timing: phase1(train+most-crypto)=47.9s, phase2(sketch+rangeproof)=295.6s, verify=488.4s, total=831.9s (n_clients=50, ~16.64s/client)
+978.4s	118	round 11: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=1510874.901
+979.1s	119	  round 11 eval: {'acc': 0.7206769895570759}
+980.4s	120	  [checkpoint] round 11 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+980.4s	121	  round 12: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+1819.5s	122	  round 12 timing: phase1(train+most-crypto)=47.2s, phase2(sketch+rangeproof)=301.2s, verify=490.7s, total=839.1s (n_clients=50, ~16.78s/client)
+1819.5s	123	round 12: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=1057612.430
+1820.0s	124	  round 12 eval: {'acc': 0.7184299603889089}
+1821.5s	125	  [checkpoint] round 12 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+1821.5s	126	  round 13: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+2661.1s	127	  round 13 timing: phase1(train+most-crypto)=45.1s, phase2(sketch+rangeproof)=296.6s, verify=498.0s, total=839.6s (n_clients=50, ~16.79s/client)
+2661.1s	128	round 13: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=740328.701
+2661.6s	129	  round 13 eval: {'acc': 0.7294346416996759}
+2663.1s	130	  [checkpoint] round 13 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+2663.1s	131	  round 14: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+3502.7s	132	  round 14 timing: phase1(train+most-crypto)=45.0s, phase2(sketch+rangeproof)=299.4s, verify=495.2s, total=839.6s (n_clients=50, ~16.79s/client)
+3502.7s	133	round 14: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=518230.091
+3503.2s	134	  round 14 eval: {'acc': 0.7277493698235505}
+3504.7s	135	  [checkpoint] round 14 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+3504.7s	136	  round 15: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+4343.8s	137	  round 15 timing: phase1(train+most-crypto)=46.2s, phase2(sketch+rangeproof)=298.7s, verify=494.2s, total=839.1s (n_clients=50, ~16.78s/client)
+4343.8s	138	round 15: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=362761.064
+4344.3s	139	  round 15 eval: {'acc': 0.7295642779978394}
+4345.6s	140	  [checkpoint] round 15 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+4345.6s	141	  round 16: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+5188.3s	142	  round 16 timing: phase1(train+most-crypto)=45.1s, phase2(sketch+rangeproof)=300.3s, verify=497.3s, total=842.7s (n_clients=50, ~16.85s/client)
+5188.3s	143	round 16: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=253932.745
+5188.8s	144	  round 16 eval: {'acc': 0.7137486496218941}
+5190.2s	145	  [checkpoint] round 16 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+5190.2s	146	  round 17: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+6035.8s	147	  round 17 timing: phase1(train+most-crypto)=45.5s, phase2(sketch+rangeproof)=297.4s, verify=502.7s, total=845.6s (n_clients=50, ~16.91s/client)
+6035.8s	148	round 17: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=177752.921
+6036.3s	149	  round 17 eval: {'acc': 0.7190493338134678}
+6037.8s	150	  [checkpoint] round 17 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+6037.8s	151	  round 18: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+6876.1s	152	  round 18 timing: phase1(train+most-crypto)=45.0s, phase2(sketch+rangeproof)=299.7s, verify=493.5s, total=838.3s (n_clients=50, ~16.77s/client)
+6876.1s	153	round 18: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=124427.045
+6876.6s	154	  round 18 eval: {'acc': 0.7192365862441483}
+6878.3s	155	  [checkpoint] round 18 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+6878.3s	156	  round 19: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+7713.4s	157	  round 19 timing: phase1(train+most-crypto)=43.3s, phase2(sketch+rangeproof)=297.4s, verify=494.3s, total=835.1s (n_clients=50, ~16.70s/client)
+7713.4s	158	round 19: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=87098.931
+7713.9s	159	  round 19 eval: {'acc': 0.7304429240187252}
+7715.7s	160	  [checkpoint] round 19 pushed to 'colab-checkpoints-case2-tiny_cnn-baselinegrid-signflip-30pct' -- safe against a disconnect now.
+7715.7s	161	[femnist-signflip_30pct]   round 0: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	162	[femnist-signflip_30pct]   round 1: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	163	[femnist-signflip_30pct]   round 2: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	164	[femnist-signflip_30pct]   round 3: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	165	[femnist-signflip_30pct]   round 4: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	166	[femnist-signflip_30pct]   round 5: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	167	[femnist-signflip_30pct]   round 6: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	168	[femnist-signflip_30pct]   round 7: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	169	[femnist-signflip_30pct]   round 8: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	170	[femnist-signflip_30pct]   round 9: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	171	[femnist-signflip_30pct]   round 10: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	172	[femnist-signflip_30pct]   round 11: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	173	[femnist-signflip_30pct]   round 12: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	174	[femnist-signflip_30pct]   round 13: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	175	[femnist-signflip_30pct]   round 14: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	176	[femnist-signflip_30pct]   round 15: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	177	[femnist-signflip_30pct]   round 16: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	178	[femnist-signflip_30pct]   round 17: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	179	[femnist-signflip_30pct]   round 18: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	180	[femnist-signflip_30pct]   round 19: accepted=50, attackers rejected=[], attackers accepted=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], aggregate_exact=True
+7715.7s	181	
+7715.7s	182	[femnist-signflip_30pct] 20 of 20 rounds completed, 0 aborted.
+7715.7s	183	[femnist-signflip_30pct] V3 FAIL: attacker(s) [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] had a crafted update accepted at least once.
+7715.7s	184	
+7715.7s	185	[femnist-signflip_30pct] §6 traceability summary:
+7715.7s	186	[femnist-signflip_30pct]   no pseudonym ever crossed theta in these 20 rounds.
+7715.7s	187	
+7715.7s	188	======================================================================
+7715.7s	189	BASELINE-ATTACK GRID SUMMARY, FEMNIST (part, 3 of 12 cells) -- V3 + §6 traceability
+7715.7s	190	======================================================================
+7715.7s	191	              attack | fraction | rounds | aborted | V3 rejected | V3 accepted | traced | opened
+7715.7s	192	           Sign-flip |      10% |     20 |       0 |           0 |           5 |      0 |      0
+7715.7s	193	           Sign-flip |      20% |     20 |       0 |           0 |          10 |      0 |      0
+7715.7s	194	           Sign-flip |      30% |     20 |       0 |           0 |          15 |      0 |      0
+7715.7s	195	
+7715.7s	196	(This is one of 5 parts, FEMNIST grid -- combine with the other parts' printed tables for the full 12-cell picture; nothing here auto-merges across separate notebook sessions.)
+7721.3s	197	/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+7721.3s	198	  cells[i][c] = re.sub('\\\\\|', '|', cell)
+7721.5s	199	/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+7721.5s	200	  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+7722.3s	201	[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+7722.4s	202	[NbConvertApp] Writing 172195 bytes to __notebook__.ipynb
+7725.0s	203	[NbConvertApp] Converting notebook __notebook__.ipynb to html
+7725.6s	204	[NbConvertApp] Writing 568753 bytes to __results__.html

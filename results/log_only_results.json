@@ -1,0 +1,6 @@
+{
+ "case2-tiny_cnn-baselinegrid-scale_to_threshold-30pct": {"v3": "PASS", "first_flag_round": 0, "final_acc": 0.766625855239467, "source": "results/kaggle_logs/tiny_cnn_femnist_grid_part5.txt"},
+ "case2-tiny_cnn-baselinegrid-low_and_slow-10pct": {"v3": "PASS", "first_flag_round": 0, "final_acc": 0.7722146200936262, "source": "results/kaggle_logs/tiny_cnn_femnist_grid_part5.txt"},
+ "case2-tiny_cnn-baselinegrid-low_and_slow-20pct": {"v3": "PASS", "first_flag_round": 0, "final_acc": 0.7846020885848037, "source": "results/kaggle_logs/tiny_cnn_femnist_grid_part4.txt"},
+ "case2-tiny_cnn-baselinegrid-low_and_slow-30pct": {"v3": "PASS", "first_flag_round": 0, "final_acc": 0.7705005401512424, "source": "results/kaggle_logs/tiny_cnn_femnist_grid_part4.txt"}
+}

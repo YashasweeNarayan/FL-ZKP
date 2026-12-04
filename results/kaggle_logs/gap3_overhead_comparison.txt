@@ -1,0 +1,456 @@
+Time
+#
+Log Message
+6.3s	1	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+6.3s	2	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+6.3s	3	0.00s - to python to disable frozen modules.
+6.3s	4	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+6.8s	5	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+6.8s	6	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+6.8s	7	0.00s - to python to disable frozen modules.
+6.8s	8	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+7.9s	9	Cloning into '/content/FL-ZKP'...
+8.8s	10	remote: Enumerating objects: 4353, done.[K
+9.0s	11	remote: Counting objects:   2% (1/44)[K
+remote: Counting objects:   4% (2/44)[K
+remote: Counting objects:   6% (3/44)[K
+remote: Counting objects:   9% (4/44)[K
+remote: Counting objects:  11% (5/44)[K
+remote: Counting objects:  13% (6/44)[K
+remote: Counting objects:  15% (7/44)[K
+remote: Counting objects:  18% (8/44)[K
+remote: Counting objects:  20% (9/44)[K
+remote: Counting objects:  22% (10/44)[K
+remote: Counting objects:  25% (11/44)[K
+remote: Counting objects:  27% (12/44)[K
+remote: Counting objects:  29% (13/44)[K
+remote: Counting objects:  31% (14/44)[K
+remote: Counting objects:  34% (15/44)[K
+remote: Counting objects:  36% (16/44)[K
+remote: Counting objects:  38% (17/44)[K
+remote: Counting objects:  40% (18/44)[K
+remote: Counting objects:  43% (19/44)[K
+remote: Counting objects:  45% (20/44)[K
+remote: Counting objects:  47% (21/44)[K
+remote: Counting objects:  50% (22/44)[K
+remote: Counting objects:  52% (23/44)[K
+remote: Counting objects:  54% (24/44)[K
+remote: Counting objects:  56% (25/44)[K
+remote: Counting objects:  59% (26/44)[K
+remote: Counting objects:  61% (27/44)[K
+remote: Counting objects:  63% (28/44)[K
+remote: Counting objects:  65% (29/44)[K
+remote: Counting objects:  68% (30/44)[K
+remote: Counting objects:  70% (31/44)[K
+remote: Counting objects:  72% (32/44)[K
+remote: Counting objects:  75% (33/44)[K
+remote: Counting objects:  77% (34/44)[K
+remote: Counting objects:  79% (35/44)[K
+remote: Counting objects:  81% (36/44)[K
+remote: Counting objects:  84% (37/44)[K
+remote: Counting objects:  86% (38/44)[K
+remote: Counting objects:  88% (39/44)[K
+remote: Counting objects:  90% (40/44)[K
+remote: Counting objects:  93% (41/44)[K
+remote: Counting objects:  95% (42/44)[K
+remote: Counting objects:  97% (43/44)[K
+remote: Counting objects: 100% (44/44)[K
+remote: Counting objects: 100% (44/44), done.[K
+9.1s	12	remote: Compressing objects:   2% (1/44)[K
+remote: Compressing objects:   4% (2/44)[K
+remote: Compressing objects:   6% (3/44)[K
+remote: Compressing objects:   9% (4/44)[K
+remote: Compressing objects:  11% (5/44)[K
+remote: Compressing objects:  13% (6/44)[K
+remote: Compressing objects:  15% (7/44)[K
+remote: Compressing objects:  18% (8/44)[K
+remote: Compressing objects:  20% (9/44)[K
+remote: Compressing objects:  22% (10/44)[K
+remote: Compressing objects:  25% (11/44)[K
+remote: Compressing objects:  27% (12/44)[K
+remote: Compressing objects:  29% (13/44)[K
+remote: Compressing objects:  31% (14/44)[K
+remote: Compressing objects:  34% (15/44)[K
+remote: Compressing objects:  36% (16/44)[K
+remote: Compressing objects:  38% (17/44)[K
+remote: Compressing objects:  40% (18/44)[K
+remote: Compressing objects:  43% (19/44)[K
+remote: Compressing objects:  45% (20/44)[K
+remote: Compressing objects:  47% (21/44)[K
+remote: Compressing objects:  50% (22/44)[K
+remote: Compressing objects:  52% (23/44)[K
+remote: Compressing objects:  54% (24/44)[K
+remote: Compressing objects:  56% (25/44)[K
+remote: Compressing objects:  59% (26/44)[K
+remote: Compressing objects:  61% (27/44)[K
+remote: Compressing objects:  63% (28/44)[K
+remote: Compressing objects:  65% (29/44)[K
+remote: Compressing objects:  68% (30/44)[K
+remote: Compressing objects:  70% (31/44)[K
+remote: Compressing objects:  72% (32/44)[K
+remote: Compressing objects:  75% (33/44)[K
+remote: Compressing objects:  77% (34/44)[K
+remote: Compressing objects:  79% (35/44)[K
+remote: Compressing objects:  81% (36/44)[K
+remote: Compressing objects:  84% (37/44)[K
+remote: Compressing objects:  86% (38/44)[K
+remote: Compressing objects:  88% (39/44)[K
+remote: Compressing objects:  90% (40/44)[K
+remote: Compressing objects:  93% (41/44)[K
+remote: Compressing objects:  95% (42/44)[K
+remote: Compressing objects:  97% (43/44)[K
+remote: Compressing objects: 100% (44/44)[K
+remote: Compressing objects: 100% (44/44), done.[K
+18.5s	13	Receiving objects:   0% (1/4353)
+Receiving objects:   1% (44/4353)
+Receiving objects:   2% (88/4353)
+Receiving objects:   3% (131/4353)
+Receiving objects:   4% (175/4353), 10.28 MiB | 20.54 MiB/s
+Receiving objects:   5% (218/4353), 10.28 MiB | 20.54 MiB/s
+Receiving objects:   6% (262/4353), 10.28 MiB | 20.54 MiB/s
+Receiving objects:   7% (305/4353), 10.28 MiB | 20.54 MiB/s
+Receiving objects:   7% (322/4353), 24.97 MiB | 24.96 MiB/s
+Receiving objects:   8% (349/4353), 24.97 MiB | 24.96 MiB/s
+Receiving objects:   9% (392/4353), 24.97 MiB | 24.96 MiB/s
+Receiving objects:  10% (436/4353), 24.97 MiB | 24.96 MiB/s
+Receiving objects:  11% (479/4353), 24.97 MiB | 24.96 MiB/s
+Receiving objects:  12% (523/4353), 39.29 MiB | 26.14 MiB/s
+Receiving objects:  13% (566/4353), 39.29 MiB | 26.14 MiB/s
+Receiving objects:  14% (610/4353), 39.29 MiB | 26.14 MiB/s
+Receiving objects:  14% (615/4353), 54.24 MiB | 27.08 MiB/s
+Receiving objects:  15% (653/4353), 54.24 MiB | 27.08 MiB/s
+Receiving objects:  16% (697/4353), 54.24 MiB | 27.08 MiB/s
+Receiving objects:  17% (741/4353), 68.69 MiB | 27.32 MiB/s
+Receiving objects:  18% (784/4353), 68.69 MiB | 27.32 MiB/s
+Receiving objects:  19% (828/4353), 68.69 MiB | 27.32 MiB/s
+Receiving objects:  19% (852/4353), 83.69 MiB | 27.73 MiB/s
+Receiving objects:  20% (871/4353), 83.69 MiB | 27.73 MiB/s
+Receiving objects:  21% (915/4353), 83.69 MiB | 27.73 MiB/s
+Receiving objects:  22% (958/4353), 83.69 MiB | 27.73 MiB/s
+Receiving objects:  23% (1002/4353), 83.69 MiB | 27.73 MiB/s
+Receiving objects:  24% (1045/4353), 83.69 MiB | 27.73 MiB/s
+Receiving objects:  25% (1089/4353), 83.69 MiB | 27.73 MiB/s
+Receiving objects:  26% (1132/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  27% (1176/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  28% (1219/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  29% (1263/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  30% (1306/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  31% (1350/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  32% (1393/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  32% (1405/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  33% (1437/4353), 98.99 MiB | 28.14 MiB/s
+Receiving objects:  34% (1481/4353), 113.84 MiB | 28.31 MiB/s
+Receiving objects:  35% (1524/4353), 113.84 MiB | 28.31 MiB/s
+Receiving objects:  36% (1568/4353), 113.84 MiB | 28.31 MiB/s
+Receiving objects:  37% (1611/4353), 113.84 MiB | 28.31 MiB/s
+Receiving objects:  38% (1655/4353), 113.84 MiB | 28.31 MiB/s
+Receiving objects:  39% (1698/4353), 113.84 MiB | 28.31 MiB/s
+Receiving objects:  40% (1742/4353), 128.18 MiB | 28.35 MiB/s
+Receiving objects:  41% (1785/4353), 128.18 MiB | 28.35 MiB/s
+Receiving objects:  42% (1829/4353), 128.18 MiB | 28.35 MiB/s
+Receiving objects:  43% (1872/4353), 128.18 MiB | 28.35 MiB/s
+Receiving objects:  44% (1916/4353), 128.18 MiB | 28.35 MiB/s
+Receiving objects:  45% (1959/4353), 128.18 MiB | 28.35 MiB/s
+Receiving objects:  45% (1979/4353), 128.18 MiB | 28.35 MiB/s
+Receiving objects:  46% (2003/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  47% (2046/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  48% (2090/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  49% (2133/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  50% (2177/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  51% (2221/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  52% (2264/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  53% (2308/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  54% (2351/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  55% (2395/4353), 142.72 MiB | 29.30 MiB/s
+Receiving objects:  56% (2438/4353), 157.96 MiB | 29.33 MiB/s
+Receiving objects:  57% (2482/4353), 157.96 MiB | 29.33 MiB/s
+Receiving objects:  58% (2525/4353), 157.96 MiB | 29.33 MiB/s
+Receiving objects:  58% (2540/4353), 157.96 MiB | 29.33 MiB/s
+Receiving objects:  59% (2569/4353), 173.52 MiB | 29.58 MiB/s
+Receiving objects:  60% (2612/4353), 173.52 MiB | 29.58 MiB/s
+Receiving objects:  61% (2656/4353), 173.52 MiB | 29.58 MiB/s
+Receiving objects:  62% (2699/4353), 188.13 MiB | 29.51 MiB/s
+Receiving objects:  63% (2743/4353), 188.13 MiB | 29.51 MiB/s
+Receiving objects:  64% (2786/4353), 188.13 MiB | 29.51 MiB/s
+Receiving objects:  64% (2795/4353), 188.13 MiB | 29.51 MiB/s
+Receiving objects:  65% (2830/4353), 203.02 MiB | 29.68 MiB/s
+Receiving objects:  66% (2873/4353), 203.02 MiB | 29.68 MiB/s
+Receiving objects:  67% (2917/4353), 217.85 MiB | 29.60 MiB/s
+Receiving objects:  67% (2947/4353), 217.85 MiB | 29.60 MiB/s
+Receiving objects:  68% (2961/4353), 217.85 MiB | 29.60 MiB/s
+Receiving objects:  69% (3004/4353), 233.25 MiB | 29.62 MiB/s
+Receiving objects:  70% (3048/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  71% (3091/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  72% (3135/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  73% (3178/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  74% (3222/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  75% (3265/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  76% (3309/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  77% (3352/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  78% (3396/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  79% (3439/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  80% (3483/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  81% (3526/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  82% (3570/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  83% (3613/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  84% (3657/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  85% (3701/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  86% (3744/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  87% (3788/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  87% (3812/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  88% (3831/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  89% (3875/4353), 248.54 MiB | 29.70 MiB/s
+Receiving objects:  90% (3918/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  91% (3962/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  92% (4005/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  93% (4049/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  94% (4092/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  95% (4136/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  96% (4179/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  97% (4223/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  98% (4266/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects:  99% (4310/4353), 263.38 MiB | 29.81 MiB/s
+remote: Total 4353 (delta 10), reused 33 (delta 0), pack-reused 4309 (from 1)[K
+18.5s	14	Receiving objects: 100% (4353/4353), 263.38 MiB | 29.81 MiB/s
+Receiving objects: 100% (4353/4353), 271.88 MiB | 29.08 MiB/s, done.
+18.7s	15	Resolving deltas:   0% (0/1857)
+Resolving deltas:   1% (19/1857)
+Resolving deltas:   2% (38/1857)
+Resolving deltas:   3% (56/1857)
+Resolving deltas:   4% (75/1857)
+Resolving deltas:   5% (93/1857)
+Resolving deltas:   6% (112/1857)
+Resolving deltas:   7% (130/1857)
+Resolving deltas:   8% (149/1857)
+Resolving deltas:   9% (168/1857)
+Resolving deltas:  10% (186/1857)
+Resolving deltas:  11% (205/1857)
+Resolving deltas:  12% (223/1857)
+Resolving deltas:  13% (242/1857)
+Resolving deltas:  14% (260/1857)
+Resolving deltas:  15% (279/1857)
+Resolving deltas:  16% (298/1857)
+Resolving deltas:  17% (316/1857)
+Resolving deltas:  18% (335/1857)
+Resolving deltas:  19% (353/1857)
+Resolving deltas:  20% (372/1857)
+Resolving deltas:  21% (390/1857)
+Resolving deltas:  22% (409/1857)
+Resolving deltas:  23% (428/1857)
+Resolving deltas:  24% (446/1857)
+Resolving deltas:  25% (465/1857)
+Resolving deltas:  26% (483/1857)
+Resolving deltas:  27% (502/1857)
+Resolving deltas:  28% (520/1857)
+Resolving deltas:  29% (539/1857)
+Resolving deltas:  30% (558/1857)
+Resolving deltas:  31% (576/1857)
+Resolving deltas:  32% (595/1857)
+Resolving deltas:  33% (613/1857)
+Resolving deltas:  34% (632/1857)
+Resolving deltas:  35% (650/1857)
+Resolving deltas:  36% (669/1857)
+Resolving deltas:  37% (688/1857)
+Resolving deltas:  38% (706/1857)
+Resolving deltas:  39% (725/1857)
+Resolving deltas:  40% (743/1857)
+Resolving deltas:  41% (762/1857)
+Resolving deltas:  42% (780/1857)
+Resolving deltas:  43% (799/1857)
+Resolving deltas:  44% (818/1857)
+Resolving deltas:  45% (836/1857)
+Resolving deltas:  46% (855/1857)
+Resolving deltas:  47% (873/1857)
+Resolving deltas:  48% (892/1857)
+Resolving deltas:  49% (910/1857)
+Resolving deltas:  50% (929/1857)
+Resolving deltas:  51% (948/1857)
+Resolving deltas:  52% (966/1857)
+Resolving deltas:  53% (985/1857)
+Resolving deltas:  54% (1003/1857)
+Resolving deltas:  55% (1022/1857)
+Resolving deltas:  56% (1040/1857)
+Resolving deltas:  57% (1059/1857)
+Resolving deltas:  58% (1078/1857)
+Resolving deltas:  59% (1096/1857)
+Resolving deltas:  60% (1115/1857)
+Resolving deltas:  61% (1133/1857)
+Resolving deltas:  62% (1152/1857)
+Resolving deltas:  63% (1170/1857)
+Resolving deltas:  64% (1189/1857)
+Resolving deltas:  65% (1208/1857)
+Resolving deltas:  66% (1226/1857)
+Resolving deltas:  67% (1245/1857)
+Resolving deltas:  68% (1264/1857)
+Resolving deltas:  69% (1282/1857)
+Resolving deltas:  70% (1300/1857)
+Resolving deltas:  71% (1319/1857)
+Resolving deltas:  72% (1338/1857)
+Resolving deltas:  73% (1356/1857)
+Resolving deltas:  74% (1375/1857)
+Resolving deltas:  75% (1393/1857)
+Resolving deltas:  76% (1412/1857)
+Resolving deltas:  77% (1430/1857)
+Resolving deltas:  78% (1449/1857)
+Resolving deltas:  79% (1469/1857)
+Resolving deltas:  80% (1486/1857)
+Resolving deltas:  81% (1505/1857)
+Resolving deltas:  82% (1523/1857)
+Resolving deltas:  83% (1542/1857)
+Resolving deltas:  84% (1560/1857)
+Resolving deltas:  85% (1579/1857)
+Resolving deltas:  86% (1598/1857)
+Resolving deltas:  87% (1616/1857)
+Resolving deltas:  88% (1635/1857)
+Resolving deltas:  89% (1653/1857)
+Resolving deltas:  90% (1672/1857)
+Resolving deltas:  91% (1690/1857)
+Resolving deltas:  92% (1709/1857)
+Resolving deltas:  93% (1728/1857)
+Resolving deltas:  94% (1746/1857)
+Resolving deltas:  95% (1765/1857)
+Resolving deltas:  96% (1783/1857)
+Resolving deltas:  97% (1802/1857)
+Resolving deltas:  98% (1820/1857)
+Resolving deltas:  99% (1839/1857)
+Resolving deltas: 100% (1857/1857)
+Resolving deltas: 100% (1857/1857), done.
+20.0s	16	/content/FL-ZKP
+29.6s	17	[31mERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+29.6s	18	bigframes 2.51.0 requires google-cloud-bigquery-storage<3.0.0,>=2.30.0, which is not installed.
+29.6s	19	bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 14.3.4 which is incompatible.[0m[31m
+36.6s	20	[0mrbcl OK. torch OK, CUDA available: True
+36.6s	21	{'protocol': {'n_clients': 50, 'n_key_holders': 10, 'threshold': 7, 'sampling_rate': 0.25, 'epoch_rounds': 25, 'k_min': 8, 'quant_bits': 16}, 'mvp_scope': {'rounds_per_run': 45, 'n_seeds': 1, 'models': ['tiny_cnn', 'small_resnet'], 'attacks': ['a1_scaling', 'a3_sybil', 'a4_freeride', 'a5_splice', 'a7_collusion'], 'attacker_fractions': [0.1, 0.3]}, 'local_training': {'lr': 0.01, 'local_epochs': 5, 'batch_size': 20, 'momentum': 0.0}, 'sketch': {'m': 8192, 'density': 0.3333333333333333}, 'norm_rule': {'k': 3.0, 'ema_alpha': 0.3}, 'evidence': {'alpha': 0.05, 'n_permutations': 3000}, 'dp': {'sigma': 0.0, 'delta': 1e-05}, 'mixnet': {'n_hops': 3, 'cell_size_bytes': 4096, 'window_ms': [50, 500]}, 'datasets': {'mnist': {'source': 'csv', 'csv_path': '/content/drive/MyDrive/FL-ZKP/data/mnist/train.csv', 'client_train_per_client': 950, 'client_val_per_client': 100, 'server_root': 5000, 'global_val': 2500}, 'femnist': {'hf_dataset': 'flwrlabs/femnist', 'cache_dir': '/content/drive/MyDrive/FL-ZKP/data/femnist_cache/', 'writers_per_client': 4, 'client_writers': 200, 'server_root_writers': 60, 'global_val_writers': 40, 'unseen_test_writers': 300, 'min_samples_per_writer': 120, 'local_val_fraction': 0.2}}, 'seed': 0, 'paths': {'repo_root': '/content/FL-ZKP', 'drive_root': '/content/drive/MyDrive/FL-ZKP', 'results_dir': '/content/FL-ZKP/results'}}
+43.3s	22	
+  0%|          | 0.00/9.91M [00:00<?, ?B/s]
+43.5s	23	
+  0%|          | 0.00/9.91M [00:00<?, ?B/s]
+  0%|          | 32.8k/9.91M [00:00<00:55, 179kB/s]
+43.7s	24	
+  0%|          | 32.8k/9.91M [00:00<00:55, 179kB/s]
+  1%|          | 98.3k/9.91M [00:00<00:35, 277kB/s]
+43.8s	25	
+  1%|          | 98.3k/9.91M [00:00<00:35, 277kB/s]
+  2%|▏         | 164k/9.91M [00:00<00:31, 313kB/s] 
+44.0s	26	
+  2%|▏         | 164k/9.91M [00:00<00:31, 313kB/s] 
+  4%|▍         | 393k/9.91M [00:00<00:14, 675kB/s]
+44.2s	27	
+  4%|▍         | 393k/9.91M [00:00<00:14, 675kB/s]
+  7%|▋         | 688k/9.91M [00:00<00:09, 1.00MB/s]
+44.4s	28	
+  7%|▋         | 688k/9.91M [00:00<00:09, 1.00MB/s]
+ 14%|█▍        | 1.38M/9.91M [00:01<00:04, 1.91MB/s]
+44.6s	29	
+ 14%|█▍        | 1.38M/9.91M [00:01<00:04, 1.91MB/s]
+ 28%|██▊       | 2.79M/9.91M [00:01<00:01, 3.75MB/s]
+44.8s	30	
+ 28%|██▊       | 2.79M/9.91M [00:01<00:01, 3.75MB/s]
+ 56%|█████▌    | 5.57M/9.91M [00:01<00:00, 7.29MB/s]
+45.0s	31	
+ 56%|█████▌    | 5.57M/9.91M [00:01<00:00, 7.29MB/s]
+ 98%|█████████▊| 9.73M/9.91M [00:01<00:00, 11.9MB/s]
+45.0s	32	
+ 98%|█████████▊| 9.73M/9.91M [00:01<00:00, 11.9MB/s]
+100%|██████████| 9.91M/9.91M [00:01<00:00, 5.88MB/s]
+45.0s	33	
+100%|██████████| 9.91M/9.91M [00:01<00:00, 5.88MB/s]
+45.0s	34	
+45.0s	35	
+46.4s	36	
+  0%|          | 0.00/28.9k [00:00<?, ?B/s]
+46.6s	37	
+  0%|          | 0.00/28.9k [00:00<?, ?B/s]
+100%|██████████| 28.9k/28.9k [00:00<00:00, 156kB/s]
+46.6s	38	
+100%|██████████| 28.9k/28.9k [00:00<00:00, 156kB/s]
+100%|██████████| 28.9k/28.9k [00:00<00:00, 155kB/s]
+46.6s	39	
+100%|██████████| 28.9k/28.9k [00:00<00:00, 155kB/s]
+46.6s	40	
+46.6s	41	
+47.8s	42	
+  0%|          | 0.00/1.65M [00:00<?, ?B/s]
+48.0s	43	
+  0%|          | 0.00/1.65M [00:00<?, ?B/s]
+  2%|▏         | 32.8k/1.65M [00:00<00:09, 176kB/s]
+48.2s	44	
+  2%|▏         | 32.8k/1.65M [00:00<00:09, 176kB/s]
+  4%|▍         | 65.5k/1.65M [00:00<00:09, 175kB/s]
+48.4s	45	
+  4%|▍         | 65.5k/1.65M [00:00<00:09, 175kB/s]
+ 10%|▉         | 164k/1.65M [00:00<00:04, 335kB/s] 
+48.5s	46	
+ 10%|▉         | 164k/1.65M [00:00<00:04, 335kB/s] 
+ 20%|█▉        | 328k/1.65M [00:00<00:02, 548kB/s]
+48.7s	47	
+ 20%|█▉        | 328k/1.65M [00:00<00:02, 548kB/s]
+ 40%|███▉      | 655k/1.65M [00:00<00:01, 982kB/s]
+48.9s	48	
+ 40%|███▉      | 655k/1.65M [00:00<00:01, 982kB/s]
+ 81%|████████▏ | 1.34M/1.65M [00:01<00:00, 1.90MB/s]
+48.9s	49	
+ 81%|████████▏ | 1.34M/1.65M [00:01<00:00, 1.90MB/s]
+100%|██████████| 1.65M/1.65M [00:01<00:00, 1.47MB/s]
+48.9s	50	
+100%|██████████| 1.65M/1.65M [00:01<00:00, 1.47MB/s]
+48.9s	51	
+48.9s	52	
+50.1s	53	
+  0%|          | 0.00/4.54k [00:00<?, ?B/s]
+50.1s	54	
+  0%|          | 0.00/4.54k [00:00<?, ?B/s]
+100%|██████████| 4.54k/4.54k [00:00<00:00, 8.25MB/s]
+50.3s	55	
+100%|██████████| 4.54k/4.54k [00:00<00:00, 8.25MB/s]
+50.3s	56	
+50.3s	57	
+77.1s	58	clients: 50
+77.1s	59	server_root size: 5001
+77.1s	60	global_val size: 2499
+78.0s	61	ring of 50 published, PK_trace established among 10 key holders (t=7)
+78.0s	62	50 X25519 keypairs + 2450 pairwise secrets precomputed
+78.4s	63	training device: cuda
+78.4s	64	tiny_cnn param count: 20586
+78.5s	65	bootstrap_norms_from_model_dim: 10 samples at model_dim=20586, device=cuda (NumPy-CPU upper-bound estimate ~0.8s/sample, ~0.1 min total -- should be much faster on GPU)
+78.8s	66	  samples 1-10/10 done (0.2s for 10 in one pass)
+904.1s	67	  round 0 timing: phase1(train+most-crypto)=45.0s, phase2(sketch+rangeproof)=290.6s, verify=489.6s, total=825.2s (n_clients=50, ~16.50s/client)
+904.1s	68	round 0: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=33900808.810
+1728.0s	69	  round 1 timing: phase1(train+most-crypto)=37.0s, phase2(sketch+rangeproof)=288.7s, verify=498.2s, total=823.8s (n_clients=50, ~16.48s/client)
+1728.0s	70	round 1: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=23730566.167
+2551.5s	71	  round 2 timing: phase1(train+most-crypto)=42.2s, phase2(sketch+rangeproof)=288.6s, verify=492.4s, total=823.2s (n_clients=50, ~16.46s/client)
+2551.5s	72	round 2: accepted=50/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=16611396.317
+2551.5s	73	JANUS-FL total wall-clock for 3 rounds (s): 2472.73
+2551.5s	74	JANUS-FL mean per-round time: 824.24s
+2551.5s	75	per-round accepted counts (sanity, not an accuracy claim): [50, 50, 50]
+2558.6s	76	model_dim = 20586
+2558.6s	77	raw delta, pickled: 164,849 bytes
+2558.6s	78	JANUS-FL submission (phase1 + phase2), pickled: 3,937,714 bytes
+2558.6s	79	overhead factor: 23.89x
+2633.0s	80	plain FedAvg per-round wall-clock (s): ['24.66', '25.14', '24.52']
+2633.0s	81	plain FedAvg mean per-round time: 24.77s
+2633.0s	82	
+2633.0s	83	========================================================================
+2633.0s	84	OVERHEAD COMPARISON SUMMARY -- plain FedAvg vs. JANUS-FL
+2633.0s	85	========================================================================
+2633.0s	86	model: tiny_cnn (~20.6K params), 50 clients, 20586 model_dim
+2633.0s	87	
+2633.0s	88	plain FedAvg:  24.77s/round
+2633.0s	89	JANUS-FL:      824.24s/round
+2633.0s	90	time overhead: 33.3x
+2633.0s	91	
+2633.0s	92	raw delta size:        164,849 bytes
+2633.0s	93	JANUS-FL submission:   3,937,714 bytes
+2633.0s	94	comm. overhead:        23.9x
+2633.0s	95	
+2633.0s	96	NOTE: this is a timing/size measurement at 3 rounds for a stable
+2633.0s	97	average, NOT a replacement for the already-confirmed 20-round accuracy
+2633.0s	98	numbers (STATUS.md TWENTY-FOURTH item) -- those are unaffected.
+2638.7s	99	/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+2638.7s	100	  cells[i][c] = re.sub('\\\\\|', '|', cell)
+2638.8s	101	/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+2638.8s	102	  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+2639.5s	103	[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+2639.6s	104	[NbConvertApp] Writing 37547 bytes to __notebook__.ipynb
+2642.1s	105	[NbConvertApp] Converting notebook __notebook__.ipynb to html
+2642.8s	106	[NbConvertApp] Writing 343413 bytes to __results__.html

@@ -1,0 +1,792 @@
+Time
+#
+Log Message
+9.5s	1	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+9.5s	2	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+9.5s	3	0.00s - to python to disable frozen modules.
+9.5s	4	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+10.2s	5	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+10.2s	6	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+10.2s	7	0.00s - to python to disable frozen modules.
+10.2s	8	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+11.5s	9	Cloning into '/content/FL-ZKP'...
+13.6s	10	remote: Enumerating objects: 4220, done.[K
+13.8s	11	remote: Counting objects:   0% (1/161)[K
+remote: Counting objects:   1% (2/161)[K
+remote: Counting objects:   2% (4/161)[K
+remote: Counting objects:   3% (5/161)[K
+remote: Counting objects:   4% (7/161)[K
+remote: Counting objects:   5% (9/161)[K
+remote: Counting objects:   6% (10/161)[K
+remote: Counting objects:   7% (12/161)[K
+remote: Counting objects:   8% (13/161)[K
+remote: Counting objects:   9% (15/161)[K
+remote: Counting objects:  10% (17/161)[K
+remote: Counting objects:  11% (18/161)[K
+remote: Counting objects:  12% (20/161)[K
+remote: Counting objects:  13% (21/161)[K
+remote: Counting objects:  14% (23/161)[K
+remote: Counting objects:  15% (25/161)[K
+remote: Counting objects:  16% (26/161)[K
+remote: Counting objects:  17% (28/161)[K
+remote: Counting objects:  18% (29/161)[K
+remote: Counting objects:  19% (31/161)[K
+remote: Counting objects:  20% (33/161)[K
+remote: Counting objects:  21% (34/161)[K
+remote: Counting objects:  22% (36/161)[K
+remote: Counting objects:  23% (38/161)[K
+remote: Counting objects:  24% (39/161)[K
+remote: Counting objects:  25% (41/161)[K
+remote: Counting objects:  26% (42/161)[K
+remote: Counting objects:  27% (44/161)[K
+remote: Counting objects:  28% (46/161)[K
+remote: Counting objects:  29% (47/161)[K
+remote: Counting objects:  30% (49/161)[K
+remote: Counting objects:  31% (50/161)[K
+remote: Counting objects:  32% (52/161)[K
+remote: Counting objects:  33% (54/161)[K
+remote: Counting objects:  34% (55/161)[K
+remote: Counting objects:  35% (57/161)[K
+remote: Counting objects:  36% (58/161)[K
+remote: Counting objects:  37% (60/161)[K
+remote: Counting objects:  38% (62/161)[K
+remote: Counting objects:  39% (63/161)[K
+remote: Counting objects:  40% (65/161)[K
+remote: Counting objects:  41% (67/161)[K
+remote: Counting objects:  42% (68/161)[K
+remote: Counting objects:  43% (70/161)[K
+remote: Counting objects:  44% (71/161)[K
+remote: Counting objects:  45% (73/161)[K
+remote: Counting objects:  46% (75/161)[K
+remote: Counting objects:  47% (76/161)[K
+remote: Counting objects:  48% (78/161)[K
+remote: Counting objects:  49% (79/161)[K
+remote: Counting objects:  50% (81/161)[K
+remote: Counting objects:  51% (83/161)[K
+remote: Counting objects:  52% (84/161)[K
+remote: Counting objects:  53% (86/161)[K
+remote: Counting objects:  54% (87/161)[K
+remote: Counting objects:  55% (89/161)[K
+remote: Counting objects:  56% (91/161)[K
+remote: Counting objects:  57% (92/161)[K
+remote: Counting objects:  58% (94/161)[K
+remote: Counting objects:  59% (95/161)[K
+remote: Counting objects:  60% (97/161)[K
+remote: Counting objects:  61% (99/161)[K
+remote: Counting objects:  62% (100/161)[K
+remote: Counting objects:  63% (102/161)[K
+remote: Counting objects:  64% (104/161)[K
+remote: Counting objects:  65% (105/161)[K
+remote: Counting objects:  66% (107/161)[K
+remote: Counting objects:  67% (108/161)[K
+remote: Counting objects:  68% (110/161)[K
+remote: Counting objects:  69% (112/161)[K
+remote: Counting objects:  70% (113/161)[K
+remote: Counting objects:  71% (115/161)[K
+remote: Counting objects:  72% (116/161)[K
+remote: Counting objects:  73% (118/161)[K
+remote: Counting objects:  74% (120/161)[K
+remote: Counting objects:  75% (121/161)[K
+remote: Counting objects:  76% (123/161)[K
+remote: Counting objects:  77% (124/161)[K
+remote: Counting objects:  78% (126/161)[K
+remote: Counting objects:  79% (128/161)[K
+remote: Counting objects:  80% (129/161)[K
+remote: Counting objects:  81% (131/161)[K
+remote: Counting objects:  82% (133/161)[K
+remote: Counting objects:  83% (134/161)[K
+remote: Counting objects:  84% (136/161)[K
+remote: Counting objects:  85% (137/161)[K
+remote: Counting objects:  86% (139/161)[K
+remote: Counting objects:  87% (141/161)[K
+remote: Counting objects:  88% (142/161)[K
+remote: Counting objects:  89% (144/161)[K
+remote: Counting objects:  90% (145/161)[K
+remote: Counting objects:  91% (147/161)[K
+remote: Counting objects:  92% (149/161)[K
+remote: Counting objects:  93% (150/161)[K
+remote: Counting objects:  94% (152/161)[K
+remote: Counting objects:  95% (153/161)[K
+remote: Counting objects:  96% (155/161)[K
+remote: Counting objects:  97% (157/161)[K
+remote: Counting objects:  98% (158/161)[K
+remote: Counting objects:  99% (160/161)[K
+remote: Counting objects: 100% (161/161)[K
+remote: Counting objects: 100% (161/161), done.[K
+15.3s	12	remote: Compressing objects:   0% (1/155)[K
+remote: Compressing objects:   1% (2/155)[K
+remote: Compressing objects:   2% (4/155)[K
+remote: Compressing objects:   3% (5/155)[K
+remote: Compressing objects:   4% (7/155)[K
+remote: Compressing objects:   5% (8/155)[K
+remote: Compressing objects:   6% (10/155)[K
+remote: Compressing objects:   7% (11/155)[K
+remote: Compressing objects:   8% (13/155)[K
+remote: Compressing objects:   9% (14/155)[K
+remote: Compressing objects:  10% (16/155)[K
+remote: Compressing objects:  11% (18/155)[K
+remote: Compressing objects:  12% (19/155)[K
+remote: Compressing objects:  13% (21/155)[K
+remote: Compressing objects:  14% (22/155)[K
+remote: Compressing objects:  15% (24/155)[K
+remote: Compressing objects:  16% (25/155)[K
+remote: Compressing objects:  17% (27/155)[K
+remote: Compressing objects:  18% (28/155)[K
+remote: Compressing objects:  19% (30/155)[K
+remote: Compressing objects:  20% (31/155)[K
+remote: Compressing objects:  21% (33/155)[K
+remote: Compressing objects:  22% (35/155)[K
+remote: Compressing objects:  23% (36/155)[K
+remote: Compressing objects:  24% (38/155)[K
+remote: Compressing objects:  25% (39/155)[K
+remote: Compressing objects:  26% (41/155)[K
+remote: Compressing objects:  27% (42/155)[K
+remote: Compressing objects:  28% (44/155)[K
+remote: Compressing objects:  29% (45/155)[K
+remote: Compressing objects:  30% (47/155)[K
+remote: Compressing objects:  31% (49/155)[K
+remote: Compressing objects:  32% (50/155)[K
+remote: Compressing objects:  33% (52/155)[K
+remote: Compressing objects:  34% (53/155)[K
+remote: Compressing objects:  35% (55/155)[K
+remote: Compressing objects:  36% (56/155)[K
+remote: Compressing objects:  37% (58/155)[K
+remote: Compressing objects:  38% (59/155)[K
+remote: Compressing objects:  39% (61/155)[K
+remote: Compressing objects:  40% (62/155)[K
+remote: Compressing objects:  41% (64/155)[K
+remote: Compressing objects:  42% (66/155)[K
+remote: Compressing objects:  43% (67/155)[K
+remote: Compressing objects:  44% (69/155)[K
+remote: Compressing objects:  45% (70/155)[K
+remote: Compressing objects:  46% (72/155)[K
+remote: Compressing objects:  47% (73/155)[K
+remote: Compressing objects:  48% (75/155)[K
+remote: Compressing objects:  49% (76/155)[K
+remote: Compressing objects:  50% (78/155)[K
+remote: Compressing objects:  51% (80/155)[K
+remote: Compressing objects:  52% (81/155)[K
+remote: Compressing objects:  53% (83/155)[K
+remote: Compressing objects:  54% (84/155)[K
+remote: Compressing objects:  55% (86/155)[K
+remote: Compressing objects:  56% (87/155)[K
+remote: Compressing objects:  57% (89/155)[K
+remote: Compressing objects:  58% (90/155)[K
+remote: Compressing objects:  59% (92/155)[K
+remote: Compressing objects:  60% (93/155)[K
+remote: Compressing objects:  61% (95/155)[K
+remote: Compressing objects:  62% (97/155)[K
+remote: Compressing objects:  63% (98/155)[K
+remote: Compressing objects:  64% (100/155)[K
+remote: Compressing objects:  65% (101/155)[K
+remote: Compressing objects:  66% (103/155)[K
+remote: Compressing objects:  67% (104/155)[K
+remote: Compressing objects:  68% (106/155)[K
+remote: Compressing objects:  69% (107/155)[K
+remote: Compressing objects:  70% (109/155)[K
+remote: Compressing objects:  71% (111/155)[K
+remote: Compressing objects:  72% (112/155)[K
+remote: Compressing objects:  73% (114/155)[K
+remote: Compressing objects:  74% (115/155)[K
+remote: Compressing objects:  75% (117/155)[K
+remote: Compressing objects:  76% (118/155)[K
+remote: Compressing objects:  77% (120/155)[K
+remote: Compressing objects:  78% (121/155)[K
+remote: Compressing objects:  79% (123/155)[K
+remote: Compressing objects:  80% (124/155)[K
+remote: Compressing objects:  81% (126/155)[K
+remote: Compressing objects:  82% (128/155)[K
+remote: Compressing objects:  83% (129/155)[K
+remote: Compressing objects:  84% (131/155)[K
+remote: Compressing objects:  85% (132/155)[K
+remote: Compressing objects:  86% (134/155)[K
+remote: Compressing objects:  87% (135/155)[K
+remote: Compressing objects:  88% (137/155)[K
+remote: Compressing objects:  89% (138/155)[K
+remote: Compressing objects:  90% (140/155)[K
+remote: Compressing objects:  91% (142/155)[K
+remote: Compressing objects:  92% (143/155)[K
+remote: Compressing objects:  93% (145/155)[K
+remote: Compressing objects:  94% (146/155)[K
+remote: Compressing objects:  95% (148/155)[K
+remote: Compressing objects:  96% (149/155)[K
+remote: Compressing objects:  97% (151/155)[K
+remote: Compressing objects:  98% (152/155)[K
+remote: Compressing objects:  99% (154/155)[K
+remote: Compressing objects: 100% (155/155)[K
+remote: Compressing objects: 100% (155/155), done.[K
+31.0s	13	Receiving objects:   0% (1/4220)
+Receiving objects:   1% (43/4220)
+Receiving objects:   2% (85/4220)
+Receiving objects:   3% (127/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:   4% (169/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:   5% (211/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:   6% (254/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:   6% (276/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:   7% (296/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:   8% (338/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:   9% (380/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:  10% (422/4220), 4.64 MiB | 7.99 MiB/s
+Receiving objects:  11% (465/4220), 15.55 MiB | 13.37 MiB/s
+Receiving objects:  12% (507/4220), 15.55 MiB | 13.37 MiB/s
+Receiving objects:  13% (549/4220), 15.55 MiB | 13.37 MiB/s
+Receiving objects:  14% (591/4220), 15.55 MiB | 13.37 MiB/s
+Receiving objects:  15% (633/4220), 15.55 MiB | 13.37 MiB/s
+Receiving objects:  16% (676/4220), 27.04 MiB | 15.50 MiB/s
+Receiving objects:  16% (691/4220), 27.04 MiB | 15.50 MiB/s
+Receiving objects:  17% (718/4220), 27.04 MiB | 15.50 MiB/s
+Receiving objects:  18% (760/4220), 38.76 MiB | 16.66 MiB/s
+Receiving objects:  19% (802/4220), 38.76 MiB | 16.66 MiB/s
+Receiving objects:  19% (841/4220), 47.15 MiB | 16.18 MiB/s
+Receiving objects:  20% (844/4220), 47.15 MiB | 16.18 MiB/s
+Receiving objects:  21% (887/4220), 56.70 MiB | 16.21 MiB/s
+Receiving objects:  22% (929/4220), 56.70 MiB | 16.21 MiB/s
+Receiving objects:  23% (971/4220), 56.70 MiB | 16.21 MiB/s
+Receiving objects:  23% (978/4220), 66.43 MiB | 16.29 MiB/s
+Receiving objects:  24% (1013/4220), 66.43 MiB | 16.29 MiB/s
+Receiving objects:  25% (1055/4220), 76.37 MiB | 16.39 MiB/s
+Receiving objects:  25% (1066/4220), 76.37 MiB | 16.39 MiB/s
+Receiving objects:  26% (1098/4220), 87.04 MiB | 16.60 MiB/s
+Receiving objects:  27% (1140/4220), 87.04 MiB | 16.60 MiB/s
+Receiving objects:  27% (1165/4220), 98.17 MiB | 17.83 MiB/s
+Receiving objects:  28% (1182/4220), 98.17 MiB | 17.83 MiB/s
+Receiving objects:  29% (1224/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  30% (1266/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  31% (1309/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  32% (1351/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  33% (1393/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  34% (1435/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  35% (1477/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  36% (1520/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  37% (1562/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  38% (1604/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  39% (1646/4220), 108.43 MiB | 17.71 MiB/s
+Receiving objects:  39% (1667/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  40% (1688/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  41% (1731/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  42% (1773/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  43% (1815/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  44% (1857/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  45% (1899/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  46% (1942/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  47% (1984/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  48% (2026/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  49% (2068/4220), 119.11 MiB | 17.56 MiB/s
+Receiving objects:  50% (2110/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  51% (2153/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  52% (2195/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  53% (2237/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  54% (2279/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  55% (2321/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  56% (2364/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  57% (2406/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  58% (2448/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  59% (2490/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  59% (2525/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  60% (2532/4220), 129.94 MiB | 17.39 MiB/s
+Receiving objects:  61% (2575/4220), 137.29 MiB | 17.20 MiB/s
+Receiving objects:  62% (2617/4220), 137.29 MiB | 17.20 MiB/s
+Receiving objects:  63% (2659/4220), 137.29 MiB | 17.20 MiB/s
+Receiving objects:  64% (2701/4220), 147.29 MiB | 17.29 MiB/s
+Receiving objects:  65% (2743/4220), 147.29 MiB | 17.29 MiB/s
+Receiving objects:  65% (2769/4220), 147.29 MiB | 17.29 MiB/s
+Receiving objects:  66% (2786/4220), 147.29 MiB | 17.29 MiB/s
+Receiving objects:  67% (2828/4220), 157.31 MiB | 17.35 MiB/s
+Receiving objects:  67% (2866/4220), 166.87 MiB | 17.55 MiB/s
+Receiving objects:  68% (2870/4220), 166.87 MiB | 17.55 MiB/s
+Receiving objects:  69% (2912/4220), 173.28 MiB | 16.99 MiB/s
+Receiving objects:  70% (2954/4220), 181.32 MiB | 16.44 MiB/s
+Receiving objects:  70% (2971/4220), 181.32 MiB | 16.44 MiB/s
+Receiving objects:  71% (2997/4220), 181.32 MiB | 16.44 MiB/s
+Receiving objects:  72% (3039/4220), 181.32 MiB | 16.44 MiB/s
+Receiving objects:  73% (3081/4220), 190.32 MiB | 16.18 MiB/s
+Receiving objects:  74% (3123/4220), 190.32 MiB | 16.18 MiB/s
+Receiving objects:  74% (3139/4220), 199.51 MiB | 15.89 MiB/s
+Receiving objects:  75% (3165/4220), 199.51 MiB | 15.89 MiB/s
+Receiving objects:  76% (3208/4220), 199.51 MiB | 15.89 MiB/s
+Receiving objects:  77% (3250/4220), 199.51 MiB | 15.89 MiB/s
+Receiving objects:  78% (3292/4220), 199.51 MiB | 15.89 MiB/s
+Receiving objects:  79% (3334/4220), 208.93 MiB | 15.61 MiB/s
+Receiving objects:  80% (3376/4220), 208.93 MiB | 15.61 MiB/s
+Receiving objects:  80% (3407/4220), 208.93 MiB | 15.61 MiB/s
+Receiving objects:  81% (3419/4220), 208.93 MiB | 15.61 MiB/s
+Receiving objects:  82% (3461/4220), 218.49 MiB | 16.05 MiB/s
+Receiving objects:  83% (3503/4220), 218.49 MiB | 16.05 MiB/s
+Receiving objects:  84% (3545/4220), 218.49 MiB | 16.05 MiB/s
+Receiving objects:  85% (3587/4220), 218.49 MiB | 16.05 MiB/s
+Receiving objects:  86% (3630/4220), 218.49 MiB | 16.05 MiB/s
+Receiving objects:  87% (3672/4220), 218.49 MiB | 16.05 MiB/s
+Receiving objects:  88% (3714/4220), 218.49 MiB | 16.05 MiB/s
+Receiving objects:  89% (3756/4220), 228.21 MiB | 15.99 MiB/s
+Receiving objects:  89% (3784/4220), 228.21 MiB | 15.99 MiB/s
+Receiving objects:  90% (3798/4220), 228.21 MiB | 15.99 MiB/s
+Receiving objects:  91% (3841/4220), 228.21 MiB | 15.99 MiB/s
+Receiving objects:  92% (3883/4220), 228.21 MiB | 15.99 MiB/s
+Receiving objects:  93% (3925/4220), 238.02 MiB | 15.95 MiB/s
+Receiving objects:  94% (3967/4220), 238.02 MiB | 15.95 MiB/s
+Receiving objects:  95% (4009/4220), 238.02 MiB | 15.95 MiB/s
+Receiving objects:  96% (4052/4220), 238.02 MiB | 15.95 MiB/s
+Receiving objects:  97% (4094/4220), 247.95 MiB | 15.77 MiB/s
+Receiving objects:  97% (4119/4220), 247.95 MiB | 15.77 MiB/s
+Receiving objects:  98% (4136/4220), 247.95 MiB | 15.77 MiB/s
+Receiving objects:  99% (4178/4220), 247.95 MiB | 15.77 MiB/s
+remote: Total 4220 (delta 42), reused 119 (delta 6), pack-reused 4059 (from 3)[K
+31.0s	14	Receiving objects: 100% (4220/4220), 257.93 MiB | 16.21 MiB/s
+Receiving objects: 100% (4220/4220), 261.69 MiB | 16.60 MiB/s, done.
+31.2s	15	Resolving deltas:   0% (0/1790)
+Resolving deltas:   1% (18/1790)
+Resolving deltas:   2% (36/1790)
+Resolving deltas:   3% (54/1790)
+Resolving deltas:   4% (72/1790)
+Resolving deltas:   5% (90/1790)
+Resolving deltas:   6% (108/1790)
+Resolving deltas:   7% (126/1790)
+Resolving deltas:   8% (144/1790)
+Resolving deltas:   9% (162/1790)
+Resolving deltas:  10% (179/1790)
+Resolving deltas:  11% (197/1790)
+Resolving deltas:  12% (215/1790)
+Resolving deltas:  13% (233/1790)
+Resolving deltas:  14% (251/1790)
+Resolving deltas:  15% (269/1790)
+Resolving deltas:  16% (287/1790)
+Resolving deltas:  17% (305/1790)
+Resolving deltas:  18% (323/1790)
+Resolving deltas:  19% (341/1790)
+Resolving deltas:  20% (358/1790)
+Resolving deltas:  21% (376/1790)
+Resolving deltas:  22% (394/1790)
+Resolving deltas:  23% (412/1790)
+Resolving deltas:  24% (430/1790)
+Resolving deltas:  25% (448/1790)
+Resolving deltas:  26% (466/1790)
+Resolving deltas:  27% (484/1790)
+Resolving deltas:  28% (502/1790)
+Resolving deltas:  29% (520/1790)
+Resolving deltas:  30% (537/1790)
+Resolving deltas:  31% (555/1790)
+Resolving deltas:  32% (573/1790)
+Resolving deltas:  33% (591/1790)
+Resolving deltas:  34% (609/1790)
+Resolving deltas:  35% (627/1790)
+Resolving deltas:  36% (645/1790)
+Resolving deltas:  37% (663/1790)
+Resolving deltas:  38% (681/1790)
+Resolving deltas:  39% (699/1790)
+Resolving deltas:  40% (716/1790)
+Resolving deltas:  41% (734/1790)
+Resolving deltas:  42% (752/1790)
+Resolving deltas:  43% (770/1790)
+Resolving deltas:  44% (788/1790)
+Resolving deltas:  45% (806/1790)
+Resolving deltas:  46% (824/1790)
+Resolving deltas:  47% (842/1790)
+Resolving deltas:  48% (860/1790)
+Resolving deltas:  49% (878/1790)
+Resolving deltas:  50% (895/1790)
+Resolving deltas:  51% (913/1790)
+Resolving deltas:  52% (931/1790)
+Resolving deltas:  53% (949/1790)
+Resolving deltas:  54% (967/1790)
+Resolving deltas:  55% (985/1790)
+Resolving deltas:  56% (1003/1790)
+Resolving deltas:  57% (1021/1790)
+Resolving deltas:  58% (1039/1790)
+Resolving deltas:  59% (1057/1790)
+Resolving deltas:  60% (1074/1790)
+Resolving deltas:  61% (1092/1790)
+Resolving deltas:  62% (1110/1790)
+Resolving deltas:  63% (1128/1790)
+Resolving deltas:  64% (1146/1790)
+Resolving deltas:  65% (1164/1790)
+Resolving deltas:  66% (1182/1790)
+Resolving deltas:  67% (1200/1790)
+Resolving deltas:  68% (1218/1790)
+Resolving deltas:  69% (1236/1790)
+Resolving deltas:  70% (1253/1790)
+Resolving deltas:  71% (1271/1790)
+Resolving deltas:  72% (1289/1790)
+Resolving deltas:  73% (1307/1790)
+Resolving deltas:  74% (1325/1790)
+Resolving deltas:  75% (1343/1790)
+Resolving deltas:  76% (1361/1790)
+Resolving deltas:  77% (1379/1790)
+Resolving deltas:  78% (1397/1790)
+Resolving deltas:  79% (1415/1790)
+Resolving deltas:  80% (1432/1790)
+Resolving deltas:  81% (1450/1790)
+Resolving deltas:  82% (1468/1790)
+Resolving deltas:  83% (1486/1790)
+Resolving deltas:  84% (1504/1790)
+Resolving deltas:  85% (1522/1790)
+Resolving deltas:  86% (1540/1790)
+Resolving deltas:  87% (1558/1790)
+Resolving deltas:  88% (1576/1790)
+Resolving deltas:  89% (1594/1790)
+Resolving deltas:  90% (1611/1790)
+Resolving deltas:  91% (1629/1790)
+Resolving deltas:  92% (1647/1790)
+Resolving deltas:  93% (1665/1790)
+Resolving deltas:  94% (1683/1790)
+Resolving deltas:  95% (1701/1790)
+Resolving deltas:  96% (1719/1790)
+Resolving deltas:  97% (1737/1790)
+Resolving deltas:  98% (1755/1790)
+Resolving deltas:  99% (1773/1790)
+Resolving deltas: 100% (1790/1790)
+Resolving deltas: 100% (1790/1790), done.
+32.5s	16	/content/FL-ZKP
+41.8s	17	[31mERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+41.8s	18	bigframes 2.51.0 requires google-cloud-bigquery-storage<3.0.0,>=2.30.0, which is not installed.
+41.8s	19	bigframes 2.51.0 requires rich<14,>=12.4.4, but you have rich 14.3.4 which is incompatible.[0m[31m
+52.8s	20	[0mrbcl OK. torch OK, CUDA available: True
+52.9s	21	{'protocol': {'n_clients': 50, 'n_key_holders': 10, 'threshold': 7, 'sampling_rate': 0.25, 'epoch_rounds': 25, 'k_min': 8, 'quant_bits': 16}, 'mvp_scope': {'rounds_per_run': 45, 'n_seeds': 1, 'models': ['tiny_cnn', 'small_resnet'], 'attacks': ['a1_scaling', 'a3_sybil', 'a4_freeride', 'a5_splice', 'a7_collusion'], 'attacker_fractions': [0.1, 0.3]}, 'local_training': {'lr': 0.01, 'local_epochs': 5, 'batch_size': 20, 'momentum': 0.0}, 'sketch': {'m': 8192, 'density': 0.3333333333333333}, 'norm_rule': {'k': 3.0, 'ema_alpha': 0.3}, 'evidence': {'alpha': 0.05, 'n_permutations': 3000}, 'dp': {'sigma': 0.0, 'delta': 1e-05}, 'mixnet': {'n_hops': 3, 'cell_size_bytes': 4096, 'window_ms': [50, 500]}, 'datasets': {'mnist': {'source': 'csv', 'csv_path': '/content/drive/MyDrive/FL-ZKP/data/mnist/train.csv', 'client_train_per_client': 950, 'client_val_per_client': 100, 'server_root': 5000, 'global_val': 2500}, 'femnist': {'hf_dataset': 'flwrlabs/femnist', 'cache_dir': '/content/drive/MyDrive/FL-ZKP/data/femnist_cache/', 'writers_per_client': 4, 'client_writers': 200, 'server_root_writers': 60, 'global_val_writers': 40, 'unseen_test_writers': 300, 'min_samples_per_writer': 120, 'local_val_fraction': 0.2}}, 'seed': 0, 'paths': {'repo_root': '/content/FL-ZKP', 'drive_root': '/content/drive/MyDrive/FL-ZKP', 'results_dir': '/content/FL-ZKP/results'}}
+59.0s	22	Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+59.0s	23	
+59.0s	24	Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+160.7s	25	clients: 50
+160.7s	26	server_root writers: 60
+160.7s	27	unseen_test writers (headline metric source): 300
+161.7s	28	ring of 50 published, PK_trace established among 10 key holders (t=7)
+161.7s	29	50 X25519 keypairs + 2450 pairwise secrets precomputed
+162.1s	30	training device: cuda
+162.1s	31	tiny_cnn param count: 102174
+163.8s	32	no existing 'colab-checkpoints-case2-tiny_cnn-baselinegrid-low_and_slow-20pct' branch -- starting fresh.
+164.0s	33	bootstrap_norms_from_model_dim: 10 samples at model_dim=102174, device=cuda (NumPy-CPU upper-bound estimate ~4.1s/sample, ~0.7 min total -- should be much faster on GPU)
+164.4s	34	  samples 1-10/10 done (0.4s for 10 in one pass)
+164.4s	35	======================================================================
+164.4s	36	[femnist-low_and_slow_20pct] MALICIOUS CLIENTS: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] (10 of 50 = 20%), attack='Low-and-slow'
+164.4s	37	======================================================================
+164.4s	38	  round 0: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+919.4s	39	  round 0 timing: phase1(train+most-crypto)=52.3s, phase2(sketch+rangeproof)=303.8s, verify=398.9s, total=755.0s (n_clients=50, ~15.10s/client)
+919.4s	40	  round 0: §6.2 TRACEABILITY -- 10 pseudonym(s) crossed theta=9.689 this epoch (epoch 0)
+919.4s	41	  round 0: TRACEABILITY -- pseudonym 0457898c5403... OPENED (evidence=19856.229 > theta=9.689), ring 50->49, H(T)=5.615 bits
+919.4s	42	  round 0: TRACEABILITY -- pseudonym e6b0e368818c... OPENED (evidence=19777.677 > theta=9.689), ring 50->48, H(T)=5.585 bits
+919.4s	43	  round 0: TRACEABILITY -- pseudonym 0018cd74ddae... OPENED (evidence=19711.395 > theta=9.689), ring 50->47, H(T)=5.555 bits
+919.4s	44	  round 0: TRACEABILITY -- pseudonym 4e33eb36909b... OPENED (evidence=19701.621 > theta=9.689), ring 50->46, H(T)=5.524 bits
+919.4s	45	  round 0: TRACEABILITY -- pseudonym 4ca962066ce9... OPENED (evidence=19676.750 > theta=9.689), ring 50->45, H(T)=5.492 bits
+919.4s	46	  round 0: TRACEABILITY -- pseudonym 6cb39a091b00... OPENED (evidence=19671.700 > theta=9.689), ring 50->44, H(T)=5.459 bits
+919.4s	47	  round 0: TRACEABILITY -- pseudonym 1271c52474fe... OPENED (evidence=19642.329 > theta=9.689), ring 50->43, H(T)=5.426 bits
+919.4s	48	  round 0: TRACEABILITY -- pseudonym da92bf5e3861... OPENED (evidence=19534.773 > theta=9.689), ring 50->42, H(T)=5.392 bits
+919.4s	49	  round 0: TRACEABILITY -- pseudonym bccb8b799a18... OPENED (evidence=19460.832 > theta=9.689), ring 50->41, H(T)=5.358 bits
+919.4s	50	  round 0: TRACEABILITY -- pseudonym 2884b2a4541d... OPENED (evidence=19387.242 > theta=9.689), ring 50->40, H(T)=5.322 bits
+919.4s	51	round 0: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=75835403.796
+920.1s	52	  round 0 eval: {'acc': 0.4097083183291322}
+921.2s	53	  [checkpoint push WARNING] round 0 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+921.2s	54	  round 1: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+1663.2s	55	  round 1 timing: phase1(train+most-crypto)=44.3s, phase2(sketch+rangeproof)=300.8s, verify=397.0s, total=742.0s (n_clients=50, ~14.84s/client)
+1663.2s	56	round 1: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=53084782.657
+1663.8s	57	  round 1 eval: {'acc': 0.5465322290241268}
+1664.8s	58	  [checkpoint push WARNING] round 1 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+1664.8s	59	  round 2: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+2402.7s	60	  round 2 timing: phase1(train+most-crypto)=44.6s, phase2(sketch+rangeproof)=298.3s, verify=395.0s, total=737.9s (n_clients=50, ~14.76s/client)
+2402.7s	61	round 2: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=37159347.860
+2403.2s	62	  round 2 eval: {'acc': 0.6305797623334534}
+2404.3s	63	  [checkpoint push WARNING] round 2 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+2404.3s	64	  round 3: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+3147.0s	65	  round 3 timing: phase1(train+most-crypto)=43.6s, phase2(sketch+rangeproof)=298.0s, verify=401.1s, total=742.8s (n_clients=50, ~14.86s/client)
+3147.0s	66	round 3: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=26011543.502
+3147.6s	67	  round 3 eval: {'acc': 0.6577169607490098}
+3148.6s	68	  [checkpoint push WARNING] round 3 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+3148.6s	69	  round 4: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+3906.4s	70	  round 4 timing: phase1(train+most-crypto)=43.0s, phase2(sketch+rangeproof)=307.0s, verify=407.7s, total=757.8s (n_clients=50, ~15.16s/client)
+3906.4s	71	round 4: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=18208080.451
+3906.9s	72	  round 4 eval: {'acc': 0.6681454807346057}
+3907.9s	73	  [checkpoint push WARNING] round 4 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+3907.9s	74	  round 5: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+4658.6s	75	  round 5 timing: phase1(train+most-crypto)=44.9s, phase2(sketch+rangeproof)=301.5s, verify=404.3s, total=750.7s (n_clients=50, ~15.01s/client)
+4658.6s	76	round 5: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=12745656.316
+4659.1s	77	  round 5 eval: {'acc': 0.7120201656463809}
+4660.1s	78	  [checkpoint push WARNING] round 5 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+4660.1s	79	  round 6: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+5415.6s	80	  round 6 timing: phase1(train+most-crypto)=46.9s, phase2(sketch+rangeproof)=308.0s, verify=400.6s, total=755.5s (n_clients=50, ~15.11s/client)
+5415.6s	81	round 6: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=8921959.421
+5416.1s	82	  round 6 eval: {'acc': 0.7346344976593446}
+5417.1s	83	  [checkpoint push WARNING] round 6 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+5417.1s	84	  round 7: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+6161.9s	85	  round 7 timing: phase1(train+most-crypto)=44.8s, phase2(sketch+rangeproof)=303.0s, verify=397.0s, total=744.7s (n_clients=50, ~14.89s/client)
+6161.9s	86	round 7: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=6245371.595
+6162.4s	87	  round 7 eval: {'acc': 0.7411307166006482}
+6163.4s	88	  [checkpoint push WARNING] round 7 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+6163.4s	89	  round 8: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+6905.2s	90	  round 8 timing: phase1(train+most-crypto)=44.3s, phase2(sketch+rangeproof)=300.8s, verify=396.7s, total=741.8s (n_clients=50, ~14.84s/client)
+6905.2s	91	round 8: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=4371760.116
+6905.7s	92	  round 8 eval: {'acc': 0.7479870363701836}
+6906.8s	93	  [checkpoint push WARNING] round 8 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+6906.8s	94	  round 9: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+7643.4s	95	  round 9 timing: phase1(train+most-crypto)=42.7s, phase2(sketch+rangeproof)=298.2s, verify=395.7s, total=736.6s (n_clients=50, ~14.73s/client)
+7643.4s	96	round 9: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=3060232.081
+7643.9s	97	  round 9 eval: {'acc': 0.7530428519985596}
+7644.9s	98	  [checkpoint push WARNING] round 9 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+7644.9s	99	  round 10: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+8381.3s	100	  round 10 timing: phase1(train+most-crypto)=43.4s, phase2(sketch+rangeproof)=297.3s, verify=395.7s, total=736.3s (n_clients=50, ~14.73s/client)
+8381.3s	101	round 10: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=2142162.457
+8381.8s	102	  round 10 eval: {'acc': 0.7558228303925099}
+8382.8s	103	  [checkpoint push WARNING] round 10 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+8382.8s	104	  round 11: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+9121.3s	105	  round 11 timing: phase1(train+most-crypto)=41.9s, phase2(sketch+rangeproof)=300.0s, verify=396.5s, total=738.4s (n_clients=50, ~14.77s/client)
+9121.3s	106	round 11: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=1499513.720
+9121.8s	107	  round 11 eval: {'acc': 0.7609218581202737}
+9122.8s	108	  [checkpoint push WARNING] round 11 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+9122.8s	109	  round 12: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+9861.8s	110	  round 12 timing: phase1(train+most-crypto)=44.6s, phase2(sketch+rangeproof)=299.2s, verify=395.1s, total=738.9s (n_clients=50, ~14.78s/client)
+9861.8s	111	round 12: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=1049659.604
+9862.3s	112	  round 12 eval: {'acc': 0.7639755131436803}
+9863.3s	113	  [checkpoint push WARNING] round 12 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+9863.3s	114	  round 13: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+10605.7s	115	  round 13 timing: phase1(train+most-crypto)=44.4s, phase2(sketch+rangeproof)=301.9s, verify=396.0s, total=742.4s (n_clients=50, ~14.85s/client)
+10605.7s	116	round 13: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=734761.723
+10606.2s	117	  round 13 eval: {'acc': 0.7614548073460569}
+10607.3s	118	  [checkpoint push WARNING] round 13 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+10607.3s	119	  round 14: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+11351.7s	120	  round 14 timing: phase1(train+most-crypto)=45.9s, phase2(sketch+rangeproof)=303.4s, verify=395.1s, total=744.4s (n_clients=50, ~14.89s/client)
+11351.7s	121	round 14: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=514333.206
+11352.2s	122	  round 14 eval: {'acc': 0.7428736046092906}
+11353.3s	123	  [checkpoint push WARNING] round 14 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+11353.3s	124	  round 15: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+12107.0s	125	  round 15 timing: phase1(train+most-crypto)=43.5s, phase2(sketch+rangeproof)=306.9s, verify=403.3s, total=753.7s (n_clients=50, ~15.07s/client)
+12107.0s	126	round 15: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=360033.244
+12107.5s	127	  round 15 eval: {'acc': 0.7532012963629816}
+12108.5s	128	  [checkpoint push WARNING] round 15 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+12108.5s	129	  round 16: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+12855.0s	130	  round 16 timing: phase1(train+most-crypto)=43.5s, phase2(sketch+rangeproof)=299.9s, verify=403.0s, total=746.5s (n_clients=50, ~14.93s/client)
+12855.0s	131	round 16: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=252023.271
+12855.5s	132	  round 16 eval: {'acc': 0.7737990637378466}
+12856.7s	133	  [checkpoint push WARNING] round 16 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+12856.7s	134	  round 17: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+13599.1s	135	  round 17 timing: phase1(train+most-crypto)=43.6s, phase2(sketch+rangeproof)=302.8s, verify=396.1s, total=742.4s (n_clients=50, ~14.85s/client)
+13599.1s	136	round 17: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=176416.290
+13599.6s	137	  round 17 eval: {'acc': 0.7650990277277637}
+13600.7s	138	  [checkpoint push WARNING] round 17 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+13600.7s	139	  round 18: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+14351.3s	140	  round 18 timing: phase1(train+most-crypto)=43.7s, phase2(sketch+rangeproof)=298.1s, verify=408.8s, total=750.6s (n_clients=50, ~15.01s/client)
+14351.3s	141	round 18: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=123491.403
+14351.8s	142	  round 18 eval: {'acc': 0.7630968671227943}
+14352.9s	143	  [checkpoint push WARNING] round 18 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+14352.9s	144	  round 19: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+15101.7s	145	  round 19 timing: phase1(train+most-crypto)=45.1s, phase2(sketch+rangeproof)=304.9s, verify=398.8s, total=748.8s (n_clients=50, ~14.98s/client)
+15101.7s	146	round 19: accepted=40/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=86443.982
+15102.2s	147	  round 19 eval: {'acc': 0.7846020885848037}
+15103.6s	148	  [checkpoint push WARNING] round 19 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+15103.7s	149	[femnist-low_and_slow_20pct]   round 0: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	150	[femnist-low_and_slow_20pct]   round 1: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	151	[femnist-low_and_slow_20pct]   round 2: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	152	[femnist-low_and_slow_20pct]   round 3: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	153	[femnist-low_and_slow_20pct]   round 4: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	154	[femnist-low_and_slow_20pct]   round 5: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	155	[femnist-low_and_slow_20pct]   round 6: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	156	[femnist-low_and_slow_20pct]   round 7: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	157	[femnist-low_and_slow_20pct]   round 8: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	158	[femnist-low_and_slow_20pct]   round 9: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	159	[femnist-low_and_slow_20pct]   round 10: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	160	[femnist-low_and_slow_20pct]   round 11: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	161	[femnist-low_and_slow_20pct]   round 12: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	162	[femnist-low_and_slow_20pct]   round 13: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	163	[femnist-low_and_slow_20pct]   round 14: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	164	[femnist-low_and_slow_20pct]   round 15: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	165	[femnist-low_and_slow_20pct]   round 16: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	166	[femnist-low_and_slow_20pct]   round 17: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	167	[femnist-low_and_slow_20pct]   round 18: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	168	[femnist-low_and_slow_20pct]   round 19: accepted=40, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], attackers accepted=[], aggregate_exact=True
+15103.7s	169	
+15103.7s	170	[femnist-low_and_slow_20pct] 20 of 20 rounds completed, 0 aborted.
+15103.7s	171	[femnist-low_and_slow_20pct] V3 PASS: every eligible attacker ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) was rejected by V3 every time it submitted.
+15103.7s	172	
+15103.7s	173	[femnist-low_and_slow_20pct] §6 traceability summary:
+15103.7s	174	[femnist-low_and_slow_20pct]   round 0: pseudonym 0457898c5403... OPENED (evidence=19856.229 > theta=9.689), H(T)=5.615 bits
+15103.7s	175	[femnist-low_and_slow_20pct]   round 0: pseudonym e6b0e368818c... OPENED (evidence=19777.677 > theta=9.689), H(T)=5.585 bits
+15103.7s	176	[femnist-low_and_slow_20pct]   round 0: pseudonym 0018cd74ddae... OPENED (evidence=19711.395 > theta=9.689), H(T)=5.555 bits
+15103.7s	177	[femnist-low_and_slow_20pct]   round 0: pseudonym 4e33eb36909b... OPENED (evidence=19701.621 > theta=9.689), H(T)=5.524 bits
+15103.7s	178	[femnist-low_and_slow_20pct]   round 0: pseudonym 4ca962066ce9... OPENED (evidence=19676.750 > theta=9.689), H(T)=5.492 bits
+15103.7s	179	[femnist-low_and_slow_20pct]   round 0: pseudonym 6cb39a091b00... OPENED (evidence=19671.700 > theta=9.689), H(T)=5.459 bits
+15103.7s	180	[femnist-low_and_slow_20pct]   round 0: pseudonym 1271c52474fe... OPENED (evidence=19642.329 > theta=9.689), H(T)=5.426 bits
+15103.7s	181	[femnist-low_and_slow_20pct]   round 0: pseudonym da92bf5e3861... OPENED (evidence=19534.773 > theta=9.689), H(T)=5.392 bits
+15103.7s	182	[femnist-low_and_slow_20pct]   round 0: pseudonym bccb8b799a18... OPENED (evidence=19460.832 > theta=9.689), H(T)=5.358 bits
+15103.7s	183	[femnist-low_and_slow_20pct]   round 0: pseudonym 2884b2a4541d... OPENED (evidence=19387.242 > theta=9.689), H(T)=5.322 bits
+15103.7s	184	[femnist-low_and_slow_20pct]   10 identity(ies) opened across 10 flagged pseudonym(s) this cell.
+15104.7s	185	ring of 50 published, PK_trace established among 10 key holders (t=7)
+15104.7s	186	50 X25519 keypairs + 2450 pairwise secrets precomputed
+15104.8s	187	training device: cuda
+15104.8s	188	tiny_cnn param count: 102174
+15106.3s	189	no existing 'colab-checkpoints-case2-tiny_cnn-baselinegrid-low_and_slow-30pct' branch -- starting fresh.
+15106.5s	190	bootstrap_norms_from_model_dim: 10 samples at model_dim=102174, device=cuda (NumPy-CPU upper-bound estimate ~4.1s/sample, ~0.7 min total -- should be much faster on GPU)
+15106.5s	191	  samples 1-10/10 done (0.2s for 10 in one pass)
+15106.5s	192	======================================================================
+15106.5s	193	[femnist-low_and_slow_30pct] MALICIOUS CLIENTS: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] (15 of 50 = 30%), attack='Low-and-slow'
+15106.5s	194	======================================================================
+15106.7s	195	  round 0: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+15805.7s	196	  round 0 timing: phase1(train+most-crypto)=44.8s, phase2(sketch+rangeproof)=303.9s, verify=350.2s, total=699.0s (n_clients=50, ~13.98s/client)
+15805.7s	197	  round 0: §6.2 TRACEABILITY -- 15 pseudonym(s) crossed theta=9.748 this epoch (epoch 0)
+15805.7s	198	  round 0: TRACEABILITY -- pseudonym b486abb526d7... OPENED (evidence=19974.935 > theta=9.748), ring 50->49, H(T)=5.615 bits
+15805.7s	199	  round 0: TRACEABILITY -- pseudonym 4a77050c0ba1... OPENED (evidence=19862.291 > theta=9.748), ring 50->48, H(T)=5.585 bits
+15805.7s	200	  round 0: TRACEABILITY -- pseudonym 7c5224bd095b... OPENED (evidence=19810.422 > theta=9.748), ring 50->47, H(T)=5.555 bits
+15805.7s	201	  round 0: TRACEABILITY -- pseudonym 3e6dbee0a566... OPENED (evidence=19749.895 > theta=9.748), ring 50->46, H(T)=5.524 bits
+15805.7s	202	  round 0: TRACEABILITY -- pseudonym 0c51bf91acd8... OPENED (evidence=19723.320 > theta=9.748), ring 50->45, H(T)=5.492 bits
+15805.7s	203	  round 0: TRACEABILITY -- pseudonym c87eb5a2a868... OPENED (evidence=19702.905 > theta=9.748), ring 50->44, H(T)=5.459 bits
+15805.7s	204	  round 0: TRACEABILITY -- pseudonym 1031ead6404c... OPENED (evidence=19696.962 > theta=9.748), ring 50->43, H(T)=5.426 bits
+15805.7s	205	  round 0: TRACEABILITY -- pseudonym 22ef63b8707f... OPENED (evidence=19687.662 > theta=9.748), ring 50->42, H(T)=5.392 bits
+15805.7s	206	  round 0: TRACEABILITY -- pseudonym dcf2df1b9e3d... OPENED (evidence=19674.904 > theta=9.748), ring 50->41, H(T)=5.358 bits
+15805.7s	207	  round 0: TRACEABILITY -- pseudonym ac46712e0fe0... OPENED (evidence=19625.243 > theta=9.748), ring 50->40, H(T)=5.322 bits
+15805.7s	208	  round 0: TRACEABILITY -- pseudonym 6e4b4486fd0b... OPENED (evidence=19624.550 > theta=9.748), ring 50->39, H(T)=5.285 bits
+15805.7s	209	  round 0: TRACEABILITY -- pseudonym 3ecbdb6e31ff... OPENED (evidence=19613.449 > theta=9.748), ring 50->38, H(T)=5.248 bits
+15805.7s	210	  round 0: TRACEABILITY -- pseudonym 82867db06b12... OPENED (evidence=19503.099 > theta=9.748), ring 50->37, H(T)=5.209 bits
+15805.7s	211	  round 0: TRACEABILITY -- pseudonym 2e1f9910d18d... OPENED (evidence=19403.201 > theta=9.748), ring 50->36, H(T)=5.170 bits
+15805.7s	212	  round 0: TRACEABILITY -- pseudonym 4a67830b864c... OPENED (evidence=19399.882 > theta=9.748), ring 50->35, H(T)=5.129 bits
+15805.7s	213	round 0: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=74944283.349
+15806.4s	214	  round 0 eval: {'acc': 0.5148145480734606}
+15807.4s	215	  [checkpoint push WARNING] round 0 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+15807.4s	216	  round 1: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+16495.8s	217	  round 1 timing: phase1(train+most-crypto)=40.5s, phase2(sketch+rangeproof)=297.8s, verify=350.1s, total=688.3s (n_clients=50, ~13.77s/client)
+16495.8s	218	round 1: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=52460998.344
+16496.3s	219	  round 1 eval: {'acc': 0.5776881526827512}
+16497.3s	220	  [checkpoint push WARNING] round 1 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+16497.3s	221	  round 2: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+17203.6s	222	  round 2 timing: phase1(train+most-crypto)=45.8s, phase2(sketch+rangeproof)=305.5s, verify=355.0s, total=706.2s (n_clients=50, ~14.12s/client)
+17203.6s	223	round 2: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=36722698.841
+17204.1s	224	  round 2 eval: {'acc': 0.6413395750810227}
+17205.2s	225	  [checkpoint push WARNING] round 2 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+17205.2s	226	  round 3: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+17913.0s	227	  round 3 timing: phase1(train+most-crypto)=45.0s, phase2(sketch+rangeproof)=309.1s, verify=353.7s, total=707.8s (n_clients=50, ~14.16s/client)
+17913.0s	228	round 3: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=25705889.189
+17913.5s	229	  round 3 eval: {'acc': 0.7014043932301044}
+17914.6s	230	  [checkpoint push WARNING] round 3 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+17914.6s	231	  round 4: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+18616.1s	232	  round 4 timing: phase1(train+most-crypto)=43.9s, phase2(sketch+rangeproof)=305.4s, verify=352.2s, total=701.5s (n_clients=50, ~14.03s/client)
+18616.1s	233	round 4: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=17994122.432
+18616.6s	234	  round 4 eval: {'acc': 0.7149297803384947}
+18617.7s	235	  [checkpoint push WARNING] round 4 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+18617.7s	236	  round 5: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+19319.1s	237	  round 5 timing: phase1(train+most-crypto)=43.2s, phase2(sketch+rangeproof)=306.4s, verify=351.8s, total=701.4s (n_clients=50, ~14.03s/client)
+19319.1s	238	round 5: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=12595885.702
+19319.6s	239	  round 5 eval: {'acc': 0.7299243788260713}
+19320.6s	240	  [checkpoint push WARNING] round 5 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+19320.6s	241	  round 6: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+20023.5s	242	  round 6 timing: phase1(train+most-crypto)=44.8s, phase2(sketch+rangeproof)=305.6s, verify=352.4s, total=702.9s (n_clients=50, ~14.06s/client)
+20023.5s	243	round 6: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=8817119.992
+20024.0s	244	  round 6 eval: {'acc': 0.7377025567158805}
+20025.1s	245	  [checkpoint push WARNING] round 6 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+20025.1s	246	  round 7: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+20721.5s	247	  round 7 timing: phase1(train+most-crypto)=43.6s, phase2(sketch+rangeproof)=302.9s, verify=349.9s, total=696.4s (n_clients=50, ~13.93s/client)
+20721.5s	248	round 7: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=6171983.994
+20722.0s	249	  round 7 eval: {'acc': 0.7393878285920058}
+20723.0s	250	  [checkpoint push WARNING] round 7 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+20723.0s	251	  round 8: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+21423.6s	252	  round 8 timing: phase1(train+most-crypto)=44.5s, phase2(sketch+rangeproof)=304.1s, verify=352.0s, total=700.6s (n_clients=50, ~14.01s/client)
+21423.6s	253	round 8: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=4320388.796
+21424.1s	254	  round 8 eval: {'acc': 0.7517752970831832}
+21425.2s	255	  [checkpoint push WARNING] round 8 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+21425.2s	256	  round 9: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+22127.5s	257	  round 9 timing: phase1(train+most-crypto)=43.9s, phase2(sketch+rangeproof)=306.1s, verify=352.3s, total=702.3s (n_clients=50, ~14.05s/client)
+22127.5s	258	round 9: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=3024272.157
+22128.0s	259	  round 9 eval: {'acc': 0.75462729564278}
+22129.1s	260	  [checkpoint push WARNING] round 9 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+22129.1s	261	  round 10: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+22830.7s	262	  round 10 timing: phase1(train+most-crypto)=44.2s, phase2(sketch+rangeproof)=305.4s, verify=352.0s, total=701.7s (n_clients=50, ~14.03s/client)
+22830.7s	263	round 10: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=2116990.510
+22831.2s	264	  round 10 eval: {'acc': 0.755102628736046}
+22832.3s	265	  [checkpoint push WARNING] round 10 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+22832.3s	266	  round 11: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+23534.9s	267	  round 11 timing: phase1(train+most-crypto)=44.7s, phase2(sketch+rangeproof)=305.4s, verify=352.4s, total=702.6s (n_clients=50, ~14.05s/client)
+23534.9s	268	round 11: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=1481893.357
+23535.4s	269	  round 11 eval: {'acc': 0.7564133957508102}
+23536.5s	270	  [checkpoint push WARNING] round 11 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+23536.5s	271	  round 12: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+24232.2s	272	  round 12 timing: phase1(train+most-crypto)=42.1s, phase2(sketch+rangeproof)=303.5s, verify=350.1s, total=695.7s (n_clients=50, ~13.91s/client)
+24232.2s	273	round 12: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=1037325.350
+24232.7s	274	  round 12 eval: {'acc': 0.7604753330932661}
+24233.7s	275	  [checkpoint push WARNING] round 12 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+24233.7s	276	  round 13: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+24929.3s	277	  round 13 timing: phase1(train+most-crypto)=42.7s, phase2(sketch+rangeproof)=301.8s, verify=351.0s, total=695.5s (n_clients=50, ~13.91s/client)
+24929.3s	278	round 13: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=726127.745
+24929.8s	279	  round 13 eval: {'acc': 0.7658624414836154}
+24930.9s	280	  [checkpoint push WARNING] round 13 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+24930.9s	281	  round 14: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+25625.1s	282	  round 14 timing: phase1(train+most-crypto)=41.6s, phase2(sketch+rangeproof)=301.8s, verify=350.8s, total=694.2s (n_clients=50, ~13.88s/client)
+25625.1s	283	round 14: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=508289.421
+25625.6s	284	  round 14 eval: {'acc': 0.7701260352898812}
+25626.7s	285	  [checkpoint push WARNING] round 14 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+25626.7s	286	  round 15: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+26325.2s	287	  round 15 timing: phase1(train+most-crypto)=43.5s, phase2(sketch+rangeproof)=304.6s, verify=350.4s, total=698.5s (n_clients=50, ~13.97s/client)
+26325.2s	288	round 15: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=355802.595
+26325.7s	289	  round 15 eval: {'acc': 0.7690025207057977}
+26326.8s	290	  [checkpoint push WARNING] round 15 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+26326.8s	291	  round 16: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+27024.3s	292	  round 16 timing: phase1(train+most-crypto)=42.2s, phase2(sketch+rangeproof)=304.2s, verify=351.0s, total=697.5s (n_clients=50, ~13.95s/client)
+27024.3s	293	round 16: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=249061.817
+27024.8s	294	  round 16 eval: {'acc': 0.771364782138999}
+27025.8s	295	  [checkpoint push WARNING] round 16 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+27025.8s	296	  round 17: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+27719.1s	297	  round 17 timing: phase1(train+most-crypto)=43.5s, phase2(sketch+rangeproof)=300.0s, verify=349.7s, total=693.3s (n_clients=50, ~13.87s/client)
+27719.1s	298	round 17: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=174343.272
+27719.6s	299	  round 17 eval: {'acc': 0.7707166006481815}
+27720.7s	300	  [checkpoint push WARNING] round 17 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+27720.7s	301	  round 18: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+28415.4s	302	  round 18 timing: phase1(train+most-crypto)=42.0s, phase2(sketch+rangeproof)=302.8s, verify=349.9s, total=694.7s (n_clients=50, ~13.89s/client)
+28415.4s	303	round 18: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=122040.290
+28415.9s	304	  round 18 eval: {'acc': 0.7668995318689233}
+28416.9s	305	  [checkpoint push WARNING] round 18 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+28416.9s	306	  round 19: cheaters [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] -- still submitting: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+29112.8s	307	  round 19 timing: phase1(train+most-crypto)=43.7s, phase2(sketch+rangeproof)=303.2s, verify=349.0s, total=695.9s (n_clients=50, ~13.92s/client)
+29112.8s	308	round 19: accepted=35/50, V5=PASS, F7e=PASS, aggregate=EXACT, next B_t=85428.203
+29113.3s	309	  round 19 eval: {'acc': 0.7705005401512424}
+29114.7s	310	  [checkpoint push WARNING] round 19 saved locally but push FAILED even after rebase retry (will retry next round): fatal: could not read Password for 'https://xxxxxxTOKENxxxxxxxx@github.com': No such device or address
+29114.7s	311	[femnist-low_and_slow_30pct]   round 0: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	312	[femnist-low_and_slow_30pct]   round 1: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	313	[femnist-low_and_slow_30pct]   round 2: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	314	[femnist-low_and_slow_30pct]   round 3: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	315	[femnist-low_and_slow_30pct]   round 4: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	316	[femnist-low_and_slow_30pct]   round 5: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	317	[femnist-low_and_slow_30pct]   round 6: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	318	[femnist-low_and_slow_30pct]   round 7: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	319	[femnist-low_and_slow_30pct]   round 8: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	320	[femnist-low_and_slow_30pct]   round 9: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	321	[femnist-low_and_slow_30pct]   round 10: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	322	[femnist-low_and_slow_30pct]   round 11: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	323	[femnist-low_and_slow_30pct]   round 12: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	324	[femnist-low_and_slow_30pct]   round 13: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	325	[femnist-low_and_slow_30pct]   round 14: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	326	[femnist-low_and_slow_30pct]   round 15: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	327	[femnist-low_and_slow_30pct]   round 16: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	328	[femnist-low_and_slow_30pct]   round 17: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	329	[femnist-low_and_slow_30pct]   round 18: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	330	[femnist-low_and_slow_30pct]   round 19: accepted=35, attackers rejected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], attackers accepted=[], aggregate_exact=True
+29114.7s	331	
+29114.7s	332	[femnist-low_and_slow_30pct] 20 of 20 rounds completed, 0 aborted.
+29114.7s	333	[femnist-low_and_slow_30pct] V3 PASS: every eligible attacker ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) was rejected by V3 every time it submitted.
+29114.7s	334	
+29114.7s	335	[femnist-low_and_slow_30pct] §6 traceability summary:
+29114.7s	336	[femnist-low_and_slow_30pct]   round 0: pseudonym b486abb526d7... OPENED (evidence=19974.935 > theta=9.748), H(T)=5.615 bits
+29114.7s	337	[femnist-low_and_slow_30pct]   round 0: pseudonym 4a77050c0ba1... OPENED (evidence=19862.291 > theta=9.748), H(T)=5.585 bits
+29114.7s	338	[femnist-low_and_slow_30pct]   round 0: pseudonym 7c5224bd095b... OPENED (evidence=19810.422 > theta=9.748), H(T)=5.555 bits
+29114.7s	339	[femnist-low_and_slow_30pct]   round 0: pseudonym 3e6dbee0a566... OPENED (evidence=19749.895 > theta=9.748), H(T)=5.524 bits
+29114.7s	340	[femnist-low_and_slow_30pct]   round 0: pseudonym 0c51bf91acd8... OPENED (evidence=19723.320 > theta=9.748), H(T)=5.492 bits
+29114.7s	341	[femnist-low_and_slow_30pct]   round 0: pseudonym c87eb5a2a868... OPENED (evidence=19702.905 > theta=9.748), H(T)=5.459 bits
+29114.7s	342	[femnist-low_and_slow_30pct]   round 0: pseudonym 1031ead6404c... OPENED (evidence=19696.962 > theta=9.748), H(T)=5.426 bits
+29114.7s	343	[femnist-low_and_slow_30pct]   round 0: pseudonym 22ef63b8707f... OPENED (evidence=19687.662 > theta=9.748), H(T)=5.392 bits
+29114.7s	344	[femnist-low_and_slow_30pct]   round 0: pseudonym dcf2df1b9e3d... OPENED (evidence=19674.904 > theta=9.748), H(T)=5.358 bits
+29114.7s	345	[femnist-low_and_slow_30pct]   round 0: pseudonym ac46712e0fe0... OPENED (evidence=19625.243 > theta=9.748), H(T)=5.322 bits
+29114.7s	346	[femnist-low_and_slow_30pct]   round 0: pseudonym 6e4b4486fd0b... OPENED (evidence=19624.550 > theta=9.748), H(T)=5.285 bits
+29114.7s	347	[femnist-low_and_slow_30pct]   round 0: pseudonym 3ecbdb6e31ff... OPENED (evidence=19613.449 > theta=9.748), H(T)=5.248 bits
+29114.7s	348	[femnist-low_and_slow_30pct]   round 0: pseudonym 82867db06b12... OPENED (evidence=19503.099 > theta=9.748), H(T)=5.209 bits
+29114.7s	349	[femnist-low_and_slow_30pct]   round 0: pseudonym 2e1f9910d18d... OPENED (evidence=19403.201 > theta=9.748), H(T)=5.170 bits
+29114.7s	350	[femnist-low_and_slow_30pct]   round 0: pseudonym 4a67830b864c... OPENED (evidence=19399.882 > theta=9.748), H(T)=5.129 bits
+29114.7s	351	[femnist-low_and_slow_30pct]   15 identity(ies) opened across 15 flagged pseudonym(s) this cell.
+29114.7s	352	
+29114.7s	353	======================================================================
+29114.7s	354	BASELINE-ATTACK GRID SUMMARY, FEMNIST (part, 2 of 12 cells) -- V3 + §6 traceability
+29114.7s	355	======================================================================
+29114.7s	356	              attack | fraction | rounds | aborted | V3 rejected | V3 accepted | traced | opened
+29114.7s	357	        Low-and-slow |      20% |     20 |       0 |          10 |           0 |     10 |     10
+29114.7s	358	        Low-and-slow |      30% |     20 |       0 |          15 |           0 |     15 |     15
+29114.7s	359	
+29114.7s	360	NOTE: low-and-slow's numbers above are from a 20-round run, not a full epoch_rounds=25-round one -- see this part's own title markdown for why that attack specifically needs a longer, dedicated run before its result is reviewer-safe.
+29114.7s	361	
+29114.7s	362	(This is one of 5 parts, FEMNIST grid -- combine with the other parts' printed tables for the full 12-cell picture; nothing here auto-merges across separate notebook sessions.)
+29120.4s	363	/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+29120.4s	364	  cells[i][c] = re.sub('\\\\\|', '|', cell)
+29120.5s	365	/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+29120.5s	366	  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+29121.3s	367	[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+29121.5s	368	[NbConvertApp] Writing 170954 bytes to __notebook__.ipynb
+29124.0s	369	[NbConvertApp] Converting notebook __notebook__.ipynb to html
+29124.6s	370	[NbConvertApp] Writing 522827 bytes to __results__.html
