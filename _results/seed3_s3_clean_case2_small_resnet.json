@@ -5,9 +5,9 @@
  "dataset": "FEMNIST",
  "branch": "colab-checkpoints-case2-small_resnet-clean-seed3",
  "n_clients": 50,
- "rounds_in_history": 18,
- "accepted_rounds": 18,
- "resumed_from_round": 19,
+ "rounds_in_history": 20,
+ "accepted_rounds": 20,
+ "resumed_from_round": 17,
  "attacker_client_indices": [],
  "v3": "n/a (no attackers)",
  "acc_curve": [
@@ -28,10 +28,12 @@
   0.5653389939903329,
   0.5973666470647294,
   0.6142051892543137,
-  0.6211758293770887
+  0.6211758293770887,
+  0.6382295147803387,
+  0.6539779980206825
  ],
- "headline_acc": 0.6211758293770887,
- "global_val_acc": 0.6495450881031901,
+ "headline_acc": 0.6539779980206825,
+ "global_val_acc": 0.6773004721870322,
  "n_flagged_this_session": 0,
  "openings": [],
  "distinct_opened_clients": []
