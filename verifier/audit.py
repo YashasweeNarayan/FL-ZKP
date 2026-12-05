@@ -90,6 +90,7 @@ def independent_opening_reverification(
     rho_e: bytes,
     pk_trace,
     ring: list,
+    vrf_alpha: bytes = None,
 ) -> OpeningAuditReport:
     """§6.2 step 5: 'Any third party can re-verify the entire accusation'
     -- from public data only: the accused round's phase-1 submission (its
@@ -102,7 +103,8 @@ def independent_opening_reverification(
     r_cons_valid = verify_consistency(
         accused_phase2.identity_binding_proof, accused_submission.key_image_round,
         accused_submission.key_image_epoch, ct, rho_t, rho_e, pk_trace,
-        rcons_transcript(accused_submission.commitment_point, accused_submission.masked_vector_hash))
+        rcons_transcript(accused_submission.commitment_point, accused_submission.masked_vector_hash),
+        vrf_alpha=vrf_alpha)
     if not r_cons_valid:
         return OpeningAuditReport(opening_valid=False, detail="the accused round's R_cons proof does not verify -- the escrow is not proven to encrypt the signer's key")
     valid_partials = [p for p in partials if verify_partial(p, ct, pk_shares[p.holder_id], transcript)]

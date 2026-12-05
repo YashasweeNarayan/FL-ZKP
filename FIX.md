@@ -4536,3 +4536,60 @@ DKG 7-of-10: 609 ms; resharing 323 ms. 64-bit range proof 27.3 / 21.6 ms,
 Groth16 262 KB, all dominated by the 8,192 commitments F7e needs).
 Linear in m from 1,024 to 16,384. Wraparound n_tests 8 vs 40: prove
 0.32 vs 1.63 s, verify 5.8 vs 28.9 s, 65 vs 325 KB.
+
+## Follow-up after the fix notebooks: batch verification, N11 closed, new run notebooks (2026-12-06)
+
+**Batch verification of V3's wraparound bindings.** The fix-notebook
+microbenchmark measured 28.9 s per client to verify 40 wraparound
+bindings at m = 8192 (each test summed 8,192 commitments, and `msm`
+did a full scalar multiplication even for weights +-1). Two changes:
+(1) `crypto/ristretto.py::msm` adds/subtracts points for scalars +1/-1;
+(2) the binding proof's challenge now hashes the data that DEFINE its
+statement (C', the weights -- which `wraparound_seed` derives from all
+C_y -- and the window) instead of the statement point itself, so
+`crypto/norm_proof.py::verify_wraparound_bindings_batch` checks all
+n_tests bindings with one random linear combination (128-bit
+small-exponent test, error 2^-128) and ONE multi-scalar multiplication
+over the m commitments. `fl/server.py` uses the batch check.
+Tests: `tests/test_f7_norm_proof.py` (batch == single on honest input;
+rejects a tampered response, swapped bindings, a wrong range-proof
+commitment, a short list; msm fast path == scalar multiplication).
+New timing to come from the ladder notebooks.
+
+**N11 closed: sampling integrity is enforced (V6).** R_cons gains a fifth
+equation, Gamma = sk * H_vrf(alpha_t), with Gamma published on the proof
+(`crypto/r_cons.py`, `sampling_decision`). The server recomputes the
+client's own VRF bit from Gamma without learning who the client is, and
+V6 (`fl/server.py::check_V6_sampling`) rejects an unsampled client's
+non-empty update and a sampled client's empty update. Gamma is
+deterministic in (sk, round), so it cannot be ground. Leakage: the server
+learns which anonymous submissions are sampled (cohort size), not whose.
+A4's false-not-sampled claim is now caught
+(`attacks/a4_freeride.py::run_attack_false_not_sampled_claim`). The F7e
+cheat (lying sketch) now commits a minimal non-empty lying sketch
+(v = 1), since V6 rejects a sampled client's empty one; F7e still
+catches it. Security analysis: Theorem 11 added, limitation 1 replaced by
+"no proof of training". Test:
+`tests/test_r_cons_consistency.py::test_vrf_tag_is_proven_and_gives_the_clients_own_sampling_bit`.
+
+**Component profiler.** `fl/profiling.py`; client and server hot paths
+record per-component seconds; `run_training_loop` stores them per round
+in `history[i]["profile"]`.
+
+**New notebooks** (`notebooks/_build_ladder_gi_distortion_notebooks.py`):
+`RUN_OVERHEAD_LADDER_{TINY_CNN,SMALL_RESNET}_{MNIST,FEMNIST}` (cost ladder
+on the final protocol, mixnet on, 3 rounds, + full-participation FedAvg,
+per-client latency, wire bytes), `RUN_GI_REALISTIC` (chance baselines for
+k = 1, 4, 12, 48, 20, 240; Inverting Gradients' FedAvg variant against
+`local_train_delta` updates with E = 5, B = 20, 20 local images, views
+plaintext / masked / 12-client sum), `RUN_SKETCH_DISTORTION_AND_SCALE`
+(r = ||Pi q||^2/(m*density*||q||^2) on real quantized updates, 4 combos,
+m 1024-16384; projection time for d up to ResNet-50's 23.5M and the
+m = 8192 norm proof, for N7). Tools: `tools/sketch_distortion.py`;
+`tools/gradient_inversion.py` gains `chance_baseline`, `run_realistic`,
+`invert_fedavg` (smoke-tested on CPU with synthetic images; no numbers).
+
+**N7 reworded (user's choice (a), 2026-12-06):** "evaluated at the model
+scale of the closest peer work (WhiteCloak's two configurations); proof
+cost independent of model size", backed by the scale measurement above.
+WhiteCloak and PQS-BFL still have to be added to references.bib.

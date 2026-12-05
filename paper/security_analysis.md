@@ -12,8 +12,10 @@ verbatim published scheme and should be read by a cryptographer before
 submission.
 
 Dropped from the earlier plan (ARCHITECTURE.md §8), by decision of
-2026-12-04: sampling integrity (old T11) and differential privacy (old
-T12). Neither is claimed; §8 lists them as limitations.
+2026-12-04: differential privacy (old T12), not claimed. Sampling
+integrity (old T11) was dropped on 2026-12-04 and is **back** since
+2026-12-06 as Theorem 11: R_cons now publishes and proves the round's VRF
+point, and V6 checks the update against the sampling bit.
 
 ---
 
@@ -124,7 +126,8 @@ checked by an expert.
 `(sk, e)`, the statement
 
 ```
-I_t = sk·H_p(ρ_t),   P_e = sk·H_p(ρ_e),   c1 = e·G,   c2 = sk·G + e·PK_trace
+I_t = sk·H_p(ρ_t),   P_e = sk·H_p(ρ_e),   c1 = e·G,   c2 = sk·G + e·PK_trace,
+Γ_t = sk·H_vrf(α_t)
 ```
 
 where `(I_t, P_e)` are the **submission's own ring-signature key images**
@@ -138,9 +141,12 @@ the `sk` behind `I_t` is the secret key of the ring member `π`; hence
 > an accepted submission's escrow decrypts to the public key of the ring
 > member who produced its signature.
 
-Zero-knowledge: the simulator outputs the four commitment points and two
-responses; nothing else is on the wire (`RConsProof` has one field;
-`tests/test_r_cons_consistency.py::test_the_proof_carries_no_public_key`).
+Zero-knowledge: the simulator outputs the five commitment points and two
+responses; besides them only `Γ_t` is on the wire, which is
+DDH-pseudorandom exactly like the key images (Lemma 2's argument with a
+third scope), so no public key is
+(`tests/test_r_cons_consistency.py::test_the_proof_carries_no_public_key`,
+`test_vrf_tag_is_proven_and_gives_the_clients_own_sampling_bit`).
 
 *Correction recorded.* Before 2026-12-05 the R_cons object carried
 `pk = sk·G` and the VRF point in the clear and V4 checked it against the
@@ -264,6 +270,10 @@ paper):
    only that they dropped, not any content.
 3. *F7f bisection* (only after a failed F7e check) localises a fault to
    a client group of size ≥ 4 known by identity.
+3a. *Cohort.* `Γ_t` is public, so the server learns which ANONYMOUS
+   submissions of a round are sampled (and the cohort size), never whose
+   they are. The tag changes every round, so this links nothing across
+   rounds beyond what `P_e` already links within an epoch.
 4. *Network timing* between hops is not modelled (§8).
 
 **Theorem 3 (scoped linkability, V2).** Two accepted submissions in the
@@ -381,6 +391,25 @@ the same `sk_trace` (`PK_trace` invariant) [herzberg1995pss]. (iii) Old
 shares become useless against the new sharing only if outgoing members
 erase them (proactive model); this is an assumption, not enforced. □
 
+**Theorem 11 (sampling integrity, V6).** Let `p` be the sampling rate.
+For every accepted submission, its update is consistent with the
+sampling bit `b = is_sampled(SHA-256(Γ_t), p)` of the ring member who
+signed it: if `b = 0` the committed update is zero, and if `b = 1` it is
+not the empty update -- except with probability
+`Adv^{sound}_{R_cons} + ε_4 + negl`. No client can choose its bit.
+*Proof (sketch).* By Lemma 3 (fifth equation) `Γ_t = sk·H_vrf(α_t)` for
+the signer's `sk`, so `b` is the bit that signer's VRF gives it
+(`crypto/vrf.py::evaluate` computes the same `Γ`); `Γ_t` is a
+deterministic function of `sk` and the round, so it cannot be ground,
+and `α_t` is fixed before the round. V6 (`fl/server.py::
+check_V6_sampling`) rejects `b = 0, v ≠ 0` and `b = 1, v = 0`. With
+`v = 0`, Lemma 4 gives an integral zero sketch, and `Π q = 0` for `q`
+fixed before `σ_t` implies `q = 0` except with the JL failure
+probability. □
+*What is not claimed:* a sampled client that sends a tiny non-zero
+update it did not train is not caught; no FL protocol can prove local
+training happened (it would need a proof of training).
+
 ---
 
 ## 7. Mapping to novelty claims
@@ -395,17 +424,15 @@ erase them (proactive model); this is an assumption, not enforced. □
 | N6 privilege separation | Theorems 1, 2 (server holds neither shares nor keys) |
 | N9 anonymous channel constructed | Theorem 2 step G4; `fl/anon_transport.py` in the round loop |
 | N10 publicly verifiable aggregation | Theorem 5 (inputs); unmasking verifiability is a stated limitation |
-| N11 VRF self-sampling | client-side only; sampling integrity not claimed |
+| N11 VRF self-sampling | Theorem 11 (server can neither choose nor identify the cohort; clients cannot lie about their bit) |
 
 ---
 
 ## 8. Not claimed (limitations section)
 
-1. **Sampling integrity.** The VRF point is not published (publishing it
-   tells the server who was sampled), so the server cannot check a
-   client's sampling decision; the disjunction `b = 0 ⇒ q = ν` is not
-   enforced. A client can always submit as if sampled (bounded by V3 like
-   any update) or as if not sampled (a free ride, `attacks/a4_freeride.py`).
+1. **Proof of training.** V6 enforces the sampling bit, but a sampled
+   client can still send a small non-zero update it did not train for
+   (common to all FL protocols).
 2. **Differential privacy.** Disabled (`σ = 0`); no DP guarantee.
 3. **Network timing.** The cascade hides order and content but not timing
    correlations; batching windows (`mixnet.window_ms`) are configured but

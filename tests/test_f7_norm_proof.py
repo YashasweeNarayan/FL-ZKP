@@ -35,6 +35,7 @@ if _backend_name() is None:
 
 from crypto import norm_proof as NP
 from crypto.rangeproof import prove_range, verify_range, recompose_commitment
+from crypto.ristretto import Point, Scalar
 from crypto.pedersen import commit as pedersen_commit, commit_sum, verify_opening
 from crypto.ristretto import Scalar, backend_name
 from crypto.sketch import int_sketch_norm_sq_bound
@@ -402,3 +403,68 @@ def test_wraparound_attack_is_rejected_with_weights_after_commitment():
     ph2, _, _, _ = _wrap_attack_phase2(b"sigma-known", 16, 16, commitment_point, "after_commitment")
     assert not server.check_V3_norm_bound(ph2, 1000.0, commitment_point, 16, MODEL_DIM,
                                            b"sigma-known", QUANT_BITS, DENSITY, 16)
+
+
+# --------------------------------------------------------------------
+# 2026-12-06: batch verification of the wraparound bindings must accept
+# exactly what per-test verification accepts.
+# --------------------------------------------------------------------
+
+def _bindings_for(y_vec, n_tests, seed=b"batch"):
+    tx = b"norm_proof:batch-test"
+    sc, y_bl, _ = NP.commit_sketch(y_vec, tx)
+    weights = NP.subset_sum_challenge(seed=NP.wraparound_seed(seed, sc, tx), m=len(y_vec), n_tests=n_tests)
+    window = NP.wraparound_window(len(y_vec), MODEL_DIM, DENSITY, QUANT_BITS)
+    n_bits = max(8, (2 * window + 2).bit_length())
+    Cs, bps, txs = [], [], []
+    for j, w in enumerate(weights):
+        tj = tx + b":wrap:" + j.to_bytes(4, "little")
+        s = sum(wi * yi for wi, yi in zip(w, y_vec))
+        rp, ab = prove_range(s + window, n_bits)
+        C = recompose_commitment(rp)
+        Cs.append(C); txs.append(tj)
+        bps.append(NP.prove_wraparound_binding(y_vec, y_bl, w, window, tj, C, ab))
+    return sc, weights, window, Cs, bps, txs
+
+
+def test_batch_verification_accepts_honest_bindings_and_matches_single():
+    y = [3, -1, 4, -1, 5, -9, 2, 6]
+    sc, weights, window, Cs, bps, txs = _bindings_for(y, 5)
+    for C, bp, w, tj in zip(Cs, bps, weights, txs):
+        assert NP.verify_wraparound_binding(C, bp, w, sc.y_commitments, window, tj)
+    assert NP.verify_wraparound_bindings_batch(Cs, bps, weights, sc.y_commitments, window, txs)
+
+
+def test_batch_verification_rejects_one_bad_binding():
+    y = [3, -1, 4, -1, 5, -9, 2, 6]
+    sc, weights, window, Cs, bps, txs = _bindings_for(y, 5)
+    from crypto.schnorr_nizk import SchnorrProof
+    bad = list(bps)
+    bad[2] = SchnorrProof(bad[2].commitment, bad[2].response + Scalar.from_int(1))
+    assert not NP.verify_wraparound_bindings_batch(Cs, bad, weights, sc.y_commitments, window, txs)
+    # a binding moved to another test's slot
+    swapped = list(bps); swapped[0], swapped[1] = swapped[1], swapped[0]
+    assert not NP.verify_wraparound_bindings_batch(Cs, swapped, weights, sc.y_commitments, window, txs)
+    # a different range-proof commitment for one test
+    Cs2 = list(Cs); Cs2[3] = Cs2[3] + Point.base()
+    assert not NP.verify_wraparound_bindings_batch(Cs2, bps, weights, sc.y_commitments, window, txs)
+    # wrong length
+    assert not NP.verify_wraparound_bindings_batch(Cs[:-1], bps, weights, sc.y_commitments, window, txs)
+
+
+def test_msm_plus_minus_one_fast_path_matches_scalar_multiplication():
+    from crypto.ristretto import msm, group_order
+    pts = [Point.hash_to_point(bytes([i])) for i in range(6)]
+    for ws in ([1, -1, 1, 1, -1, 0], [-1, -1, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [1, 2, -1, -3, 1, 0]):
+        ref = None
+        for w, P in zip(ws, pts):
+            if w % group_order() == 0:
+                continue
+            t = P.scalar_mul(Scalar.from_int(w % group_order()))
+            ref = t if ref is None else ref + t
+        got = msm(ws, pts)
+        if ref is None:
+            from crypto.ristretto import identity
+            assert got == identity()
+        else:
+            assert got == ref

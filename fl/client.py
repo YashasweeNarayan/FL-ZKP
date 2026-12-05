@@ -28,6 +28,7 @@ from crypto.clsag import sign as clsag_sign, h_p as clsag_h_p
 from crypto.sketch import TorchSketchProjector  # GPU/torch (STATUS.md TODO #3); SketchProjector (NumPy) is the correctness reference used by tests, not the real training path
 from crypto.rangeproof import prove_range, recompose_commitment
 from crypto.r_cons import prove_consistency, rcons_transcript
+from fl import profiling as _prof
 from crypto.ristretto import Scalar as _Scalar
 from crypto.vector_commit import weighted_digest
 from crypto.norm_proof import (
@@ -385,15 +386,19 @@ def round_step_phase1(
     should never actually hit that fallback.
     """
     # Step 0: VRF self-sampling.
+    _t0 = _prof.now()
     vrf_out = vrf_evaluate(ctx.keys.sk, ctx.keys.pk, vrf_alpha)
     b_k = vrf_is_sampled(vrf_out.beta, sampling_rate)
+    _prof.add("client.vrf", _t0)
 
     # Step 1: train or contribute zero.
     if b_k:
+        _t0 = _prof.now()
         try:
             delta = local_train_delta(model, w_t, local_data, lr, epochs, batch_size, momentum=momentum)
         except FloatingPointError as e:
             raise FloatingPointError(f"client {ctx.keys.index}: {e}") from e
+        _prof.add("client.train", _t0)
     else:
         delta = np.zeros(ctx.model_dim, dtype=np.float64)
 
@@ -497,6 +502,7 @@ def round_step_phase1(
         raise FloatingPointError(f"client {ctx.keys.index}: {e}") from e
 
     # Step 4: double-masking.
+    _t0 = _prof.now()
     masked = q_k.copy()
     for other_idx, secret in ctx.pairwise_secrets.items():
         sign = 1 if ctx.keys.index < other_idx else -1
@@ -505,6 +511,7 @@ def round_step_phase1(
             secret, rho_t, ctx.model_dim, sign, _sim_pairwise_mask_cache, pair_key,
         )) % P_MASK
     masked = (masked + self_mask(self_secret_bytes(ctx.self_mask_secret_int), rho_t, ctx.model_dim)) % P_MASK
+    _prof.add("client.quantize_mask", _t0)
 
     # Step 5: Pedersen-commit the masked vector, via a single scalar
     # DIGEST rather than one commitment per coordinate (d can be tens
@@ -518,14 +525,18 @@ def round_step_phase1(
     # server has aggregated anything -- so this is sound against the
     # actual V5 threat model (a server misreporting the aggregate),
     # not merely a notation change from the old placeholder.
+    _t0 = _prof.now()
     masked_digest = Scalar.from_int(weighted_digest(masked, seed=rho_t))
     blinding = Scalar.random()
     commitment = pedersen_commit(masked_digest, blinding)
+    _prof.add("client.commit_ck", _t0)
 
     # Step 6: identity escrow.
     plaintext_point = ctx.keys.pk  # escrow the client's own identity point
     escrow_ephemeral = _Scalar.random()   # kept for R_cons (phase 2), never sent
+    _t0 = _prof.now()
     escrow_ct = elgamal_encrypt(plaintext_point, pk_trace, ephemeral=escrow_ephemeral)
+    _prof.add("client.escrow", _t0)
 
     # Step 7: dual-scope ring signature.
     #
@@ -546,7 +557,9 @@ def round_step_phase1(
     base_t = clsag_h_p(rho_t)
     base_e = clsag_h_p(rho_e)
     message = commitment.point.b + escrow_ct.c1.b + escrow_ct.c2.b + masked_hash
+    _t0 = _prof.now()
     sig = clsag_sign(ctx.keys.sk, ctx.keys.index, ctx.ring, message, rho_t, rho_e)
+    _prof.add("client.ring_sign", _t0)
 
     # FIX.md F5: hand the two full-length arrays to the round's store
     # and keep them off the submission, so holding n submissions costs
@@ -706,9 +719,11 @@ def round_step_phase2(
             "_secret_q_override (e.g. from the same VectorStore the sink "
             "wrote to), or call round_step_phase1 without a vector_sink"
         )
+    _t0 = _prof.now()
     signed_q = center_mod_p_mask(secret_q).astype(np.int64)
     sketch = TorchSketchProjector(seed=sketch_seed, m=sketch_dim, d=ctx.model_dim)
     y_k = sketch.project_int(signed_q)  # exact integers (FIX.md F7b), not the float estimate
+    _prof.add("client.sketch", _t0)
     if _cheat_zero_sketch:
         # ATTACK SIMULATION ONLY -- see this function's docstring. Every
         # remaining line below (commitment, square proofs, wraparound
@@ -717,9 +732,14 @@ def round_step_phase2(
         # exactly why only F7e, comparing against the server's OWN
         # recomputed true aggregate sketch, catches it).
         y_k = np.zeros_like(y_k)
+        # 2026-12-06: a sampled client may not send the EMPTY sketch (V6),
+        # so the lying sketch is a minimal non-empty one (v = 1).
+        y_k[0] = 1
 
     transcript = b"norm_proof:" + phase1.commitment_point.b
+    _t0 = _prof.now()
     sketch_commitment, y_blindings, sq_blindings = commit_sketch(list(int(v) for v in y_k), transcript)
+    _prof.add("client.norm_commit", _t0)
 
     density = sketch.density
 
@@ -735,6 +755,7 @@ def round_step_phase2(
     # for why it must be quant_bits-derived, not P_MASK-derived.
     window = wraparound_window(sketch_dim, ctx.model_dim, density, ctx.quant_bits)
     n_bits = max(8, int(np.ceil(np.log2(max(2 * window + 2, 2)))))
+    _t0 = _prof.now()
     wraparound_bindings = []
     wraparound_range_proofs = []
     y_list = list(int(v) for v in y_k)
@@ -764,16 +785,19 @@ def round_step_phase2(
         )
         wraparound_bindings.append(bind_proof)
         wraparound_range_proofs.append(range_proof)
+    _prof.add("client.wraparound_prove", _t0)
 
     if pk_trace is None:
         raise ValueError("round_step_phase2: pk_trace is required (R_cons proves the escrow under it)")
     # R_cons (2026-12-05 rewrite): the escrow encrypts the SAME key whose
     # sk produced the ring signature's two key images. Statement taken from
     # phase 1's own public fields; pk_trace is the round's escrow key.
+    _t0 = _prof.now()
     identity_proof = prove_consistency(
         ctx.keys.sk, phase1._secret_escrow_ephemeral, phase1.key_image_round, phase1.key_image_epoch,
         phase1.escrow_ciphertext, rho_t, rho_e, pk_trace,
-        rcons_transcript(phase1.commitment_point, phase1.masked_vector_hash))
+        rcons_transcript(phase1.commitment_point, phase1.masked_vector_hash), vrf_alpha=vrf_alpha)
+    _prof.add("client.rcons_prove", _t0)
 
     # FIX.md F7e: publish the PAIRWISE-MASKED blinding vector, not the
     # blindings themselves. Derived from the same per-round pair seeds
@@ -783,6 +807,7 @@ def round_step_phase2(
     # i.e. before the accepted set is known -- same ordering as the
     # masked update vector, and the reason the server cannot choose a
     # convenient subset after the fact.
+    _t0 = _prof.now()
     pairwise_seeds = {
         other_idx: pairwise_round_seed(secret, rho_t)
         for other_idx, secret in ctx.pairwise_secrets.items()
@@ -791,6 +816,7 @@ def round_step_phase2(
         y_blindings, ctx.keys.index, pairwise_seeds,
         self_secret_bytes(ctx.blinding_self_mask_secret_int), rho_t,
     )
+    _prof.add("client.blinding_mask", _t0)
 
     return ClientSubmissionPhase2(
         sketch_commitment=sketch_commitment,

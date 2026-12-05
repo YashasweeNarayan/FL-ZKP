@@ -35,28 +35,48 @@ def run_attack_replay(sk, pk_index: int, ring: list, rho_t_old: bytes, rho_e: by
     )
 
 
-def run_attack_false_not_sampled_claim(sk, pk, vrf_alpha: bytes, sampling_rate: float):
-    """Client was actually sampled (VRF says b_k=True) but claims it was
-    not, and submits a free zero/noise update instead.
+def run_attack_false_not_sampled_claim(sk, pk, vrf_alpha: bytes, sampling_rate: float, ring=None, pk_trace=None):
+    """Client is sampled (its VRF says b_k = 1) but claims it was not and
+    sends the empty update, taking the model without contributing.
 
-    2026-12-05: NOT DEFENDED. The previous docstring said the server
-    could recompute the VRF from the public pk; that was only possible
-    because R_cons used to publish pk, which broke anonymity and has been
-    removed (FIX.md "R_cons anonymity and soundness fix"). With pk off the
-    wire the server cannot check the sampling decision, and the sampling
-    disjunction (b = 0 => q = nu) is not enforced in zero knowledge.
-    This function now reports that honestly: the lie is only detectable
-    by a party that knows pk, which in JANUS-FL is nobody but the client
-    and, after an opening, the committee. Sampling integrity is listed as
-    a limitation, not a guarantee.
+    History: until 2026-12-05 this looked defended only because R_cons
+    leaked pk; from 2026-12-05 to 2026-12-06 it was undefended (pk off the
+    wire, sampling unchecked). Since 2026-12-06 R_cons publishes and proves
+    the round's VRF point Gamma = sk*H_vrf(alpha) from the same sk as the
+    ring signature, so the server recomputes b_k without learning who the
+    client is, and V6 (fl/server.py::check_V6_sampling) rejects a sampled
+    client's empty update. The same check rejects the mirror cheat (an
+    unsampled client sending a real update to gain extra influence).
     """
+    from types import SimpleNamespace
+    from crypto import clsag
+    from crypto.elgamal_threshold import encrypt
+    from crypto.r_cons import prove_consistency, rcons_transcript, verify_consistency
+    from crypto.ristretto import Point, Scalar, scalar_mul_base
+    from fl.server import check_V6_sampling
+    ring = ring or [pk]
+    idx = next(i for i, P in enumerate(ring) if P == pk)
+    pk_trace = pk_trace or scalar_mul_base(Scalar.random())
     vrf_out = vrf_evaluate(sk, pk, vrf_alpha)
-    true_sampling_decision = is_sampled(vrf_out.beta, sampling_rate)
-    claimed_decision = False
-    server_can_check = False   # pk is not public
-    lie_detected = server_can_check and (true_sampling_decision != claimed_decision)
+    truly_sampled = is_sampled(vrf_out.beta, sampling_rate)
+    e = Scalar.random()
+    ct = encrypt(pk, pk_trace, ephemeral=e)
+    sig = clsag.sign(sk, idx, ring, b"freeride" + ct.c1.b + ct.c2.b, b"rho_t", b"rho_e")
+    tx = rcons_transcript(Point.hash_to_point(b"freeride-c"), b"\x00" * 32)
+    proof = prove_consistency(sk, e, sig.key_image_round, sig.key_image_epoch, ct, b"rho_t", b"rho_e",
+                              pk_trace, tx, vrf_alpha=vrf_alpha)
+    v4_ok = verify_consistency(proof, sig.key_image_round, sig.key_image_epoch, ct, b"rho_t", b"rho_e",
+                               pk_trace, tx, vrf_alpha=vrf_alpha)
+    # the cheat: the update contradicts the bit (empty if sampled, non-empty if not)
+    cheat_v = 0 if truly_sampled else 12345
+    reason = check_V6_sampling(SimpleNamespace(identity_binding_proof=proof,
+                                               sketch_commitment=SimpleNamespace(v=cheat_v)), sampling_rate)
+    honest_v = 12345 if truly_sampled else 0
+    honest_reason = check_V6_sampling(SimpleNamespace(identity_binding_proof=proof,
+                                                      sketch_commitment=SimpleNamespace(v=honest_v)), sampling_rate)
     return AttackResult(
-        "A4_freeride_false_claim", defense_triggered=lie_detected, defense_name="none (sampling not enforced)",
-        detail=f"true_sampling_decision={true_sampling_decision}, claimed={claimed_decision}; the server "
-               f"cannot verify the VRF without pk, which is not public -- limitation, not a defense",
+        "A4_freeride_false_claim", defense_triggered=(v4_ok and reason is not None and honest_reason is None),
+        defense_name="V6_vrf_sampling_check",
+        detail=f"truly_sampled={truly_sampled}, V4={v4_ok}, cheat rejected as: {reason}, "
+               f"honest submission accepted by V6: {honest_reason is None}",
     )

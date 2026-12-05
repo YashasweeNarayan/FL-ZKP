@@ -384,18 +384,92 @@ def prove_wraparound_binding(y: list[int], y_blindings: list[Scalar], weights: l
     if R is None:
         R = Scalar.from_int(0)
     d = r_prime - R
-    return schnorr_prove(d, PEDERSEN_H, transcript)
+    k = Scalar.random()
+    R_commit = PEDERSEN_H.scalar_mul(k)
+    c = _binding_challenge(transcript, shifted_value_commitment, weights, window, R_commit)
+    return SchnorrProof(R_commit, k + c * d)
+
+
+def _weights_bytes(weights: list[int]) -> bytes:
+    return bytes((w % 3) for w in weights)          # -1 -> 2, 0 -> 0, 1 -> 1
+
+
+def _binding_challenge(transcript: bytes, C_prime: Point, weights: list[int], window: int, R: Point) -> Scalar:
+    """Strong Fiat-Shamir for the binding statement
+    P = C' - sum_i w_i C_{y_i} - window*G, hashed through the data that
+    DEFINE P rather than P itself: C', the weights, the window. The C_{y_i}
+    enter through the weights, which `wraparound_seed` derives from a hash
+    of all of them, so every input of P is fixed before the challenge
+    (2026-12-06). Hashing the defining data instead of P lets the verifier
+    check all n_tests bindings at once without computing each P
+    (`verify_wraparound_bindings_batch`)."""
+    return fiat_shamir_challenge(b"janus-fl-wrap-bind:v3", transcript, PEDERSEN_H.b, C_prime.b,
+                                 _weights_bytes(weights), window.to_bytes(32, "little", signed=True), R.b)
 
 
 def verify_wraparound_binding(C_prime: Point, proof: SchnorrProof, weights: list[int],
                                y_commitments: list[Commitment], window: int, transcript: bytes) -> bool:
-    """Server side: recomputes W from the already-published
+    """Server side, ONE test: recomputes W from the already-published
     `y_commitments` and `weights` (both public), then checks the
     Schnorr proof against P = C' - W - window*G. No test value, no
-    blinding, and no y_i is used or learned here."""
+    blinding, and no y_i is used or learned here. The protocol uses
+    `verify_wraparound_bindings_batch`; this single-test form is the
+    reference it is tested against."""
     W = _weighted_commitment_sum(weights, y_commitments)
     P = C_prime - W - scalar_mul_base(Scalar.from_int(window % group_order()))
-    return schnorr_verify(proof, P, PEDERSEN_H, transcript)
+    c = _binding_challenge(transcript, C_prime, weights, window, proof.commitment)
+    return PEDERSEN_H.scalar_mul(proof.response) == proof.commitment + P.scalar_mul(c)
+
+
+def verify_wraparound_bindings_batch(C_primes: list, proofs: list, weights_list: list,
+                                     y_commitments: list[Commitment], window: int,
+                                     transcripts: list[bytes]) -> bool:
+    """All n_tests bindings in one check (small-exponent batch
+    verification, 2026-12-06). Each test j must satisfy
+        s_j*H = R_j + c_j*(C'_j - sum_i w_ij C_i - window*G).
+    With independent random 128-bit gamma_j the verifier checks the single
+    equation
+        (sum_j g_j s_j) H = sum_j g_j R_j + sum_j g_j c_j C'_j
+                            - sum_i (sum_j g_j c_j w_ij) C_i - (sum_j g_j c_j window) G,
+    i.e. ONE multi-scalar multiplication over the m commitments instead of
+    n_tests weighted sums. If any single equation fails, the batch passes
+    with probability at most 2^-128 over the gammas (standard
+    small-exponent test, Bellare-Garay-Rabin 1998). Measured 2026-12-05
+    without batching: 28.9 s per client at n_tests = 40, m = 8192."""
+    n = len(proofs)
+    if not (n == len(C_primes) == len(weights_list) == len(transcripts)):
+        return False
+    if n == 0:
+        return True
+    from .ristretto import msm
+    L = group_order()
+    gammas = [int.from_bytes(os.urandom(16), "little") | 1 for _ in range(n)]
+    a = []                                    # g_j * c_j  (as ints mod L)
+    lhs_s, rhs_scalars, rhs_points = 0, [], []
+    for j in range(n):
+        c = _binding_challenge(transcripts[j], C_primes[j], weights_list[j], window, proofs[j].commitment).to_int()
+        g = gammas[j]
+        a.append(g * c % L)
+        lhs_s = (lhs_s + g * proofs[j].response.to_int()) % L
+        rhs_scalars += [g, a[-1]]
+        rhs_points += [proofs[j].commitment, C_primes[j]]
+    m = len(y_commitments)
+    coeff = [0] * m
+    for j in range(n):
+        aj, w = a[j], weights_list[j]
+        if len(w) != m:
+            return False
+        for i in range(m):
+            wi = w[i]
+            if wi == 1:
+                coeff[i] += aj
+            elif wi == -1:
+                coeff[i] -= aj
+    sum_a = sum(a) % L
+    rhs = msm(rhs_scalars, rhs_points)
+    rhs = rhs - msm(coeff, [cy.point for cy in y_commitments])
+    rhs = rhs - scalar_mul_base(Scalar.from_int(sum_a * (window % L) % L))
+    return PEDERSEN_H.scalar_mul(Scalar.from_int(lhs_s)) == rhs
 
 
 # ---------------------------------------------------------------------------

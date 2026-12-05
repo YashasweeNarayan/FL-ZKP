@@ -253,13 +253,25 @@ def msm(scalars, points) -> Point:
     here, not faster.
     """
     _require_rbcl()
-    acc = None
+    acc, neg = None, None
     for s, pt in zip(scalars, points):
         s = int(s) % _GROUP_ORDER_L
         if s == 0:
             continue
+        # 2026-12-06: weights +1 / -1 (the wraparound tests) are a point add
+        # into `acc` / `neg`, ~10x cheaper than a variable-base multiplication.
+        if s == 1:
+            acc = pt.b if acc is None else _b.crypto_core_ristretto255_add(acc, pt.b)
+            continue
+        if s == _GROUP_ORDER_L - 1:
+            neg = pt.b if neg is None else _b.crypto_core_ristretto255_add(neg, pt.b)
+            continue
         term = _b.crypto_scalarmult_ristretto255(s.to_bytes(32, "little"), pt.b)
         acc = term if acc is None else _b.crypto_core_ristretto255_add(acc, term)
+    if neg is not None:
+        if acc is None:
+            return Point(_b.crypto_scalarmult_ristretto255((_GROUP_ORDER_L - 1).to_bytes(32, "little"), neg))
+        acc = _b.crypto_core_ristretto255_sub(acc, neg)
     return Point(acc) if acc is not None else Point(_POINT_IDENTITY)
 
 

@@ -29,12 +29,16 @@ member's public key. Consequences:
     tied nothing to the submission. Both are fixed here; see
     tests/test_r_cons_consistency.py for the regression tests.
 
-Sampling. The VRF sampling decision is not part of the public statement:
-publishing the VRF point would tell the server who was sampled. The
-sampling disjunction ("b = 0 => q = nu") is still not enforced in zero
-knowledge; `prove_sampling_disjunction`/`verify_sampling_disjunction`
-below are the generic two-branch OR building block for it. This is a
-stated limitation (sampling integrity is not claimed).
+Sampling (2026-12-06). With `vrf_alpha` the statement gains a fifth
+equation, Gamma = sk * H_vrf(alpha_t), and Gamma is published. Anyone can
+then recompute the client's sampling bit b = is_sampled(SHA-256(Gamma), p)
+(`sampling_decision`) -- the same bit the client's own VRF gave it -- and
+V6 (fl/server.py) checks the update against it: an unsampled client must
+send the empty update (v = 0), a sampled one must not. Gamma is a
+deterministic function of sk and the round, so a client cannot grind it;
+it is pseudorandom under DDH like the key images, so it does not reveal
+who the client is. What the server learns is which ANONYMOUS submissions
+are real (and so the round's cohort size), never whose they are.
 """
 from __future__ import annotations
 
@@ -46,11 +50,25 @@ from .schnorr_nizk import (
     or_prove_branch0_true, or_prove_branch1_true, or_verify,
 )
 from .clsag import h_p as ring_h_p
+from .vrf import h_p as vrf_h_p
 
 
 @dataclass
 class RConsProof:
-    proof: LinearProof    # 4 commitment points + 2 response scalars; nothing else on the wire
+    proof: LinearProof    # 5 commitment points + 2 response scalars
+    vrf_tag: Point | None = None   # Gamma = sk * H_vrf(alpha_t): the round's VRF point, public (2026-12-06)
+
+
+def sampling_decision(proof: "RConsProof", sampling_rate: float) -> bool | None:
+    """The VRF sampling bit b_k, recomputed by anyone from the public,
+    R_cons-proven VRF tag: beta = SHA-256(Gamma), b = is_sampled(beta, p)
+    -- exactly what the client computes in crypto/vrf.py::evaluate. None
+    if the proof carries no tag."""
+    import hashlib
+    from .vrf import is_sampled
+    if proof.vrf_tag is None:
+        return None
+    return is_sampled(hashlib.sha256(proof.vrf_tag.b).digest(), sampling_rate)
 
 
 def rcons_transcript(commitment_point: Point, masked_vector_hash: bytes) -> bytes:
@@ -60,30 +78,42 @@ def rcons_transcript(commitment_point: Point, masked_vector_hash: bytes) -> byte
 
 
 def _statement(key_image_round: Point, key_image_epoch: Point, escrow_ct, rho_t: bytes, rho_e: bytes,
-               pk_trace: Point):
+               pk_trace: Point, vrf_alpha: bytes | None = None, vrf_tag: Point | None = None):
     G = Point.base()
     SK, E = 0, 1
-    return [
+    st = [
         ([(ring_h_p(rho_t), SK)], key_image_round),
         ([(ring_h_p(rho_e), SK)], key_image_epoch),
         ([(G, E)], escrow_ct.c1),
         ([(G, SK), (pk_trace, E)], escrow_ct.c2),
     ]
+    if vrf_alpha is not None:
+        st.append(([(vrf_h_p(vrf_alpha), SK)], vrf_tag))   # Gamma = sk * H_vrf(alpha_t), same sk
+    return st
 
 
 def prove_consistency(sk: Scalar, escrow_ephemeral: Scalar, key_image_round: Point, key_image_epoch: Point,
-                      escrow_ct, rho_t: bytes, rho_e: bytes, pk_trace: Point, transcript: bytes) -> RConsProof:
-    st = _statement(key_image_round, key_image_epoch, escrow_ct, rho_t, rho_e, pk_trace)
-    return RConsProof(linear_prove([sk, escrow_ephemeral], st, transcript))
+                      escrow_ct, rho_t: bytes, rho_e: bytes, pk_trace: Point, transcript: bytes,
+                      vrf_alpha: bytes | None = None) -> RConsProof:
+    """With `vrf_alpha` (the protocol path since 2026-12-06) the proof also
+    publishes the round's VRF point Gamma and proves it comes from the same
+    sk as the key images and the escrow, so the sampling decision becomes
+    publicly checkable without revealing who the client is."""
+    tag = vrf_h_p(vrf_alpha).scalar_mul(sk) if vrf_alpha is not None else None
+    st = _statement(key_image_round, key_image_epoch, escrow_ct, rho_t, rho_e, pk_trace, vrf_alpha, tag)
+    return RConsProof(linear_prove([sk, escrow_ephemeral], st, transcript), tag)
 
 
 def verify_consistency(proof: RConsProof, key_image_round: Point, key_image_epoch: Point, escrow_ct,
-                       rho_t: bytes, rho_e: bytes, pk_trace: Point, transcript: bytes) -> bool:
+                       rho_t: bytes, rho_e: bytes, pk_trace: Point, transcript: bytes,
+                       vrf_alpha: bytes | None = None) -> bool:
     """V4. Every statement point comes from the caller -- i.e. from the
     submission's own ring signature and escrow -- never from the proof."""
     if not isinstance(proof, RConsProof):
         return False
-    st = _statement(key_image_round, key_image_epoch, escrow_ct, rho_t, rho_e, pk_trace)
+    if (vrf_alpha is None) != (proof.vrf_tag is None):
+        return False
+    st = _statement(key_image_round, key_image_epoch, escrow_ct, rho_t, rho_e, pk_trace, vrf_alpha, proof.vrf_tag)
     return linear_verify(proof.proof, st, 2, transcript)
 
 

@@ -61,7 +61,7 @@ def test_the_proof_carries_no_public_key(world):
     wire = pickle.dumps(pr)
     for P in ring:
         assert P.b not in wire
-    assert set(vars(pr)) == {"proof"}
+    assert set(vars(pr)) == {"proof", "vrf_tag"} and pr.vrf_tag is None
     assert len(pr.proof.commitments) == 4 and len(pr.proof.responses) == 2
 
 
@@ -115,3 +115,31 @@ def test_a_non_proof_object_is_rejected(world):
     assert not verify_consistency(object(), sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, pk_trace, tx)
     assert isinstance(prove_consistency(sks[2], e, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E,
                                         pk_trace, tx), RConsProof)
+
+
+def test_vrf_tag_is_proven_and_gives_the_clients_own_sampling_bit(world):
+    """2026-12-06 (N11): the published VRF tag must be the client's own
+    VRF point for this round, so the server recomputes exactly the bit the
+    client's VRF gave it; a tag from another key or another round fails."""
+    from crypto.r_cons import sampling_decision
+    from crypto.vrf import evaluate, is_sampled
+    sks, ring, _, pk_trace = world
+    sig, ct, e, tx = _submission(world, 2)
+    alpha = b"vrf-round-7"
+    pr = prove_consistency(sks[2], e, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, pk_trace, tx,
+                           vrf_alpha=alpha)
+    assert verify_consistency(pr, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, pk_trace, tx,
+                              vrf_alpha=alpha)
+    own = evaluate(sks[2], ring[2], alpha)
+    assert pr.vrf_tag == own.gamma
+    for p in (0.1, 0.25, 0.5, 0.9):
+        assert sampling_decision(pr, p) == is_sampled(own.beta, p)
+    # wrong round alpha, missing alpha, swapped tag
+    assert not verify_consistency(pr, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, pk_trace, tx,
+                                  vrf_alpha=b"vrf-round-8")
+    assert not verify_consistency(pr, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, pk_trace, tx)
+    pr.vrf_tag = evaluate(sks[3], ring[3], alpha).gamma
+    assert not verify_consistency(pr, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, pk_trace, tx,
+                                  vrf_alpha=alpha)
+    for P in ring:
+        assert P != own.gamma

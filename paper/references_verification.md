@@ -82,6 +82,14 @@ year match the intended work):
 The volume/page fields of these five and the conference names of the LNCS chapters were not read
 from the registry; confirm against the publisher pages before submission.
 
+Added 2026-12-06 (model-scale anchors for N7, and a close competitor found while searching):
+
+| key | checked against | verdict |
+|---|---|---|
+| lu2026whitecloak | Crossref, DOI 10.14722/ndss.2026.230142 | matches (Lu, 2026, NDSS) |
+| commey2026pqsbfl | arXiv 2505.01866 (journal_ref: Expert Systems with Applications 131449, 2026; DOI 10.1016/j.eswa.2026.131449 from the arXiv record, not resolved separately) | matches |
+| mishra2026veilfl | arXiv 2611.01082 (31 Oct 2026, preprint) | matches; **close competitor -- must be discussed in related work** |
+
 **Still to resolve.** ARCHITECTURE.md's gap table names Veri-CS-FL, ZKP-FedEval and
 CryptoFair-FL. No record for these was located in this pass; they must be found and verified,
 or removed from the related-work table, before the manuscript cites them.

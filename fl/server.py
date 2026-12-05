@@ -19,13 +19,15 @@ from fl.aggregation import real_contributor_count
 
 from crypto.clsag import verify_with_scopes, same_round_same_signer
 from crypto.rangeproof import verify_range, verify_recomposition, recompose_commitment
-from crypto.r_cons import verify_consistency, rcons_transcript
+from crypto.r_cons import verify_consistency, rcons_transcript, sampling_decision
+from fl import profiling as _prof
 from crypto.pedersen import commit_sum, verify_opening, commit as pedersen_commit, Commitment
 from crypto.ristretto import Scalar
 from crypto.secagg import aggregate_masked, unmask_aggregate, P_MASK
 from crypto.vector_commit import weighted_digest
 from crypto.norm_proof import (
     verify_sketch_commitment, subset_sum_challenge, wraparound_seed, wraparound_window, verify_wraparound_binding,
+    verify_wraparound_bindings_batch,
     verify_aggregate_sketch, localize_fault, reconstruct_blinding_sum,
 )
 from crypto.sketch import int_sketch_norm_sq_bound
@@ -109,46 +111,84 @@ def check_V3_norm_bound(phase2, B_t: float, commitment_point, sketch_dim: int, m
     """
     transcript = b"norm_proof:" + commitment_point.b
     norm_bound_sq = int_sketch_norm_sq_bound(B_t, sketch_dim, density)
-    if not verify_sketch_commitment(phase2.sketch_commitment, transcript, norm_bound_sq):
+    _t0 = _prof.now()
+    _ok = verify_sketch_commitment(phase2.sketch_commitment, transcript, norm_bound_sq)
+    _prof.add("server.V3_sketch", _t0)
+    if not _ok:
         return False
+    _t0 = _prof.now()
+    try:
+        return _check_V3_wraparound(phase2, transcript, sketch_dim, model_dim, sketch_seed, quant_bits,
+                                    density, n_tests)
+    finally:
+        _prof.add("server.V3_wraparound", _t0)
+
+
+def _check_V3_wraparound(phase2, transcript, sketch_dim, model_dim, sketch_seed, quant_bits, density,
+                         n_tests) -> bool:
     weights_list = subset_sum_challenge(seed=wraparound_seed(sketch_seed, phase2.sketch_commitment, transcript),
                                         m=sketch_dim, n_tests=n_tests)
     window = wraparound_window(sketch_dim, model_dim, density, quant_bits)
     if not (len(phase2.wraparound_range_proofs) == len(phase2.wraparound_bindings) == len(weights_list)):
         return False
-    for j, w in enumerate(weights_list):
+    C_primes, txs = [], []
+    for j in range(len(weights_list)):
         rp = phase2.wraparound_range_proofs[j]
-        bp = phase2.wraparound_bindings[j]
         if not verify_range(rp):
             return False
-        tx = transcript + b":wrap:" + j.to_bytes(4, "little")
-        C_j = recompose_commitment(rp)
-        if not verify_wraparound_binding(C_j, bp, w, phase2.sketch_commitment.y_commitments, window, tx):
-            return False
-    return True
+        txs.append(transcript + b":wrap:" + j.to_bytes(4, "little"))
+        C_primes.append(recompose_commitment(rp))
+    # 2026-12-06: all bindings in one batch check (one MSM over the m
+    # commitments instead of n_tests weighted sums).
+    return verify_wraparound_bindings_batch(C_primes, phase2.wraparound_bindings, weights_list,
+                                            phase2.sketch_commitment.y_commitments, window, txs)
 
 
-def check_V4_consistency(submission, phase2, rho_t: bytes, rho_e: bytes, pk_trace) -> bool:
+def check_V4_consistency(submission, phase2, rho_t: bytes, rho_e: bytes, pk_trace, vrf_alpha: bytes = None) -> bool:
     """R_cons (2026-12-05 rewrite). The statement is the submission's OWN
     ring-signature key images and escrow ciphertext, so the proof says the
     escrow encrypts the key of whoever produced this signature."""
     return verify_consistency(
         phase2.identity_binding_proof, submission.key_image_round, submission.key_image_epoch,
         submission.escrow_ciphertext, rho_t, rho_e, pk_trace,
-        rcons_transcript(submission.commitment_point, submission.masked_vector_hash))
+        rcons_transcript(submission.commitment_point, submission.masked_vector_hash), vrf_alpha=vrf_alpha)
+
+
+def check_V6_sampling(phase2, sampling_rate: float) -> str | None:
+    """V6 (2026-12-06): the update must match the client's own VRF
+    sampling bit, recomputed from the R_cons-proven public VRF tag.
+    Unsampled => the empty update (v = 0: every sketch coordinate is 0,
+    and by Lemma 4 / JL the committed update is 0); sampled => not the
+    empty update (closes the zero-update free ride). Returns a rejection
+    reason, or None. A sampled client that sends a tiny non-zero junk
+    update is not caught -- no FL protocol can prove local training
+    happened."""
+    b = sampling_decision(phase2.identity_binding_proof, sampling_rate)
+    if b is None:
+        return "V6_no_vrf_tag"
+    v = phase2.sketch_commitment.v
+    if not b and v != 0:
+        return f"V6_unsampled_client_sent_nonzero_update (v={v})"
+    if b and v == 0:
+        return "V6_sampled_client_sent_empty_update"
+    return None
 
 
 def verify_submission(submission, phase2, rho_t: bytes, rho_e: bytes, vrf_alpha: bytes, B_t: float,
                        seen_key_images_this_round: set, sketch_dim: int, model_dim: int,
                        sigma_t: bytes, quant_bits: int = 16, density: float = 1.0 / 3.0,
-                       n_tests: int = 40, pk_trace=None) -> VerificationResult:
+                       n_tests: int = 40, pk_trace=None, sampling_rate: float = 1.0) -> VerificationResult:
     if pk_trace is None:
         raise ValueError("verify_submission: pk_trace is required for V4 (R_cons)")
     reasons = []
+    _t0 = _prof.now()
     if not check_V1_ring_signature(submission, rho_t, rho_e):
         reasons.append("V1_ring_signature_failed")
+    _prof.add("server.V1", _t0)
+    _t0 = _prof.now()
     if not check_V2_no_double_submission(submission, seen_key_images_this_round):
         reasons.append("V2_double_submission")
+    _prof.add("server.V2", _t0)
     if not check_V3_norm_bound(phase2, B_t, submission.commitment_point, sketch_dim, model_dim,
                                 sketch_seed=sigma_t, quant_bits=quant_bits, density=density,
                                 n_tests=n_tests):
@@ -160,8 +200,14 @@ def verify_submission(submission, phase2, rho_t: bytes, rho_e: bytes, vrf_alpha:
             f"V3_norm_bound_exceeded (v={phase2.sketch_commitment.v}, "
             f"norm_bound_sq={norm_bound_sq}, B_t={B_t:.3f})"
         )
-    if not check_V4_consistency(submission, phase2, rho_t, rho_e, pk_trace):
+    _t0 = _prof.now()
+    if not check_V4_consistency(submission, phase2, rho_t, rho_e, pk_trace, vrf_alpha):
         reasons.append("V4_consistency_failed")
+    else:
+        v6 = check_V6_sampling(phase2, sampling_rate)
+        if v6 is not None:
+            reasons.append(v6)
+    _prof.add("server.V4_V6", _t0)
     return VerificationResult(accepted=(len(reasons) == 0), reasons_rejected=reasons)
 
 
@@ -403,7 +449,7 @@ def run_round(
         result = verify_submission(submission, phase2, rho_t, rho_e, vrf_alpha, B_t, seen_key_images,
                                     sketch_dim=sketch_dim, model_dim=model_dim, sigma_t=sigma_t,
                                     quant_bits=quant_bits, density=density, n_tests=n_tests,
-                                    pk_trace=pk_trace)
+                                    pk_trace=pk_trace, sampling_rate=sampling_rate)
         if result.accepted:
             seen_key_images.add(submission.key_image_round.b)
             accepted.append((client_index, submission))
@@ -518,6 +564,7 @@ def run_round(
     # what makes that distinction available.
     excluded_indices = [idx for idx in range(n_clients) if idx not in accepted_set]
     material = unmask_provider(accepted_indices, excluded_indices)
+    _t0 = _prof.now()
     try:
         aggregate_quantized = unmask_aggregate(
             aggregate_masked_vector, accepted_indices, material.self_mask_shares,
@@ -525,6 +572,8 @@ def run_round(
         )
     except ValueError as e:
         return RoundOutcome(aborted=True, abort_reason=f"unmasking failed: {e}", rejected_reasons=rejected_reasons)
+    finally:
+        _prof.add("server.unmask", _t0)
 
     # ---- F7e: does the sum of the accepted clients' COMMITTED sketches
     # equal the sketch of the aggregate that was actually unmasked?
@@ -538,12 +587,14 @@ def run_round(
     #
     # Runs only after unmasking, because the true aggregate is the input
     # (the F1/F5 dependency the original F7 plan already flagged).
+    _t0 = _prof.now()
     sketch_ok, bad_coords, blame_groups, sketch_detail = _check_F7e_aggregate_sketch(
         phase2s, accepted_indices, aggregate_quantized, material.excluded_pair_seeds,
         sketch_dim, model_dim, sigma_t, rho_t,
         material.blinding_self_mask_shares, material.share_threshold,
         sketch_projector, blame_material_provider, f7f_share_threshold,
     )
+    _prof.add("server.F7e", _t0)
     if sketch_ok is False:
         # ABORT rather than apply: an aggregate that fails this check is
         # not the sum of what was committed, which is the same class of

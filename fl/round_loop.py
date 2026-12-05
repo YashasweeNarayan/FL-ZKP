@@ -27,6 +27,7 @@ from crypto.secagg import (
     ShareReleasePolicy, aggregate_masked, unmask_aggregate,
 )
 from crypto.sketch import seed_commitment, int_sketch_norm
+from fl import profiling as _prof
 from verifier.audit import independent_v5_check
 
 from crypto.sketch import TorchSketchProjector
@@ -577,6 +578,7 @@ def run_training_loop(
     import random as _random
     _mix_rng = _random.SystemRandom()   # mix nodes permute with OS randomness, never a seeded PRG
     for t_round in range(start_round, rounds):
+        _prof.snapshot(reset=True)   # 2026-12-06: per-round component timings (cost ladder)
         rho_t = f"round-{t_round}".encode()
         rho_e = f"epoch-{t_round // epoch_rounds}".encode()
         vrf_alpha = rho_t
@@ -893,6 +895,7 @@ def run_training_loop(
                 history.append({
                     "transport": (None if _transport_stats is None else vars(_transport_stats)),
                     "transport_equivalence": _transport_equivalence,
+                    "profile": _prof.snapshot(reset=False),
                     "round": t_round, "aborted": True, "reason": outcome.abort_reason,
                     "rejected_reasons": outcome.rejected_reasons,
                     "f7e_passed": outcome.aggregate_sketch_check_passed,
@@ -1006,6 +1009,7 @@ def run_training_loop(
                 "evidence_epoch": evidence_state.epoch,
                 "transport": (None if _transport_stats is None else vars(_transport_stats)),  # 2026-12-05: mixnet cost this round (anon_transport=True only)
                 "transport_equivalence": _transport_equivalence,  # 2026-12-05: anon_transport_check_equivalence=True only
+                "profile": _prof.snapshot(reset=False),  # 2026-12-06: seconds per component this round (fl/profiling.py)
             })
 
             # FIX.md F21: per-round accuracy, if the caller asked for it.

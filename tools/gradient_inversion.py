@@ -231,3 +231,136 @@ def summarize(rows):
                     "ssim_std": (float(np.std(ss)) if ss else None),
                     "mse_mean": float(np.mean([r["mse"] for r in rs]))})
     return out
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-06 additions: chance-level baseline and the realistic setting.
+# ---------------------------------------------------------------------------
+
+def chance_baseline(images, n_candidates: int, trials: int = 500, seed: int = 0):
+    """Best-match score of a target image against `n_candidates` UNRELATED
+    real images (no attack at all). Best-match scoring over k candidates
+    inflates scores as k grows, so an attack's score means something only
+    above this floor, computed with the same k."""
+    torch = _torch()
+    rng = np.random.default_rng(seed)
+    rows = []
+    for _ in range(trials):
+        idx = rng.choice(len(images), size=n_candidates + 1, replace=False)
+        rows.append(score(images[idx[1:]], images[idx[:1]]))
+    return {"n_candidates": n_candidates, "trials": trials,
+            "psnr_mean": float(np.mean([r["psnr"] for r in rows])), "psnr_std": float(np.std([r["psnr"] for r in rows])),
+            "ssim_mean": (float(np.mean([r["ssim"] for r in rows])) if rows[0]["ssim"] is not None else None),
+            "ssim_std": (float(np.std([r["ssim"] for r in rows])) if rows[0]["ssim"] is not None else None)}
+
+
+def real_client_delta(model, w_t, images, labels, lr: float, epochs: int, batch_size: int, seed: int):
+    """The update JANUS-FL's client actually computes: fl/client.py's
+    local_train_delta (E epochs of shuffled mini-batch SGD), unchanged."""
+    from types import SimpleNamespace
+    from fl.client import local_train_delta
+    torch = _torch()
+    d = local_train_delta(model, w_t, SimpleNamespace(images=images, labels=labels), lr, epochs, batch_size, seed=seed)
+    return torch.as_tensor(np.asarray(d), dtype=torch.float32, device=images.device)
+
+
+def _unrolled_delta(model, params0, x, y, lr, epochs, batch_size):
+    """Differentiable simulation of `epochs` passes of mini-batch SGD on
+    (x, y) from params0, in a FIXED batch order (the attacker cannot know
+    the client's shuffle; with batch_size >= len(x) order does not matter)."""
+    torch = _torch()
+    from torch.func import functional_call
+    names = [n for n, _ in model.named_parameters()]
+    p = [p0.clone().requires_grad_(True) for p0 in params0]   # inner SGD differentiates w.r.t. the weights
+    n = x.shape[0]
+    for _ in range(epochs):
+        for s in range(0, n, batch_size):
+            out = functional_call(model, dict(zip(names, p)), (x[s:s + batch_size],))
+            loss = torch.nn.functional.cross_entropy(out, y[s:s + batch_size])
+            g = torch.autograd.grad(loss, p, create_graph=True)
+            p = [pi - lr * gi for pi, gi in zip(p, g)]
+    return torch.cat([(pi - p0).reshape(-1) for pi, p0 in zip(p, params0)])
+
+
+def invert_fedavg(model, w_t, target_delta, labels_per_client, n_per_client, lr, epochs, batch_size,
+                  iters, device, seed=0):
+    """Inverting Gradients' FedAvg variant (Geiping et al. 2020, sec. 6):
+    optimise dummy local datasets so that simulated local training
+    reproduces the observed update (cosine distance + TV). With K entries
+    in labels_per_client the target is the SUM of K clients' updates."""
+    torch = _torch()
+    model.load_state_dict(_state_from_flat(model, w_t))
+    params0 = [p.detach().clone() for p in model.parameters()]
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    K = len(labels_per_client)
+    xs = [torch.randn((n_per_client, 1, 28, 28), generator=gen).to(device).requires_grad_(True) for _ in range(K)]
+    opt = torch.optim.Adam(xs, lr=0.1)
+    sched = torch.optim.lr_scheduler.MultiStepLR(opt, milestones=[int(iters * f) for f in (0.375, 0.625, 0.875)], gamma=0.1)
+    tnorm = target_delta.norm()
+    for _ in range(iters):
+        opt.zero_grad()
+        sim = sum(_unrolled_delta(model, params0, x, y, lr, epochs, batch_size) for x, y in zip(xs, labels_per_client))
+        obj = 1 - (sim * target_delta).sum() / (sim.norm() * tnorm + 1e-12) + 1e-4 * sum(_tv(x) for x in xs)
+        obj.backward()
+        for x in xs:
+            x.grad.sign_()
+        opt.step()
+        sched.step()
+        with torch.no_grad():
+            for x in xs:
+                x.clamp_(-MNIST_MEAN / MNIST_STD, (1 - MNIST_MEAN) / MNIST_STD)
+    return torch.cat([x.detach() for x in xs])
+
+
+def _state_from_flat(model, flat):
+    out, i = {}, 0
+    for name, p in model.state_dict().items():
+        n = p.numel()
+        out[name] = flat[i:i + n].view_as(p).to(p.dtype)
+        i += n
+    assert i == flat.numel(), "state_dict size mismatch"
+    return out
+
+
+def run_realistic(images, labels, n_targets: int = 4, k_clients: int = 12, n_local=(20,), epochs: int = 5,
+                  batch_size: int = 20, lr: float = 0.01, iters: int = 1500, iters_aggregate: int = 600,
+                  device=None, seed: int = 0):
+    """JANUS-FL's own client update (local_train_delta, E = 5, B = 20,
+    lr = 0.01) attacked in three views -- the client's plaintext update,
+    its masked update, and the sum of k_clients updates -- with the
+    attacker simulating the same local training (labels known, attacker-
+    favourable). n_local is each client's dataset size; the deployed runs
+    use ~950 images per client, where unrolling 5 x 48 SGD steps on 950
+    dummy images per client is computationally out of reach, so the
+    realistic grid uses small local datasets (the attacker's best case)
+    and reports what a larger one does to the plaintext attack only.
+    """
+    torch = _torch()
+    from fl.models import build_model, flatten_state_dict
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    rng = np.random.default_rng(seed)
+    rows, examples = [], {}
+    for nl in n_local:
+        for t in range(n_targets):
+            torch.manual_seed(seed + 100 * t + nl)
+            model = build_model("tiny_cnn", 10, 1).to(device)
+            w_t, _ = flatten_state_dict(model)
+            idx = rng.choice(len(images), size=nl * k_clients, replace=False)
+            xs, ys = images[idx].to(device), labels[idx].to(device)
+            deltas = [real_client_delta(model, w_t, xs[k * nl:(k + 1) * nl], ys[k * nl:(k + 1) * nl],
+                                        lr, epochs, batch_size, seed=seed + t * 1000 + k) for k in range(k_clients)]
+            x_t = xs[:nl]
+            views = {"plaintext": (deltas[0], [ys[:nl]], iters),
+                     "masked": (janus_masked_view(deltas[0].double(), seed=seed + t).float(), [ys[:nl]], iters)}
+            if nl * k_clients <= 480:
+                views["aggregate"] = (sum(deltas), [ys[k * nl:(k + 1) * nl] for k in range(k_clients)], iters_aggregate)
+            for view, (target, labs, its) in views.items():
+                rec = invert_fedavg(model, w_t, target, labs, nl, lr, epochs, batch_size, its, device, seed=seed + t)
+                m = score(rec, x_t)
+                n_cand = rec.shape[0]
+                rows.append({"setting": "realistic_fedavg", "n_local": nl, "epochs": epochs, "batch": batch_size,
+                             "target": t, "view": view, "k_clients": k_clients, "n_candidates": n_cand, **m})
+                if t == 0:
+                    examples[(nl, view)] = (rec[:8].cpu(), x_t[:8].cpu())
+                print(f"realistic n_local={nl} t={t} {view:9s}: PSNR={m['psnr']:.2f} SSIM={m['ssim']}")
+    return rows, examples

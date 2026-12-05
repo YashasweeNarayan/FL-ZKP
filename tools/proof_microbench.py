@@ -204,14 +204,24 @@ def bench(reps: int, ring_size: int, range_bits: list, sketch_ms: list, n_c: int
                                                             recompose_commitment(rp), ab)))
             return out
 
-        def _verify(pf):
+        def _verify_single(pf):
             return all(verify_range(rp) and NP.verify_wraparound_binding(
                 recompose_commitment(rp), bp, w, sc.y_commitments, window, tx + bytes([j]))
                 for j, ((rp, bp), w) in enumerate(zip(pf, weights)))
+
+        def _verify(pf):          # what fl/server.py runs since 2026-12-06
+            if not all(verify_range(rp) for rp, _ in pf):
+                return False
+            return NP.verify_wraparound_bindings_batch(
+                [recompose_commitment(rp) for rp, _ in pf], [bp for _, bp in pf], weights,
+                sc.y_commitments, window, [tx + bytes([j]) for j in range(len(pf))])
         pf, tp = timed(_prove, 1)
         ok, tv = timed(lambda: _verify(pf), 1)
         assert ok
-        res["wraparound"][str(n_tests)] = {"prove": tp, "verify": tv, "bytes": wire_size([list(x) for x in pf]),
+        ok1, tv1 = timed(lambda: _verify_single(pf), 1)
+        assert ok1
+        res["wraparound"][str(n_tests)] = {"prove": tp, "verify": tv, "verify_unbatched": tv1,
+                                           "bytes": wire_size([list(x) for x in pf]),
                                            "n_bits": n_bits, "m": m_w, "soundness_bits_per_attempt": n_tests}
     return res
 

@@ -149,7 +149,7 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
         sketch_commitment=sc,
         wraparound_bindings=bindings,
         wraparound_range_proofs=rps,
-        identity_binding_proof=prove_consistency(sk, _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash)),
+        identity_binding_proof=prove_consistency(sk, _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash), vrf_alpha=VRF_ALPHA),
         masked_y_blindings=NP.mask_blinding_vector(
             y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
         ),

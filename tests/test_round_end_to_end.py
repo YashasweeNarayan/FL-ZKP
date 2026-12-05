@@ -144,6 +144,8 @@ def _build_env(cheater: int | None = None):
         # ---- phase 2, mirroring round_step_phase2
         sketched = np.zeros(MODEL_DIM, dtype=np.int64) if (cheater is not None and k == cheater) else q_true[k]
         y = [int(v) for v in projector.project_int(sketched)]
+        if cheater is not None and k == cheater:
+            y[0] = 1   # minimal non-empty lying sketch: V6 rejects a sampled client's EMPTY one (2026-12-06)
         transcript = b"norm_proof:" + commitment.point.b
         sc, y_bl, _ = NP.commit_sketch(y, transcript)
 
@@ -164,7 +166,7 @@ def _build_env(cheater: int | None = None):
             sketch_commitment=sc,
             wraparound_bindings=bindings,
             wraparound_range_proofs=rps,
-            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash)),
+            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash), vrf_alpha=VRF_ALPHA),
             masked_y_blindings=NP.mask_blinding_vector(
                 y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
             ),
@@ -404,7 +406,7 @@ def test_aggregate_is_exact_when_a_configured_client_never_submits_at_all():
         seeds = {j: pairwise_round_seed(secrets[k][j], RHO_T) for j in range(TOTAL) if j != k}
         phase2s[k] = ClientSubmissionPhase2(
             sketch_commitment=sc, wraparound_bindings=bindings, wraparound_range_proofs=rps,
-            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash)),
+            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash), vrf_alpha=VRF_ALPHA),
             masked_y_blindings=NP.mask_blinding_vector(
                 y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
             ),
