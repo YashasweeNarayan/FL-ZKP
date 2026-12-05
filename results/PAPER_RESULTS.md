@@ -95,6 +95,31 @@ Seed 0 = the `-clean-traceability` / `-attack7-traceability` runs (data split se
 - Baseline defenses comparison (gap #1): see FIX.md 'Real Kaggle result: brutal-review gap #1'; raw log `results/kaggle_logs/gap1_baseline_defenses.txt`.
 - Overhead comparison (gap #3): 33.3x time, 23.9x communication; raw log `results/kaggle_logs/gap3_overhead_comparison.txt`.
 
-## 8. Still pending
+## 8. Final-protocol runs (2026-12-05/06, Kaggle T4, commits 9eef831 and ad611cf)
 
-- nothing
+Files: `results/fixes/` (mixnet, gradient inversion part 1, microbenchmark) and `results/followup/` (ladders, gradient inversion part 2, sketch distortion and scale).
+
+**Overhead and cost ladder** (3 rounds, 50 clients, mixnet on, all 50 accepted, V5 PASS, aggregate exact every round; seconds per round, single-machine simulation; the old 33.3x figure is superseded):
+
+| combo | d | FedAvg same cohort | +masking | +ring sig/escrow | +norm proof | full system | full-participation FedAvg | full / FedAvg(full) | per-client crypto | server / round | wire per client | vs fp32 update |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| tiny_cnn+MNIST | 20,586 | 8.1 | 10.0 | 12.8 | 809.9 | 890.8 | 27.2 | 32.8x | 9.4 s | 333 s | 4.56 MB | 55.4x |
+| tiny_cnn+FEMNIST | 102,174 | 5.7 | 14.1 | 16.9 | 800.5 | 884.3 | 22.0 | 40.2x | 9.4 s | 325 s | 5.31 MB | 13.0x |
+| small_resnet+MNIST | 263,290 | 13.4 | 33.3 | 38.4 | 818.6 | 908.8 | 61.0 | 14.9x | 9.8 s | 318 s | 6.71 MB | 6.4x |
+| small_resnet+FEMNIST | 269,166 | 12.4 | 32.7 | 35.6 | 743.5 | 841.0 | 49.8 | 16.9x | 8.8 s | 291 s | 6.76 MB | 6.3x |
+
+The norm proof is ~90% of the round (client norm commitment ~290-340 s, server V3 sketch check ~190-230 s, wraparound prove/verify ~85-100 s each per round, all 50 clients). Masking and ring signature/escrow together take the round from 1.0x to at most 3.0x of FedAvg with the same cohort. Batch verification cut V3 wraparound verification from ~1,450 s per round (28.9 s per client x 50, microbenchmark) to 85-95 s per round.
+
+**Sketch distortion on real updates** (r = ||Pi q||^2 / (m*density*||q||^2), 50 clients x 2 seeds per cell): at m = 8192, mean 0.989-1.010, 1st-99th percentile 0.958-1.041, max |r-1| <= 0.045 across all 4 combos and both checkpoints; no update outside [0.95, 1.05]. At m = 1024, max |r-1| up to 0.163 and 20-42% of updates above 1.05. m = 16384 narrows max |r-1| to 0.019-0.037.
+
+**Cost vs model size (N7):** sketch projection 0.04 s (d = 20,586), 0.53 s (263,290), 47.0 s (23,528,522 = ResNet-50); the m = 8192 norm proof is 6.05 s prove / 3.75 s verify for every d.
+
+**Mixnet in the round loop:** 10/10 checks PASS (see FIX.md); ~25 s per round, 4.56 MB on the wire per client.
+
+**Gradient inversion.** Masked view: SSIM -0.011 to 0.034 in every cell, reconstructions are noise. Plaintext single gradient: SSIM 0.35-0.96 (B = 1), above the chance level of best-match against unrelated real digits (0.213 at k = 1). 12-client aggregate of single gradients: SSIM 0.08-0.40, at or below chance (0.412 at k = 12, 0.519 at k = 48). Realistic FedAvg update (E = 5, B = 20, 20 local images): plaintext SSIM 0.252, aggregate 0.122, masked 0.020; chance at k = 20 is 0.452 and at k = 240 0.614. Visual inspection (`results/followup/fig_gi_realistic.png`) contradicts the metric for plaintext: digit shapes are recognisable despite SSIM below the chance baseline, and two of eight aggregate reconstructions show the digit's stroke. Best-match SSIM penalises the noise of reconstructions more than it rewards recognisable structure; report the figure next to the numbers.
+
+**Microbenchmark (rbcl, single thread):** see FIX.md "Results of the three fix notebooks".
+
+## 9. Still pending
+
+- one short attack7 run on the final protocol (after V6), for consistency with the headline attack runs -- optional, see STATUS.md

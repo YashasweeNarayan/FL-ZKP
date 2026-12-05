@@ -1,0 +1,570 @@
+{
+ "combo": "small_resnet_mnist",
+ "hardware": {
+  "gpus": [
+   "Tesla T4"
+  ],
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 2,
+  "python": "3.13.16",
+  "group_backend": "rbcl"
+ },
+ "rounds": 3,
+ "n_clients": 50,
+ "model_dim": 263290,
+ "ladder_s_per_round": [
+  {
+   "rung": "fedavg_same_cohort",
+   "adds_s": 13.387985729999608,
+   "cumulative_s": 13.387985729999608
+  },
+  {
+   "rung": "+masking",
+   "adds_s": 19.941418783667153,
+   "cumulative_s": 33.32940451366676
+  },
+  {
+   "rung": "+ring_sig_escrow",
+   "adds_s": 5.026473858000827,
+   "cumulative_s": 38.355878371667586
+  },
+  {
+   "rung": "+norm_proof",
+   "adds_s": 780.2569178106656,
+   "cumulative_s": 818.6127961823332
+  },
+  {
+   "rung": "full_system_measured",
+   "adds_s": 90.14463905499997,
+   "cumulative_s": 908.7574352373332
+  }
+ ],
+ "fedavg_full_participation_s_per_round": 61.04684816266657,
+ "components_s_per_round": {
+  "client.blinding_mask": {
+   "seconds": 22.489731922333306,
+   "calls": 50.0
+  },
+  "client.commit_ck": {
+   "seconds": 0.723613749666678,
+   "calls": 50.0
+  },
+  "client.escrow": {
+   "seconds": 0.007186623666977236,
+   "calls": 50.0
+  },
+  "client.norm_commit": {
+   "seconds": 316.0662133646662,
+   "calls": 50.0
+  },
+  "client.quantize_mask": {
+   "seconds": 19.578318186666916,
+   "calls": 50.0
+  },
+  "client.rcons_prove": {
+   "seconds": 0.036917431333677087,
+   "calls": 50.0
+  },
+  "client.ring_sign": {
+   "seconds": 2.9723670836672986,
+   "calls": 50.0
+  },
+  "client.sketch": {
+   "seconds": 26.658331315333573,
+   "calls": 50.0
+  },
+  "client.train": {
+   "seconds": 13.387985729999608,
+   "calls": 10.333333333333334
+  },
+  "client.vrf": {
+   "seconds": 0.02804998500041241,
+   "calls": 50.0
+  },
+  "client.wraparound_prove": {
+   "seconds": 98.81398841766656,
+   "calls": 50.0
+  },
+  "server.F7e": {
+   "seconds": 10.870222208333416,
+   "calls": 1.0
+  },
+  "server.V1": {
+   "seconds": 1.1967186273333634,
+   "calls": 50.0
+  },
+  "server.V2": {
+   "seconds": 0.00010625099938958253,
+   "calls": 50.0
+  },
+  "server.V3_sketch": {
+   "seconds": 212.53620329699922,
+   "calls": 50.0
+  },
+  "server.V3_wraparound": {
+   "seconds": 92.82222728533331,
+   "calls": 50.0
+  },
+  "server.V4_V6": {
+   "seconds": 0.06151410633303082,
+   "calls": 50.0
+  },
+  "server.unmask": {
+   "seconds": 0.36310059700023584,
+   "calls": 1.0
+  }
+ },
+ "deployment_view": {
+  "per_client_crypto_s": 9.747494361600033,
+  "server_s_per_round": 317.85009237233197,
+  "sampled_clients_trained_per_round": 10.333333333333334
+ },
+ "communication": {
+  "wire_bytes_per_client": 6709248.0,
+  "raw_update_fp32_bytes": 1053160,
+  "factor_vs_fp32": 6.3705875650423485
+ },
+ "janus_history": [
+  {
+   "round": 0,
+   "aborted": false,
+   "accepted": 50,
+   "accepted_client_indices": [
+    42,
+    0,
+    18,
+    45,
+    23,
+    2,
+    27,
+    35,
+    13,
+    14,
+    15,
+    5,
+    46,
+    47,
+    10,
+    8,
+    20,
+    28,
+    19,
+    44,
+    30,
+    26,
+    9,
+    34,
+    11,
+    17,
+    1,
+    22,
+    16,
+    33,
+    29,
+    24,
+    21,
+    4,
+    7,
+    39,
+    41,
+    6,
+    48,
+    31,
+    38,
+    37,
+    3,
+    36,
+    43,
+    40,
+    25,
+    12,
+    49,
+    32
+   ],
+   "rejected_reasons": {},
+   "v5_passed": true,
+   "f7e_passed": true,
+   "aggregate_exact": true,
+   "B_t": 119413280.4267209,
+   "evidence_newly_flagged": [],
+   "evidence_theta": 9.832977853418578,
+   "evidence_epoch": 0,
+   "transport": {
+    "payload_bytes_max": 6239887,
+    "fragments_per_client": 1638,
+    "cells_total": 81900,
+    "wire_bytes_per_client": 6709248,
+    "seconds": 41.525501012802124
+   },
+   "transport_equivalence": null,
+   "profile": {
+    "client.blinding_mask": {
+     "seconds": 22.529983838000078,
+     "calls": 50
+    },
+    "client.commit_ck": {
+     "seconds": 0.9805445100001293,
+     "calls": 50
+    },
+    "client.escrow": {
+     "seconds": 0.007745451999994657,
+     "calls": 50
+    },
+    "client.norm_commit": {
+     "seconds": 318.3636137710003,
+     "calls": 50
+    },
+    "client.quantize_mask": {
+     "seconds": 19.959970927999905,
+     "calls": 50
+    },
+    "client.rcons_prove": {
+     "seconds": 0.03774013799989007,
+     "calls": 50
+    },
+    "client.ring_sign": {
+     "seconds": 1.2484798409998348,
+     "calls": 50
+    },
+    "client.sketch": {
+     "seconds": 26.762214869000445,
+     "calls": 50
+    },
+    "client.train": {
+     "seconds": 17.524999940999976,
+     "calls": 13
+    },
+    "client.vrf": {
+     "seconds": 0.029313074999834043,
+     "calls": 50
+    },
+    "client.wraparound_prove": {
+     "seconds": 97.50628849999987,
+     "calls": 50
+    },
+    "server.F7e": {
+     "seconds": 10.961879341999975,
+     "calls": 1
+    },
+    "server.V1": {
+     "seconds": 1.1792270740002095,
+     "calls": 50
+    },
+    "server.V2": {
+     "seconds": 0.00010578399962923868,
+     "calls": 50
+    },
+    "server.V3_sketch": {
+     "seconds": 214.57973333599955,
+     "calls": 50
+    },
+    "server.V3_wraparound": {
+     "seconds": 94.03840319299957,
+     "calls": 50
+    },
+    "server.V4_V6": {
+     "seconds": 0.059907683000801626,
+     "calls": 50
+    },
+    "server.unmask": {
+     "seconds": 0.368900333000056,
+     "calls": 1
+    }
+   }
+  },
+  {
+   "round": 1,
+   "aborted": false,
+   "accepted": 50,
+   "accepted_client_indices": [
+    0,
+    15,
+    1,
+    25,
+    4,
+    8,
+    9,
+    29,
+    16,
+    23,
+    21,
+    24,
+    6,
+    32,
+    14,
+    46,
+    26,
+    34,
+    39,
+    27,
+    42,
+    33,
+    18,
+    20,
+    49,
+    48,
+    44,
+    47,
+    28,
+    7,
+    13,
+    45,
+    2,
+    22,
+    30,
+    19,
+    17,
+    12,
+    31,
+    41,
+    5,
+    36,
+    40,
+    37,
+    3,
+    38,
+    35,
+    11,
+    10,
+    43
+   ],
+   "rejected_reasons": {},
+   "v5_passed": true,
+   "f7e_passed": true,
+   "aggregate_exact": true,
+   "B_t": 83589296.29870553,
+   "evidence_newly_flagged": [],
+   "evidence_theta": 9.832977853418578,
+   "evidence_epoch": 0,
+   "transport": {
+    "payload_bytes_max": 6239877,
+    "fragments_per_client": 1638,
+    "cells_total": 81900,
+    "wire_bytes_per_client": 6709248,
+    "seconds": 39.688679933547974
+   },
+   "transport_equivalence": null,
+   "profile": {
+    "client.blinding_mask": {
+     "seconds": 22.415821801999527,
+     "calls": 50
+    },
+    "client.commit_ck": {
+     "seconds": 0.6203218849989298,
+     "calls": 50
+    },
+    "client.escrow": {
+     "seconds": 0.006911659001161752,
+     "calls": 50
+    },
+    "client.norm_commit": {
+     "seconds": 319.48061544300003,
+     "calls": 50
+    },
+    "client.quantize_mask": {
+     "seconds": 19.442647427000793,
+     "calls": 50
+    },
+    "client.rcons_prove": {
+     "seconds": 0.03601733900018189,
+     "calls": 50
+    },
+    "client.ring_sign": {
+     "seconds": 1.166936824999766,
+     "calls": 50
+    },
+    "client.sketch": {
+     "seconds": 26.70191583500059,
+     "calls": 50
+    },
+    "client.train": {
+     "seconds": 13.751451827999972,
+     "calls": 11
+    },
+    "client.vrf": {
+     "seconds": 0.027781609000157914,
+     "calls": 50
+    },
+    "client.wraparound_prove": {
+     "seconds": 99.30204432200026,
+     "calls": 50
+    },
+    "server.F7e": {
+     "seconds": 10.818120485000236,
+     "calls": 1
+    },
+    "server.V1": {
+     "seconds": 1.208814825999525,
+     "calls": 50
+    },
+    "server.V2": {
+     "seconds": 0.00010177399985877855,
+     "calls": 50
+    },
+    "server.V3_sketch": {
+     "seconds": 211.87360065699977,
+     "calls": 50
+    },
+    "server.V3_wraparound": {
+     "seconds": 92.48155763099953,
+     "calls": 50
+    },
+    "server.V4_V6": {
+     "seconds": 0.06440644400004203,
+     "calls": 50
+    },
+    "server.unmask": {
+     "seconds": 0.3533153470002617,
+     "calls": 1
+    }
+   }
+  },
+  {
+   "round": 2,
+   "aborted": false,
+   "accepted": 50,
+   "accepted_client_indices": [
+    13,
+    1,
+    10,
+    9,
+    25,
+    36,
+    28,
+    0,
+    23,
+    41,
+    31,
+    17,
+    15,
+    45,
+    48,
+    3,
+    37,
+    5,
+    16,
+    32,
+    30,
+    22,
+    47,
+    43,
+    8,
+    18,
+    7,
+    24,
+    6,
+    4,
+    34,
+    12,
+    14,
+    49,
+    11,
+    33,
+    20,
+    40,
+    38,
+    35,
+    39,
+    46,
+    2,
+    44,
+    21,
+    42,
+    26,
+    27,
+    29,
+    19
+   ],
+   "rejected_reasons": {},
+   "v5_passed": true,
+   "f7e_passed": true,
+   "aggregate_exact": true,
+   "B_t": 58512507.409094766,
+   "evidence_newly_flagged": [],
+   "evidence_theta": 9.832977853418578,
+   "evidence_epoch": 0,
+   "transport": {
+    "payload_bytes_max": 6239872,
+    "fragments_per_client": 1638,
+    "cells_total": 81900,
+    "wire_bytes_per_client": 6709248,
+    "seconds": 39.30550742149353
+   },
+   "transport_equivalence": null,
+   "profile": {
+    "client.blinding_mask": {
+     "seconds": 22.52339012700031,
+     "calls": 50
+    },
+    "client.commit_ck": {
+     "seconds": 0.569974854000975,
+     "calls": 50
+    },
+    "client.escrow": {
+     "seconds": 0.006902759999775299,
+     "calls": 50
+    },
+    "client.norm_commit": {
+     "seconds": 310.35441087999834,
+     "calls": 50
+    },
+    "client.quantize_mask": {
+     "seconds": 19.332336205000047,
+     "calls": 50
+    },
+    "client.rcons_prove": {
+     "seconds": 0.0369948170009593,
+     "calls": 50
+    },
+    "client.ring_sign": {
+     "seconds": 6.501684585002295,
+     "calls": 50
+    },
+    "client.sketch": {
+     "seconds": 26.510863241999687,
+     "calls": 50
+    },
+    "client.train": {
+     "seconds": 8.887505420998878,
+     "calls": 7
+    },
+    "client.vrf": {
+     "seconds": 0.027055271001245274,
+     "calls": 50
+    },
+    "client.wraparound_prove": {
+     "seconds": 99.63363243099957,
+     "calls": 50
+    },
+    "server.F7e": {
+     "seconds": 10.830666798000038,
+     "calls": 1
+    },
+    "server.V1": {
+     "seconds": 1.2021139820003555,
+     "calls": 50
+    },
+    "server.V2": {
+     "seconds": 0.00011119499868073035,
+     "calls": 50
+    },
+    "server.V3_sketch": {
+     "seconds": 211.1552758979983,
+     "calls": 50
+    },
+    "server.V3_wraparound": {
+     "seconds": 91.94672103200082,
+     "calls": 50
+    },
+    "server.V4_V6": {
+     "seconds": 0.0602281919982488,
+     "calls": 50
+    },
+    "server.unmask": {
+     "seconds": 0.3670861110003898,
+     "calls": 1
+    }
+   }
+  }
+ ]
+}
