@@ -4485,3 +4485,54 @@ from the papers' formulas; SNARK rows are lower bounds because the
 per-coordinate commitments are kept for F7e). Sizes cross-checked against
 the measured objects in `tests/test_proof_microbench.py`. Notebook:
 `RUN_FIX_PROOF_MICROBENCH.ipynb` (branch `results-fix-microbench`).
+
+## Results of the three fix notebooks (run on Kaggle T4 x2 at commit 9eef831, fetched 2026-12-05)
+
+Copied from branches `results-fix-mixnet`, `results-fix-gradient-inversion`,
+`results-fix-microbench` into `results/fixes/`.
+
+**Mixnet (fix 1): all 10 checks PASS.** 3 rounds, tiny_cnn+MNIST, 50
+clients. Run A (clean, mixnet): 50/50 accepted, V5 PASS, aggregate exact,
+F7e PASS every round; mixnet and direct verification of the same round
+identical in every field, every round. Run B (7 attackers, mixnet):
+all 7 rejected every round, none accepted, identical to direct; the 7
+openings in round 0 all named the real attackers (first live run of the
+new R_cons). Run C (direct): same as A. Cost: 4.24 MB payload per client
+per round (1,114 cells of 4 KiB, 4.56 MB on the wire), ~25 s per round
+for the cascade, verification +1-4% when fed from the mixnet.
+Accuracy after 3 rounds: 0.9607 (A), 0.9606 (C), 0.9621 (B).
+
+**Cost regression from the fixes.** Verification takes ~1,640-1,690 s
+per round (run A, direct path) against 490 s in the gap-3 overhead run.
+Cause, from the microbenchmark: V3's wraparound check at n_tests = 40
+verifies in 28.9 s per client (5.8 s at n_tests = 8) because each test
+sums 8,192 commitments with +-1 weights one at a time. The published
+33.3x time overhead was measured before the fixes and is now stale.
+Planned fix: batch-verify the 40 bindings with one random linear
+combination (a single multi-scalar multiplication), then re-run the
+overhead notebook.
+
+**Gradient inversion (fix 4).** 8 targets per cell, 2,000 iterations.
+Masked view: SSIM 0.00-0.02 for both models, both attacks, both batch
+sizes (reconstructions are noise). Plaintext: DLG on sigmoid LeNet B=1
+SSIM 0.963 (near-perfect); IG on tiny_cnn B=1 SSIM 0.624. Aggregate of
+12 clients: SSIM 0.19-0.40 (IG), and the example figure shows a
+recognisable digit for sigmoid LeNet IG. So masking protects individual
+updates; the published aggregate still leaks in this attacker-favoured
+setting (one gradient step, known labels, 12 images). Needed before the
+numbers go in the paper: (a) a chance-level baseline (best-match SSIM of
+a target against 12 / 48 unrelated MNIST digits) because best-match
+scoring inflates scores; (b) the realistic setting -- aggregate of real
+JANUS-FL client updates after 5 local epochs. The baseline could not be
+computed here (MNIST download blocked).
+
+**Microbenchmark (fix 6), rbcl, single thread.** Ring sign/verify n=50:
+21.1 / 21.0 ms, 3,264 B (linear in n: 4.1 ms at 10, 87 ms at 200).
+R_cons: 0.44 / 0.77 ms, 192 B. VRF 0.40 / 0.35 ms. Escrow 0.11 ms,
+64 B. Opening partial 0.37 ms / verify 0.33 ms, 129 B; combine 0.62 ms.
+DKG 7-of-10: 609 ms; resharing 323 ms. 64-bit range proof 27.3 / 21.6 ms,
+12,289 B (Bulletproofs: 672 B). Norm proof at m = 8,192: 6.2 s prove,
+3.8 s verify, 1.84 MB (Bulletproofs lower bound 264 KB; PLONK 263 KB;
+Groth16 262 KB, all dominated by the 8,192 commitments F7e needs).
+Linear in m from 1,024 to 16,384. Wraparound n_tests 8 vs 40: prove
+0.32 vs 1.63 s, verify 5.8 vs 28.9 s, 65 vs 325 KB.
