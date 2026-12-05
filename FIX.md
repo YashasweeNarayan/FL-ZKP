@@ -4593,3 +4593,24 @@ m = 8192 norm proof, for N7). Tools: `tools/sketch_distortion.py`;
 scale of the closest peer work (WhiteCloak's two configurations); proof
 cost independent of model size", backed by the scale measurement above.
 WhiteCloak and PQS-BFL still have to be added to references.bib.
+
+## Related work and positioning after reading VeilFL (2026-12-06)
+
+Read VeilFL (arXiv 2611.01082, Mishra-Abidin-Preneel, 31 Oct 2026) in
+full. Overlap: one Sigma-proof binding pseudonym + tracing ciphertext to
+the credential secret (our N1's proof pattern; also Hwang et al. 2013,
+Garms-Lehmann 2019), per-round duplicate pseudonym (our V2), threshold
+tracing with Chaum-Pedersen shares, non-frameability theorem. Where it
+is stronger: honest submissions unlinkable across rounds; no
+rejected-author disclosure (two servers, no pairwise masks). Where
+JANUS-FL is stronger: single malicious server vs two non-colluding
+honest-but-curious aggregators; end-to-end FL evaluation (VeilFL reports
+crypto cost only); calibrated opening, mixnet, VRF sampling (V6),
+verifiable aggregation, committee rotation. Decision (author): cite as
+concurrent work, no experimental comparison, state the two trade-offs
+with reasons. New `paper/related_work.md` (draft Section 2, positioning
+table, contribution wording without "first", expected reviewer questions
+and answers); ARCHITECTURE.md §7 marked superseded; writing skill and
+manuscript plan point to it; security_analysis.md frames leakages 1-2.
+Bibliography +7 (PINE, ACORN, Garms-Lehmann, Hwang et al., SAA, Nymble,
+Talwar 2022), 66 entries, all checked.

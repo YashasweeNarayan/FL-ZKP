@@ -276,6 +276,16 @@ paper):
    rounds beyond what `P_e` already links within an epoch.
 4. *Network timing* between hops is not modelled (§8).
 
+*How the paper frames leakages 1 and 2* (see `paper/related_work.md`
+§2.4). Leakage 1 is the price of N2: statistical evidence can only
+accumulate under a pseudonym that persists across rounds; the epoch
+length is the dial, and a one-round epoch makes honest rounds unlinkable
+(VeilFL's choice, which can then act only on faults proved outright).
+Leakage 2 is shared by every pairwise-mask design (SecAgg, WhiteCloak);
+it exposes only clients whose submissions were proven invalid, and
+avoiding it requires two non-colluding servers, the assumption JANUS-FL
+avoids.
+
 **Theorem 3 (scoped linkability, V2).** Two accepted submissions in the
 same round with the same signing key carry the same `I_t` and the second
 is rejected. *Proof:* Lemma 2 (knowledge + injectivity). □

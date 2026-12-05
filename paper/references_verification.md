@@ -90,6 +90,18 @@ Added 2026-12-06 (model-scale anchors for N7, and a close competitor found while
 | commey2026pqsbfl | arXiv 2505.01866 (journal_ref: Expert Systems with Applications 131449, 2026; DOI 10.1016/j.eswa.2026.131449 from the arXiv record, not resolved separately) | matches |
 | mishra2026veilfl | arXiv 2611.01082 (31 Oct 2026, preprint) | matches; **close competitor -- must be discussed in related work** |
 
+Added 2026-12-06 for the related-work section:
+
+| key | checked against | verdict |
+|---|---|---|
+| hwang2013controllable | Crossref, DOI 10.1016/j.ins.2012.07.065 | matches (Hwang, 2013, Information Sciences 222:761-778) |
+| talwar2024saa | Crossref, DOI 10.1145/3658644.3690224 | matches (Talwar, 2024, CCS, 2859-2873) |
+| tsang2011nymble | Crossref, DOI 10.1109/TDSC.2009.38 | matches (Tsang, 2011, IEEE TDSC 8(2)) |
+| garms2019selective | Crossref `crossref_lookup` -> 10.1007/978-3-030-17253-4_7 | matches (Garms, 2019); conference name from memory, confirm |
+| rothblum2024pine | USENIX Security '24 program page and proceedings PDF (no DOI) | matches, pp. 6975-6992 |
+| bell2023acorn | USENIX Security '23 program page; IACR ePrint 2022/1461 (no DOI) | matches, pp. 4805-4822 |
+| talwar2022secrecy | arXiv 2202.10618 (search result) | exists; prior JL-based two-server norm estimation -- relevant to N4 |
+
 **Still to resolve.** ARCHITECTURE.md's gap table names Veri-CS-FL, ZKP-FedEval and
 CryptoFair-FL. No record for these was located in this pass; they must be found and verified,
 or removed from the related-work table, before the manuscript cites them.

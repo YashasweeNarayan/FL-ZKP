@@ -70,7 +70,8 @@ Do not: list results; restate ARCHITECTURE.md's novelty map; claim properties th
 
 ### Related Work (Section 2)
 Thematic, run-in category headings: secure aggregation; Byzantine-robust aggregation; verifiable / ZK input validation in FL; anonymous and accountable authentication (ring/group signatures, accountable ring signatures, threshold opening); traceability in FL. Each category ends with what it does not provide. Close with a checkmark table only from verified sources.
-Do not: cite unverified entries; manufacture gaps.
+Use `paper/related_work.md` §2.1 as the draft and §2.2 as the table; cite VeilFL only as concurrent work (one short paragraph, no experimental comparison); state the two trade-offs against it (epoch linking of honest submissions; rejected-author disclosure under pairwise masks) in the closing paragraph with their reasons, as drafted there. Contribution wording comes from §2.3.
+Do not: cite unverified entries; manufacture gaps. Do not: compare experimentally against VeilFL; describe WhiteCloak or VeilFL as weaker than they are.
 
 ### Preliminaries / System Model / Problem Formulation (Section 3)
 Notation table first. Primitives actually used: ristretto255 group, Pedersen commitments, Σ-protocols (AND/OR, Fiat–Shamir), linkable ring signature with dual-scope tags, threshold ElGamal with Chaum–Pedersen partials, Pedersen DKG / Feldman VSS, proactive resharing, ECVRF, double-masked secure aggregation, sparse JL sketch. Entities: clients, server, key-holder committee, admin, bulletin board (mix nodes only if presented as a tested component). Threat model A1–A5 with explicit collusion bounds. Definitions for each property. Design objectives as named bullets.

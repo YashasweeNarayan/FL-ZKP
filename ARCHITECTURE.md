@@ -440,6 +440,11 @@ Clipping comes free because the norm bound is already proved; only the noise is 
 
 ## 7. Novelty map
 
+> **Superseded 2026-12-06.** The novelty map and gap table below are the
+> original plan, kept for history. The wording used in the paper (no
+> "first" claims, N1/N7/N11 re-scoped, WhiteCloak and VeilFL positioned,
+> unlocatable works removed) is in `paper/related_work.md` §2.3 and §2.2.
+
 | # | Claim | Delta over the closest published work |
 |---|---|---|
 | **N1** | `R_cons` cross-component consistency + the identity-laundering attack and fix | first in FL; first to bind identity escrow to a *secure-aggregation commitment with a range proof* rather than to a signature transcript |
