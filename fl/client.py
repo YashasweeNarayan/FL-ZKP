@@ -172,6 +172,15 @@ def center_mod_p_mask(q: np.ndarray) -> np.ndarray:
     return np.where(q > half, q - P_MASK, q)
 
 
+def bound_in_update_units(B_t: float, bits: int = 16) -> float:
+    """B_t is a norm of the QUANTIZED update (quantize() multiplies by
+    2**bits), so an attack that crafts a float delta against the bound
+    must use B_t / 2**bits. FIX.md 2026-12-07: the baseline-attack grid
+    passed raw B_t to cheater_delta_transform, which scaled float deltas
+    2**bits times past the bound."""
+    return B_t / float(2 ** bits)
+
+
 def dequantize(q: np.ndarray, bits: int = 16) -> np.ndarray:
     scale = 2 ** bits
     signed = center_mod_p_mask(q)

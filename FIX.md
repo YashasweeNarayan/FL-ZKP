@@ -4685,3 +4685,35 @@ level shape in this attacker-favoured setting (labels known, 20 images
 per client); aggregate inference is outside the threat model while DP is
 off. A per-image identification test (reconstruction closer to its own
 target than to other same-class digits) was not run.
+
+## Baseline-attack grid: unit mismatch in three of four attacks (found 2026-12-07)
+
+Found while writing the manuscript's results section, from the odd fact
+that "scale to 0.95 x bound" and "low and slow at 0.3 x bound" were
+rejected by V3 in every round. `fl/round_loop.py` passed `threshold.B_t`
+to `cheater_delta_transform`; B_t is a norm of the QUANTIZED update
+(`fl/client.py::quantize` multiplies by 2**16, and V3 compares
+`v = ||Pi q||^2` against `B_t^2 m delta`), while the transforms scale the
+FLOAT update that is quantized afterwards. Scale-to-threshold therefore
+submitted ~0.95 x 2**16 times the bound, low-and-slow ~0.3 x 2**16, and
+the noise attack (sigma = 0.5 B_t per coordinate) was inflated the same
+way. Those 36 grid cells show only that grossly oversized updates are
+rejected and traced; they say nothing about attacks near the bound.
+Sign-flip does not use B_t and is valid (V3 does not reject it; never
+flagged). The A1 / attack7 runs use `cheater_force_delta` and are
+unaffected.
+
+Fix: `fl/client.py::bound_in_update_units(B_t, bits)` = B_t / 2**bits,
+used at the call site with the client context's `quant_bits`. Regression
+test `tests/test_attack_bound_units.py` (3 tests: scale-to-threshold
+lands at 0.93-0.97 of the quantized bound, low-and-slow at 0.28-0.32,
+and the raw bound overshoots by > 1e4). 18 passed with the baseline-attack
+tests; `test_cheater_delta_transform.py` 23 passed (its 2 torch-less
+assertion tests fail in a torch environment, as before the change).
+
+Corrected re-runs (`notebooks/_build_corrected_norm_attack_notebooks.py`),
+tiny_cnn + MNIST, 10 of 50 attackers, final protocol, checkpointed:
+`RUN_NORM_ATTACK_FIXED_SCALE` (10 rounds), `..._NOISE` (noise norm
+0.5 x bound, sigma = 0.5 B / sqrt(d); 10 rounds), `..._LOWSLOW` (25
+rounds, one epoch). Until they run, the manuscript reports sign-flip
+from the grid and marks the other three [MISSING EXPERIMENTAL DATA].

@@ -80,6 +80,8 @@ Seed 0 = the `-clean-traceability` / `-attack7-traceability` runs (data split se
 | small_resnet+FEMNIST | scale_to_threshold | PASS / 0 / 0.7002 | PASS / 0 / 0.6628 | PASS / 0 / 0.6702 |
 | small_resnet+FEMNIST | low_and_slow | PASS / 0 / 0.6526 | PASS / 0 / 0.6714 | PASS / 0 / 0.6682 |
 
+**Invalid cells (found 2026-12-07):** the noise, scale_to_threshold and low_and_slow cells were run with the bound in the wrong units (B_t is a norm of the quantized update; the attack scaled the float update to it, so the submitted update was ~2^16 times past the bound, and the noise sigma was inflated the same way). Their V3 PASS and round-0 flags show only that grossly oversized updates are rejected and traced; they do not test attacks near the bound. Sign-flip does not use the bound and is valid. Corrected re-runs: RUN_NORM_ATTACK_FIXED_{SCALE,NOISE,LOWSLOW}.
+
 'first flag' = first round in which any attacker crossed the evidence threshold (None = never). 'log only' = the checkpoint push failed in that session; numbers from the raw Kaggle log in `results/kaggle_logs/`.
 
 ## 6. A1 fraction grid (tiny_cnn+MNIST, model-replacement scaling, 5 rounds)
