@@ -87,7 +87,7 @@ difference is stated.
 4. **Overhead on small_resnet / FEMNIST.** Measured only for tiny_cnn+MNIST.
 5. **Proof sizes / per-primitive microbenchmarks** (ring sign/verify, range proof, R_cons, opening) — not tabulated as a dedicated benchmark. Some may be derivable from logs; otherwise `[MISSING EXPERIMENTAL DATA]`.
 6. **Comparison against other privacy-preserving / accountable FL systems** on the same metrics — not run; the related-work comparison must be qualitative.
-7. **Label-flipping (A2) and gradient-inversion (A6)** — deferred in the config; not run.
+7. **Label-flipping (A2)** — dropped by the author (2026-12-06); not run and not claimed. Gradient inversion (A6) has since been run (results/fixes, results/followup) and gets a recognition metric in `RUN_FINAL_PROTOCOL_CHECK`.
 8. **Anonymity–accountability frontier (epoch-length sweep, F7 figure)** — not run.
 9. **Sketch dimension ablation (m)** — not run.
 10. Author names, affiliations, funding, data/code availability statements.

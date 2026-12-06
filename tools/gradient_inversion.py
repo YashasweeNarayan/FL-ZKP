@@ -171,7 +171,7 @@ def score(recon, truth):
 
 def run(images, labels, models=("tiny_cnn", "lenet_sigmoid"), batch_sizes=(1, 4), k_clients: int = 12,
         n_targets: int = 8, iters: int = 2000, methods=("ig", "dlg"), device=None, seed: int = 0,
-        save_examples_to: str | None = None):
+        save_examples_to: str | None = None, recognizer=None):
     """Runs the full grid; returns a list of result rows."""
     torch = _torch()
     from fl.models import build_model
@@ -205,8 +205,11 @@ def run(images, labels, models=("tiny_cnn", "lenet_sigmoid"), batch_sizes=(1, 4)
                     for method in methods:
                         rec = invert(model, target, lab, n_img, method, iters, device, seed=seed + t)
                         m = score(rec, x_t)
-                        rows.append({"model": model_name, "batch": B, "target": t, "view": view,
-                                     "method": method, "k_clients": k_clients, **m})
+                        row = {"model": model_name, "batch": B, "target": t, "view": view,
+                               "method": method, "k_clients": k_clients, **m}
+                        if recognizer is not None:
+                            row["recognition"] = recognition_rate(recognizer, rec, lab)
+                        rows.append(row)
                         if t == 0:
                             examples[(model_name, B, view, method)] = (rec[:B].cpu(), x_t.cpu())
                         print(f"{model_name} B={B} t={t} {view:9s} {method}: "
@@ -229,7 +232,8 @@ def summarize(rows):
                     "psnr_mean": float(np.mean(ps)), "psnr_std": float(np.std(ps)),
                     "ssim_mean": (float(np.mean(ss)) if ss else None),
                     "ssim_std": (float(np.std(ss)) if ss else None),
-                    "mse_mean": float(np.mean([r["mse"] for r in rs]))})
+                    "mse_mean": float(np.mean([r["mse"] for r in rs])),
+                    "recognition_mean": (float(np.mean([r["recognition"] for r in rs])) if "recognition" in rs[0] else None)})
     return out
 
 
@@ -324,7 +328,7 @@ def _state_from_flat(model, flat):
 
 def run_realistic(images, labels, n_targets: int = 4, k_clients: int = 12, n_local=(20,), epochs: int = 5,
                   batch_size: int = 20, lr: float = 0.01, iters: int = 1500, iters_aggregate: int = 600,
-                  device=None, seed: int = 0):
+                  device=None, seed: int = 0, recognizer=None):
     """JANUS-FL's own client update (local_train_delta, E = 5, B = 20,
     lr = 0.01) attacked in three views -- the client's plaintext update,
     its masked update, and the sum of k_clients updates -- with the
@@ -358,9 +362,72 @@ def run_realistic(images, labels, n_targets: int = 4, k_clients: int = 12, n_loc
                 rec = invert_fedavg(model, w_t, target, labs, nl, lr, epochs, batch_size, its, device, seed=seed + t)
                 m = score(rec, x_t)
                 n_cand = rec.shape[0]
-                rows.append({"setting": "realistic_fedavg", "n_local": nl, "epochs": epochs, "batch": batch_size,
-                             "target": t, "view": view, "k_clients": k_clients, "n_candidates": n_cand, **m})
+                row = {"setting": "realistic_fedavg", "n_local": nl, "epochs": epochs, "batch": batch_size,
+                       "target": t, "view": view, "k_clients": k_clients, "n_candidates": n_cand, **m}
+                if recognizer is not None:
+                    # each reconstruction slot was optimised for a known label; does an
+                    # INDEPENDENT classifier read that digit from the picture?
+                    lab_all = torch.cat(labs)
+                    row["recognition"] = recognition_rate(recognizer, rec, lab_all)
+                    row["recognition_client0"] = recognition_rate(recognizer, rec[:nl], labs[0])
+                rows.append(row)
                 if t == 0:
                     examples[(nl, view)] = (rec[:8].cpu(), x_t[:8].cpu())
-                print(f"realistic n_local={nl} t={t} {view:9s}: PSNR={m['psnr']:.2f} SSIM={m['ssim']}")
+                print(f"realistic n_local={nl} t={t} {view:9s}: PSNR={m['psnr']:.2f} SSIM={m['ssim']}"
+                      + (f" recognised={row['recognition']:.3f}" if recognizer is not None else ""))
     return rows, examples
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-06: recognisability metric. Best-match SSIM penalises the noise in
+# reconstructions more than it rewards a recognisable digit (the plaintext
+# reconstructions in fig_gi_realistic.png are readable yet score below the
+# chance baseline). An independent classifier, trained on clean MNIST with a
+# different architecture from both attacked models, reads each reconstruction;
+# the share it labels correctly is compared with 10 % (chance) and with the
+# same classifier on pure noise and on the masked view.
+# ---------------------------------------------------------------------------
+
+def mlp_classifier():
+    nn = _torch().nn
+    return nn.Sequential(nn.Flatten(), nn.Linear(784, 512), nn.ReLU(), nn.Dropout(0.2),
+                         nn.Linear(512, 256), nn.ReLU(), nn.Linear(256, 10))
+
+
+def train_recognizer(train_images, train_labels, test_images, test_labels, epochs: int = 3, device=None, seed: int = 0):
+    torch = _torch()
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(seed)
+    clf = mlp_classifier().to(device)
+    opt = torch.optim.Adam(clf.parameters(), lr=1e-3)
+    n = len(train_images)
+    for _ in range(epochs):
+        perm = torch.randperm(n)
+        clf.train()
+        for i in range(0, n, 256):
+            idx = perm[i:i + 256]
+            x, y = train_images[idx].to(device), train_labels[idx].to(device)
+            opt.zero_grad()
+            torch.nn.functional.cross_entropy(clf(x), y).backward()
+            opt.step()
+    clf.eval()
+    with torch.no_grad():
+        acc = float(sum((clf(test_images[i:i + 1000].to(device)).argmax(1) == test_labels[i:i + 1000].to(device)).sum()
+                        for i in range(0, len(test_images), 1000))) / len(test_images)
+    return clf, acc
+
+
+def recognition_rate(clf, recs, labels) -> float:
+    torch = _torch()
+    with torch.no_grad():
+        dev = next(clf.parameters()).device
+        x = recs.to(dev).clamp(-MNIST_MEAN / MNIST_STD, (1 - MNIST_MEAN) / MNIST_STD)
+        return float((clf(x).argmax(1) == labels.to(dev)).float().mean())
+
+
+def noise_recognition_rate(clf, n: int = 2000, seed: int = 0) -> float:
+    torch = _torch()
+    g = torch.Generator(device="cpu").manual_seed(seed)
+    x = torch.randn((n, 1, 28, 28), generator=g)
+    y = torch.randint(0, 10, (n,), generator=g)
+    return recognition_rate(clf, x, y)

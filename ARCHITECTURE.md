@@ -518,7 +518,7 @@ At `m = 8192, ε = 0.05`: cost drops from `d = 23.5M` to `8192` — **~3000×, a
 | ID | Attack | Caught by | Expected result |
 |---|---|---|---|
 | **A1** | **Model-replacement / scaling**: `Δ = γ(w_target − w_t)`, `γ = 100` | `R_norm` (V3) | rejected at the gate, 0% backdoor success |
-| **A2** | **Label-flipping poisoning** (`7→1`, 30% of the attacker's data) | passes V3 → §6.1 evidence → traced | detected within an epoch; names the right clients at FP ≤ `α` |
+| ~~A2~~ | ~~Label-flipping poisoning~~ — **dropped 2026-12-06** (author's decision): never run, and the deployed evidence is norm-only (§6.1), which by design does not target in-bound poisoning. Not claimed anywhere in the paper; the attack IDs keep their numbers. | — | — |
 | **A3** | **Sybil / multi-submission under anonymity**: one client submits 5 updates | round key image (V2) | all but one rejected. This attack exists *only because* of ring signatures — it is what justifies linkability |
 | **A4** | **Free-riding**: submit zero, replay round `t−1`, or falsely claim "not sampled" | lower norm bound + `ρ_t` binding + **VRF disjunction in `R_cons`** | rejected; the VRF is what closes the dummy-impersonation route |
 | **A5** | **Identity-laundering / transcript splicing** ★ | **`R_cons` (V4)** | rejected. Ablate with `R_cons` off → innocent client framed. *The paper's money figure.* |

@@ -4614,3 +4614,49 @@ and answers); ARCHITECTURE.md §7 marked superseded; writing skill and
 manuscript plan point to it; security_analysis.md frames leakages 1-2.
 Bibliography +7 (PINE, ACORN, Garms-Lehmann, Hwang et al., SAA, Nymble,
 Talwar 2022), 66 entries, all checked.
+
+## Final-protocol check notebook and A2 dropped (2026-12-06)
+
+**Why.** The headline attack runs predate R_cons's VRF tag, V6, strong
+Fiat-Shamir and batched wraparound verification. A short attack run on
+the final protocol shows the reported security behaviour still holds.
+Separately, best-match SSIM rated plaintext reconstructions that are
+visibly readable (fig_gi_realistic.png) below the chance baseline, so a
+second leakage metric is needed.
+
+**Recognition metric** (`tools/gradient_inversion.py`): `mlp_classifier`
+(784-512-256-10, an architecture different from both attacked models),
+`train_recognizer` (MNIST train, 3 epochs), `recognition_rate` (share of
+reconstructions an independent classifier labels with the true digit;
+inputs clamped to the valid pixel range), `noise_recognition_rate`.
+`run(..., recognizer=)` and `run_realistic(..., recognizer=)` add
+`recognition` (and `recognition_client0` for the aggregate view);
+`summarize` adds `recognition_mean`. Smoke-tested on synthetic data and
+covered by `tests/test_gi_recognition.py` (3 passed: recognises separable
+synthetic digits > 95 %, noise < 35 %, wrong labels < 5 %).
+
+**Notebook** `RUN_FINAL_PROTOCOL_CHECK.ipynb`
+(`notebooks/_build_final_protocol_check_notebook.py`):
+- Part A: tiny_cnn + MNIST, clients `CHEATER_INDICES` (7 of 50) submit the
+  A1 model-replacement update, 4 rounds, `anon_transport=True`. A verdict
+  cell computes PASS/FAIL from the run's own history and opening log: no
+  attacker update accepted; every attacker rejection names V3 (sampled)
+  or V6 (unsampled); every opened identity is an attacker; at least one
+  opening; accuracy every completed round. The verdict cell was tested on
+  hand-made passing and failing histories. `RUN_CLEAN = True` adds the
+  same 4 rounds without attackers (0 openings expected).
+- Part B: recognizer trained on MNIST train; realistic FedAvg inversion
+  (E = 5, B = 20, 20 images/client, 12 clients, 4 targets, as
+  RUN_GI_REALISTIC) and part 1's tiny_cnn single-gradient subset (B = 1,
+  4; Inverting Gradients; 8 targets), reported against 10 % chance and
+  the recognizer on noise.
+- Expected T4 time: about 2 h (Part A ~65 min from the ladder's ~890
+  s/round for tiny_cnn+MNIST; Part B ~40 min from the earlier GI runs'
+  27 and 36 min); about 3 h with the clean comparison.
+- Results: branch `results-final-protocol-check`, `final_protocol_check.json`.
+
+**A2 dropped (author, 2026-12-06).** Label flipping was never run; the
+deployed evidence is norm-only and does not target in-bound poisoning.
+ARCHITECTURE.md §10's A2 row is struck; the threat-model adversary class
+"A2 Byzantine clients" (§2.2) is unchanged; source_inventory updated.
+Attack IDs keep their numbers.
