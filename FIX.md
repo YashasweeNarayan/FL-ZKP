@@ -4660,3 +4660,28 @@ deployed evidence is norm-only and does not target in-bound poisoning.
 ARCHITECTURE.md §10's A2 row is struck; the threat-model adversary class
 "A2 Byzantine clients" (§2.2) is unchanged; source_inventory updated.
 Attack IDs keep their numbers.
+
+## Final-protocol check: results (Kaggle T4, commit 849d325, fetched 2026-12-07)
+
+Branch `results-final-protocol-check` -> `results/final_check/final_protocol_check.json`;
+summary in PAPER_RESULTS.md section 9.
+
+**Part A PASS (5/5 checks).** 4 rounds, 7/50 attackers, mixnet on, final
+protocol: 43/50 accepted every round, no honest client rejected, all 7
+attackers rejected every round (V3 in 28/28 attacker submissions; V6 also
+in the 23 where the attacker was unsampled), 7 openings in round 0 naming
+exactly clients 0-6. Accuracy 0.9432 -> 0.9698. The headline attack runs'
+security behaviour holds on the final protocol.
+
+**Part B changes the confidentiality claim.** Recognition rate (independent
+MLP): masked 0.088 (chance 0.10, noise 0.12); plaintext 0.738; 12-client
+aggregate 0.630 in the realistic FedAvg setting (single gradient B=1:
+0.969; B=4: 0.669). The best-match SSIM reading "aggregate at or below
+chance" was a metric artefact for class shape: the aggregate reveals
+recognisable digits of the right class, while SSIM shows they are not
+closer to the specific private images than unrelated digits. The paper
+states: masking protects individual updates; the aggregate leaks class-
+level shape in this attacker-favoured setting (labels known, 20 images
+per client); aggregate inference is outside the threat model while DP is
+off. A per-image identification test (reconstruction closer to its own
+target than to other same-class digits) was not run.

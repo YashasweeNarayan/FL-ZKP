@@ -120,6 +120,16 @@ The norm proof is ~90% of the round (client norm commitment ~290-340 s, server V
 
 **Microbenchmark (rbcl, single thread):** see FIX.md "Results of the three fix notebooks".
 
-## 9. Still pending
+## 9. Final-protocol check (2026-12-06, Kaggle T4, commit 849d325; `results/final_check/final_protocol_check.json`)
 
-- one short attack7 run on the final protocol (after V6), for consistency with the headline attack runs -- optional, see STATUS.md
+**Attack run on the final protocol** (tiny_cnn+MNIST, 7 of 50 attackers, A1 model replacement, 4 rounds, mixnet on, R_cons with VRF tag, V6, strong Fiat-Shamir, batched wraparound verification): **PASS on all 5 computed checks.** Every round: 43 of 50 accepted (all honest), 0 honest clients rejected, all 7 attackers rejected. Over the 28 attacker submissions: V3 named in 28, V6 also named in 23 (the attackers not sampled that round, which sent a non-zero update). Openings: 7, all in round 0, naming clients 0-6, i.e. all 7 attackers and no honest client. Accuracy 0.9432, 0.9563, 0.9666, 0.9698 after rounds 1-4. 50.1 min for 4 rounds. Clean comparison not run (RUN_CLEAN = False).
+
+**Gradient inversion, recognition metric.** Independent MLP (784-512-256-10) trained on MNIST train: 0.9766 on clean MNIST test, 0.1195 on pure noise; uniform chance 0.10. Share of reconstructions it labels with the true digit (mean +/- s.d. over targets):
+
+| setting | plaintext update | masked update | 12-client aggregate |
+|---|---|---|---|
+| realistic FedAvg (E=5, B=20, 20 images/client), 4 targets | 0.738 +/- 0.139 | 0.088 +/- 0.074 | 0.630 +/- 0.010 (client 0's slots: 0.688 +/- 0.065) |
+| single gradient, tiny_cnn, IG, B=1, 8 targets | 1.000 +/- 0.000 | 0.250 +/- 0.433 | 0.969 +/- 0.040 |
+| single gradient, tiny_cnn, IG, B=4, 8 targets | 0.938 +/- 0.108 | 0.063 +/- 0.108 | 0.669 +/- 0.077 |
+
+Reading: the masked update is at chance (B=1 masked: 2 of 8 single images recognised, within noise for n=8). The plaintext update and the released aggregate both yield reconstructions an independent classifier reads as the right digit, far above chance; best-match SSIM for the same reconstructions is at or below its chance baseline (section 8), i.e. the reconstructions carry the digit's class shape but are not closer to the specific private image than unrelated real digits are. The attacker is given the labels, so recognition measures class-shape leakage beyond the label, not image identification. Masking protects individual updates; the released aggregate is not protected (DP is off; aggregate inference is outside the threat model). 44.3 min.
