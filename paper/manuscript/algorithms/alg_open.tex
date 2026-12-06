@@ -1,0 +1,19 @@
+\begin{algorithm}[t]
+\caption{Calibration and opening}\label{alg:open}
+\begin{algorithmic}[1]
+\Require root-set norms $\{n_j\}$; $B_t$; $R$; $p$; $\alpha$; flagged pseudonym $P_e$ with escrow $\tau=(c_1,c_2)$
+\Ensure $\theta$ for the epoch; on a flag, the opened public key or a refusal
+\State \textbf{Calibration} (once per epoch)
+\For{$\ell=1$ \textbf{to} $2000$}
+  \State $r\gets\max(1,\mathrm{Binomial}(R,p))$; draw $j_1..j_r$ uniformly; $T_\ell\gets\sum_{i\le r}n_{j_i}/B_t$
+\EndFor
+\State $\theta\gets$ empirical $(1-\alpha)$ quantile of $\{T_\ell\}$; post $\theta$ and the certificate to $\mathit{BB}$
+\State \textbf{Opening} (when the total of $P_e$ first exceeds $\theta$)
+\State server posts request $(e, P_e, \text{total}, \text{certificate}, \tau)$
+\For{each key holder $K_j$}
+  \State check the request against $\mathit{BB}$; post $d_j=\sktr^{(j)}c_1$ with a Chaum--Pedersen proof
+\EndFor
+\State with $t_c$ verified partials: $\mathit{pk}\gets c_2-\sum_j\lambda_j d_j$ (Lagrange coefficients $\lambda_j$)
+\State remove $\mathit{pk}$ from the opening ring; $H(T)\gets\log_2(n-o)$
+\end{algorithmic}
+\end{algorithm}

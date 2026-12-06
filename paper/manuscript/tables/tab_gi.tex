@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Gradient inversion against the server's view (\texttt{tiny\_cnn}, MNIST, labels known). SSIM: best match between each true image and the reconstructions, with the chance baseline for the same number of candidates $k$ in parentheses. Recognition: share of reconstructions an independent classifier assigns to the true digit (chance 0.10; pure noise 0.12). Mean $\pm$ s.d. over targets.}\label{tab:gi}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccc@{}}
+\toprule
+Setting & Plaintext update & Masked update & Aggregate of 12 clients \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Real client update, $E=5$, $B=20$, 20 images per client (4 targets)}} \\
+\quad SSIM (chance) & 0.252 (0.452) & 0.020 & 0.122 (0.614) \\
+\quad Recognition & $0.738\pm0.139$ & $0.088\pm0.074$ & $0.630\pm0.010$ \\
+\multicolumn{4}{@{}l}{\emph{Single gradient, Inverting Gradients (8 targets)}} \\
+\quad SSIM, $B=1$ (chance) & 0.35--0.96 (0.213) & $-0.011$--$0.034$ & 0.08--0.40 (0.412) \\
+\quad Recognition, $B=1$ & $1.000\pm0.000$ & $0.250\pm0.433$ & $0.969\pm0.040$ \\
+\quad Recognition, $B=4$ & $0.938\pm0.108$ & $0.063\pm0.108$ & $0.669\pm0.077$ \\
+\botrule
+\end{tabular*}
+\footnotetext{Single-gradient SSIM ranges cover both models and both attack methods of the first run; recognition is from the final-protocol check (\texttt{tiny\_cnn}, Inverting Gradients). Masked, $B=1$: 2 of 8 single images recognised, within chance for $n=8$.}
+\end{table}

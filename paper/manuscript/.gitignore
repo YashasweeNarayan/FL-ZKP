@@ -1,0 +1,7 @@
+*.aux
+*.log
+*.blg
+*.bbl
+*.fdb_latexmk
+*.fls
+*.out

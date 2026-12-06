@@ -1,0 +1,75 @@
+\section{Preliminaries and problem formulation}\label{sec:model}
+
+Table~\ref{tab:notation} lists the notation. Throughout, $\mathbb{G}$ is the ristretto255 group of prime order $L\approx 2^{252}$ \cite{rfc9496} with base point $G$ and a second generator $H$ whose discrete logarithm to base $G$ is unknown.
+
+\input{tables/tab_notation}
+
+\subsection{Primitives}\label{sec:prims}
+
+\paragraph{Pedersen commitments.} $\Com(v;r)=v\,G+r\,H$ is perfectly hiding and computationally binding under the discrete-logarithm (DL) assumption, and additively homomorphic: $\Com(v_1;r_1)+\Com(v_2;r_2)=\Com(v_1+v_2;r_1+r_2)$ \cite{pedersen1991commit}.
+
+\paragraph{$\Sigma$-protocols and Fiat--Shamir.} We use Schnorr proofs of knowledge \cite{schnorr1991}, their AND-composition, Maurer's protocol for linear relations over several witnesses \cite{maurer2009unifying}, the CDS OR-composition \cite{cramer1994partial}, Chaum--Pedersen equality of discrete logarithms \cite{chaum1992wallet}, and a proof that one commitment opens to the square of the value in another. All are made non-interactive with the Fiat--Shamir transform \cite{fiat1986} in its strong form, which hashes the full statement (bases, public points, commitments) together with the prover's first message \cite{bernhard2012pitfalls}.
+
+\paragraph{Linkable ring signature with two scopes.} A ring signature on a message $\mu$ under the ring $\mathcal{R}=(\mathit{pk}_1,\dots,\mathit{pk}_n)$ convinces a verifier that one ring member signed, without saying which \cite{rivest2001leak}. Our signature is of the LSAG type \cite{liu2004lsag} with two key images, $I_t=\mathit{sk}\cdot\Hp(\rho_t)$ for the round scope $\rho_t$ and $P_e=\mathit{sk}\cdot\Hp(\rho_e)$ for the epoch scope $\rho_e$, and the ring digest hashed into every challenge, in the manner in which CLSAG handles several key images \cite{goodell2019clsag}. Interface: $\mathsf{Sign}(\mathit{sk},\mathcal{R},\mu,\rho_t,\rho_e)\to(\sigma,I_t,P_e)$ and $\mathsf{Verify}(\mathcal{R},\mu,\rho_t,\rho_e,\sigma,I_t,P_e)\to\{0,1\}$. Two signatures by one key in one round carry the same $I_t$; within an epoch they carry the same $P_e$.
+
+\paragraph{Threshold ElGamal with verifiable partial decryption.} The tracing key $\sktr$ is shared $t_c$-of-$n_c$ among key holders by a dealer-free Pedersen distributed key generation \cite{pedersen1991threshold, gennaro2003applications} with Feldman-verifiable shares \cite{feldman1987vss}; $\PKtr=\sktr\cdot G$. An escrow of a client's public key is the ElGamal ciphertext \cite{elgamal1985} $(c_1,c_2)=(e\,G,\;\mathit{pk}+e\,\PKtr)$. A key holder's partial decryption $\sktr^{(j)}c_1$ carries a Chaum--Pedersen proof against its committed share, and any $t_c$ valid partials combine by Lagrange interpolation. Shares can be refreshed and moved to a new committee without changing $\PKtr$ \cite{herzberg1995pss}.
+
+\paragraph{Verifiable random function.} An ECVRF \cite{micali1999vrf, rfc9381} gives each client a pseudorandom value on a public input $\alpha_t$ that it cannot choose; we use its point $\Gamma_t=\mathit{sk}\cdot\Hv(\alpha_t)$ to derive the client's sampling bit $b=[\mathrm{SHA\text{-}256}(\Gamma_t)<p\cdot 2^{256}]$.
+
+\paragraph{Double-masked secure aggregation.} As in \cite{bonawitz2017secagg}, each client adds pairwise masks agreed with every other client and a self mask whose seed is Shamir-shared \cite{shamir1979share}; masks are expanded by AES-256-CTR. The server unmasks the sum of the accepted vectors with the self-mask shares of accepted clients and the pairwise seeds of excluded ones.
+
+\paragraph{Sparse random projection.} A sketch $y=\Pi_{\sigma}q$ uses an $m\times d$ matrix with entries $\pm 1$ with probability $1/6$ each and $0$ otherwise (density $\delta=1/3$), generated from a seed $\sigma$ \cite{achlioptas2003}. For a vector $q$ fixed independently of $\sigma$, $\|\Pi q\|^2/(m\delta)$ is within a factor $1\pm\epsilon$ of $\|q\|^2$ except with a probability that falls exponentially in $m\epsilon^2$.
+
+\paragraph{Onion mix cascade.} A client wraps a fixed-size cell in three layers of public-key encryption (libsodium sealed boxes), one per mix node; each node removes its layer and shuffles its batch before forwarding \cite{chaum1981mix}.
+
+\subsection{System model}\label{sec:system}
+
+Figure~\ref{fig:architecture} shows the entities.
+\begin{itemize}
+\item \textbf{Clients} $C_1,\dots,C_n$ ($n=50$) hold local data $D_k$ and a long-term key pair $(\mathit{sk}_k,\mathit{pk}_k=\mathit{sk}_k G)$; the public keys form the ring $\mathcal{R}$.
+\item \textbf{The server} $S$ publishes the global model $w_t$ and the round's public values, verifies submissions, aggregates and publishes verdicts. It holds no key share.
+\item \textbf{The key-holder committee} of $n_c=10$ members holds shares of $\sktr$ with threshold $t_c=7$; members are not clients.
+\item \textbf{The administrator} proposes committee rosters; a roster takes effect only with signatures of $t_c$ outgoing members.
+\item \textbf{Mix nodes} $M_1,M_2,M_3$ forward submissions to the server.
+\item \textbf{The bulletin board} $\mathit{BB}$ is an append-only public log of commitments, proofs, verdicts, openings and rosters.
+\end{itemize}
+
+\input{figures/fig_architecture}
+
+\subsection{Threat model}\label{sec:threat}
+The adversary is static and probabilistic polynomial-time, and we work in the random oracle model. Unless a statement says otherwise, it may corrupt:
+\begin{itemize}
+\item \textbf{the server}, fully malicious: it may deviate arbitrarily, choose the sketch seed, reorder, drop and inject messages, and collude with every other corrupted party;
+\item \textbf{any set of clients} other than the honest clients a statement is about, with arbitrary updates, replays, double submissions and false claims about sampling;
+\item \textbf{up to $t_c-1=6$ key holders} and \textbf{the administrator};
+\item \textbf{up to two of the three mix nodes}.
+\end{itemize}
+The goals of the adversary are to learn an honest client's update or identity, to have a malformed update aggregated, to avoid identification after misbehaving, and to have an honest client identified. Network timing between hops, adaptive corruption, availability attacks (withholding the model from a client) and inference from the released aggregate are outside the model. Table~\ref{tab:attacks} lists the concrete attacks we evaluate.
+
+\input{tables/tab_attacks}
+
+\subsection{Required properties}\label{sec:defs}
+
+\begin{definition}[Anonymous authentication]\label{def:anon}
+Only holders of a ring key can produce an accepted submission, and for two honest clients $a,b$ the adversary's advantage in telling which of them produced a given accepted submission is negligible, apart from the leakage that Section~\ref{sec:sec-anon} lists.
+\end{definition}
+
+\begin{definition}[Update confidentiality]\label{def:conf}
+The adversary's view of a round can be simulated from the sum of the accepted updates and a stated leakage function (Theorem~\ref{thm:conf}).
+\end{definition}
+
+\begin{definition}[Verifiable input validity]\label{def:valid}
+Except with negligible probability, every accepted update $q_k$ of a corrupted client satisfies the round's norm bound, up to the distortion of the sketch.
+\end{definition}
+
+\begin{definition}[Accountable traceability]\label{def:trace}
+(i) Opening an accepted submission's escrow yields the public key of the ring member who signed it (soundness); (ii) no coalition without $t_c$ key holders can open an escrow; (iii) no adversary can make an opening name an honest client (non-frameability); (iv) under a stated distributional assumption, an honest client is opened in an epoch with probability at most $\alpha$ plus a calibration error.
+\end{definition}
+
+\paragraph{Design objectives.} The evaluation in Section~\ref{sec:results} is organised by these objectives:
+\textbf{O1 Fidelity}, accuracy equal to that of training without the protocol's checks, within seed variance;
+\textbf{O2 Input validation}, out-of-bound updates rejected in real training;
+\textbf{O3 Traceability}, attackers identified, honest clients never;
+\textbf{O4 Anonymous transport}, the anonymity layer built and in the loop, with no change to any verdict;
+\textbf{O5 Confidentiality}, individual updates protected against reconstruction;
+\textbf{O6 Cost}, overhead per component, per client and per server, independent of model size where claimed.

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{Properties of related systems as reported in their papers. \cmark{} provided; \pmark{} partial or under a stronger assumption; \xmark{} not provided. Server: number of aggregators and the trust placed in them (n.c.\ non-colluding; h.b.c.\ honest-but-curious; mal.\ malicious). VeilFL is a concurrent preprint and is not compared experimentally.}\label{tab:positioning}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccccc@{}}
+\toprule
+System & \makecell{Update\\conf.} & \makecell{Anon.\\submit} & \makecell{ZK input\\validation} & \makecell{Tracing /\\opening} & \makecell{Verif.\\aggr.} & Server & \makecell{FL\\training} \\
+\midrule
+SecAgg \cite{bonawitz2017secagg} & \cmark & \xmark & \xmark & \xmark & \xmark & 1 & \xmark \\
+RoFL \cite{lycklama2023rofl} & \cmark & \xmark & \cmark{} $\ell_2,\ell_\infty$ & \xmark & \xmark & 1 & \cmark \\
+ACORN \cite{bell2023acorn} & \cmark & \xmark & \cmark{} $\ell_0,\ell_2,\ell_\infty$ & \xmark & \xmark & 1 & \pmark$^{a}$ \\
+PINE \cite{rothblum2024pine} & \cmark & \xmark & \cmark{} exact $\ell_2$ & \xmark & \xmark & 2, n.c. & \xmark \\
+VerifyNet \cite{xu2020verifynet} & \cmark & \xmark & \xmark & \xmark & \cmark & 1 & \cmark \\
+WhiteCloak \cite{lu2026whitecloak} & \cmark & \cmark & \cmark{} (ACORN) & \pmark{} blacklist & \xmark & 1 & \cmark \\
+VeilFL \cite{mishra2026veilfl} & \cmark & \cmark & \cmark{} (PINE) & \cmark{} fixed count & \xmark & 2, n.c., h.b.c. & \xmark \\
+\sys{} & \cmark & \cmark & \cmark{} sketched $\ell_2$ & \cmark{} calibrated & \pmark & 1, mal. & \cmark \\
+\botrule
+\end{tabular*}
+\footnotetext[a]{Aggregation benchmarks rather than training runs \ph{AUTHOR CONFIRMATION REQUIRED}.}
+\end{table}

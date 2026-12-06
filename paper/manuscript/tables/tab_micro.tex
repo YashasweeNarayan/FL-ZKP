@@ -1,0 +1,25 @@
+\begin{table}[t]
+\caption{Primitive costs (ristretto255 via libsodium, single thread on the Kaggle host CPU, Intel Xeon 2.00\,GHz; median of 20 runs unless noted). Rows in italics give the analytical size of a succinct proof system for the same statement, computed from its published proof format, not measured.}\label{tab:micro}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrr@{}}
+\toprule
+Primitive & Prove / sign & Verify & Size \\
+\midrule
+Ring signature, $n=50$ & 21.1\,ms & 21.0\,ms & 3,264\,B \\
+$\Rcons$ (V4) & 0.44\,ms & 0.77\,ms & 192\,B \\
+VRF & 0.40\,ms & 0.35\,ms & 160\,B \\
+Escrow encryption & 0.11\,ms & -- & 64\,B \\
+Opening partial with proof & 0.37\,ms & 0.33\,ms & 129\,B \\
+Opening combine, $t_c=7$ & 0.62\,ms & -- & -- \\
+DKG, 7 of 10 (4 runs) & 609\,ms & -- & -- \\
+Resharing, 7 of 10 (4 runs) & 323\,ms & -- & -- \\
+Range proof, 64 bit & 27.3\,ms & 21.6\,ms & 12,289\,B \\
+\quad\emph{Bulletproofs, same statement} & & & \emph{672\,B} \\
+Norm proof, $m=8192$ (2 runs) & 6.2\,s & 3.8\,s & 1.84\,MB \\
+\quad\emph{Bulletproofs / PLONK / Groth16, lower bounds} & & & \emph{264 / 263 / 262\,KB} \\
+Wraparound tests, $n_{\mathrm{w}}=40$ (1 run) & 1.63\,s & 28.9\,s & 325\,KB \\
+\quad batched verification$^{a}$ & & 1.7--1.9\,s & \\
+\botrule
+\end{tabular*}
+\footnotetext[a]{85--95\,s per round for 50 clients in the cost-ladder runs.}
+\end{table}

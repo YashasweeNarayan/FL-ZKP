@@ -1,0 +1,24 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=7mm},
+  arr/.style={-{Stealth[length=1.8mm]}, thick},
+  bad/.style={draw=red!70!black, fill=red!6},
+  good/.style={draw=green!45!black, fill=green!7}]
+  % panel a
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,0) {(a) without $\Rcons$};
+  \node[box, anchor=west] (a1) at (0,-0.9) {attacker $a$: update $q_a$\\ signed with $\mathit{sk}_a$};
+  \node[box, bad, right=4mm of a1] (a2) {escrow $\mathsf{Enc}_{\PKtr}(\mathit{pk}_h)$\\ of honest client $h$};
+  \node[box, right=4mm of a2] (a3) {V1--V3 pass;\\ evidence crosses $\theta$};
+  \node[box, bad, below=4mm of a3] (a4) {opening names $\mathit{pk}_h$:\\ honest client framed};
+  \draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a3); \draw[arr] (a3) -- (a4);
+  % panel b
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,-3.0) {(b) with $\Rcons$ (V4)};
+  \node[box, anchor=west] (b1) at (0,-3.9) {same submission};
+  \node[box, right=4mm of b1, align=left] (b2) {statement from the submission:\\ $I_t,P_e$ (signature), $(c_1,c_2)$ (escrow), $\Gamma_t$};
+  \node[box, good, right=4mm of b2] (b3) {no $(\mathit{sk},e)$ satisfies\\ Eq.~\eqref{eq:rcons}: rejected};
+  \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
+\end{tikzpicture}
+\caption{Identity laundering (attack A5). (a) Each check verifies one object, so an attacker can sign its own update and attach an escrow of an honest client's key; tracing then names the honest client. (b) $\Rcons$ proves that one secret key underlies the signature's key images, the escrowed key and the VRF point, all taken from the submission itself, so the laundered submission is rejected.}\label{fig:laundering}
+\end{figure}

@@ -1,0 +1,103 @@
+%% JANUS-FL manuscript -- Springer Nature sn-jnl template (December 2024 package).
+%% Build: latexmk -pdf main.tex   (pdflatex + bibtex)
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{tikz}%
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{pifont}%
+\usepackage{tabularx}%
+\usepackage{makecell}%
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{lemma}{Lemma}%
+\newtheorem{proposition}[theorem]{Proposition}%
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+
+%% ---- notation and markers -------------------------------------------------
+\newcommand{\ph}[1]{\textcolor{red}{\textbf{[#1]}}}          % placeholder for missing material
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\pmark}{$\circ$}
+\newcommand{\sys}{JANUS-FL}
+\newcommand{\Com}{\mathsf{Com}}
+\newcommand{\Hp}{H_{\mathrm{p}}}
+\newcommand{\Hv}{H_{\mathrm{vrf}}}
+\newcommand{\PKtr}{\mathit{PK}_{\mathrm{tr}}}
+\newcommand{\sktr}{\mathit{sk}_{\mathrm{tr}}}
+\newcommand{\vmax}{v_{\max}}
+\newcommand{\Rcons}{R_{\mathrm{cons}}}
+\newcommand{\evlevel}[1]{\textit{(Evidence: #1.)}}
+
+\begin{document}
+
+\title[JANUS-FL: anonymous, verifiable and accountable federated learning]{JANUS-FL: Anonymously Authenticated, Verifiably Bounded and Accountably Traceable Federated Learning against a Malicious Server}
+
+\author*[1]{\fnm{Pranjal} \sur{\ph{AUTHOR CONFIRMATION REQUIRED: surname}}}\email{\ph{AUTHOR CONFIRMATION REQUIRED: e-mail}}
+\author[1]{\fnm{A. K.} \sur{Mohapatra}}\email{\ph{AUTHOR CONFIRMATION REQUIRED: e-mail}}
+%% [AUTHOR CONFIRMATION REQUIRED] Is Md. Muawiyah Khalid an author, and in which position?
+
+\affil*[1]{\orgdiv{\ph{AUTHOR CONFIRMATION REQUIRED: department}}, \orgname{\ph{AUTHOR CONFIRMATION REQUIRED: institution}}, \orgaddress{\city{\ph{city}}, \country{\ph{country}}}}
+
+\abstract{Federated learning lets clients train a shared model without pooling their data, but a server that aggregates their updates has to reconcile four requirements that pull against each other: clients should submit anonymously, individual updates should stay hidden, malformed updates should be rejected, and a client that misbehaves should be identifiable without giving anyone the power to unmask honest participants. We present JANUS-FL, a federated learning protocol for a single, possibly malicious server that provides these four properties together. Each update is signed with a dual-scope linkable ring signature, double-masked for secure aggregation, and accompanied by a zero-knowledge proof that a random sketch of the hidden update has bounded norm, at a proof cost that does not grow with the model dimension. A consistency proof binds a threshold-encrypted identity escrow to the signer and to the update, which closes an identity-laundering attack that the components alone admit. A committee opens an escrow only when evidence accumulated under an epoch pseudonym exceeds a threshold calibrated to a target false-accusation rate. On MNIST and FEMNIST with two models, 50 clients and three seeds, accuracy with seven model-replacement attackers stays within seed variance of attack-free training, and every identity the committee opened belonged to an attacker, while no attack-free run opened anyone.}
+
+\keywords{federated learning, secure aggregation, zero-knowledge proofs, linkable ring signatures, threshold cryptography, accountability}
+
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_model}
+\input{sections/04_design}
+\input{sections/05_security}
+\input{sections/06_setup}
+\input{sections/07_results}
+\input{sections/08_discussion}
+\input{sections/09_limitations}
+\input{sections/10_conclusion}
+
+\backmatter
+
+\bmhead{Acknowledgements}
+\ph{AUTHOR CONFIRMATION REQUIRED: acknowledgements, or remove this heading.}
+
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding} \ph{AUTHOR CONFIRMATION REQUIRED}
+\item \textbf{Competing interests} \ph{AUTHOR CONFIRMATION REQUIRED}
+\item \textbf{Ethics approval and consent to participate} Not applicable: the study uses only the public MNIST and FEMNIST datasets and involves no human participants.
+\item \textbf{Consent for publication} Not applicable.
+\item \textbf{Data availability} MNIST \cite{lecun1998mnist} and FEMNIST \cite{caldas2018leaf} are public. All result files behind the tables and figures (per-round histories, opening logs, timing and benchmark records) are in the code repository \ph{AUTHOR CONFIRMATION REQUIRED: public URL or DOI of the repository archive}.
+\item \textbf{Materials availability} Not applicable.
+\item \textbf{Code availability} The implementation, the notebooks that produced every result, and the scripts that draw every figure are available at \ph{AUTHOR CONFIRMATION REQUIRED: repository URL and licence}.
+\item \textbf{Author contribution} \ph{AUTHOR CONFIRMATION REQUIRED}
+\end{itemize}
+
+\begin{appendices}
+\input{sections/appendix}
+\end{appendices}
+
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,13 @@
+\begin{algorithm}[t]
+\caption{Setup}\label{alg:setup}
+\begin{algorithmic}[1]
+\Require clients $C_1..C_n$; key holders $K_1..K_{n_c}$; threshold $t_c$
+\Ensure ring $\mathcal{R}$, tracing key $\PKtr$ with shares, public parameters on $\mathit{BB}$
+\For{each client $C_k$}
+  \State $(\mathit{sk}_k,\mathit{pk}_k)\gets\mathsf{KeyGen}()$; agree pairwise mask seeds $s_{kj}$ with every $C_j$ (X25519)
+\EndFor
+\State $\mathcal{R}\gets(\mathit{pk}_1,\dots,\mathit{pk}_n)$; post $\mathcal{R}$ to $\mathit{BB}$
+\State key holders run Pedersen DKG: each $K_j$ gets share $\sktr^{(j)}$ and Feldman commitments; $\PKtr$ to $\mathit{BB}$
+\State fix $(m,\delta,n_{\mathrm{w}},p,R,k_{\min},\alpha)$; bootstrap $B_0$ and the calibration norms
+\end{algorithmic}
+\end{algorithm}

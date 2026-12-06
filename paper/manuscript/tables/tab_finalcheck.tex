@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{Seven model-replacement attackers on the final protocol (\texttt{tiny\_cnn}+MNIST, 50 clients, cascade on). ``V6 also'': attackers not sampled in that round that sent a non-zero update.}\label{tab:finalcheck}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}cccccc@{}}
+\toprule
+Round & Accepted & Honest rejected & Attackers rejected by V3 & V6 also & Test accuracy \\
+\midrule
+1 & 43 & 0 & 7 & 6 & 0.9432 \\
+2 & 43 & 0 & 7 & 6 & 0.9563 \\
+3 & 43 & 0 & 7 & 6 & 0.9666 \\
+4 & 43 & 0 & 7 & 5 & 0.9698 \\
+\midrule
+\multicolumn{6}{@{}l}{Openings: 7, all after round 1, naming exactly the 7 attackers; none named an honest client.} \\
+\botrule
+\end{tabular*}
+\end{table}

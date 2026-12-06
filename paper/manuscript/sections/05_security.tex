@@ -1,0 +1,130 @@
+\section{Security analysis}\label{sec:security}
+
+The statements below concern the protocol as implemented (strong Fiat--Shamir, $\Rcons$ over the submission's own key images, escrow and VRF point, wraparound weights fixed after commitment, $n_{\mathrm{w}}=40$). Assumptions: discrete logarithm (DL) and decisional Diffie--Hellman (DDH) in ristretto255; random oracles for $\Hp$, $\Hv$ and the Fiat--Shamir and seed hashes; AES-256-CTR as a PRG; X25519 key agreement; IND-CCA2 security of the sealed box; and the Johnson--Lindenstrauss (JL) property of the sparse projection for a vector chosen independently of the seed. Each statement is labelled with its evidence level. The proofs are sketches that reduce to these assumptions, at the level of detail of a journal security section; they are not machine-checked. Two items, marked \emph{expert check}, rely on constructions that are not verbatim published schemes and should be reviewed by a cryptographer \ph{ADDITIONAL SECURITY ANALYSIS REQUIRED: expert review of Lemma~\ref{lem:ring} and the edge case of Lemma~\ref{lem:norm}}. Appendix~\ref{app:proofs} gives the longer arguments.
+
+\subsection{Building blocks}
+
+\begin{lemma}[$\Sigma$-protocols under strong Fiat--Shamir]\label{lem:sigma}
+Schnorr, AND-composition, Maurer's linear-relation protocol, CDS OR-composition, Chaum--Pedersen and the square proof are complete, 2-special-sound and special honest-verifier zero-knowledge; compiled with Fiat--Shamir over the full statement they are non-interactive zero-knowledge proofs of knowledge in the random oracle model.
+\end{lemma}
+\begin{proof}[Proof sketch]
+Standard for each protocol \cite{schnorr1991, maurer2009unifying, cramer1994partial, chaum1992wallet}; zero-knowledge by programming the oracle with the simulator, extraction by the forking lemma \cite{pointcheval2000forking}. For the square proof, two accepting transcripts with distinct challenges give $y=(u-u')/(c-c')$ and both blinding factors. Hashing the statement is necessary: without it, a prover who picks the statement after the challenge forges by setting $P=c^{-1}(sB-R)$ \cite{bernhard2012pitfalls}; the implementation's regression test reproduces this forgery against the weak variant.
+\end{proof}
+\evlevel{proof sketch reducing to DL and ROM; forgery against the weak variant reproduced in a test}
+
+\begin{lemma}[Two-scope linkable ring signature; expert check]\label{lem:ring}
+An accepting signature yields an index $\pi$ and a scalar $x$ with $\mathit{pk}_\pi=xG$, $I_t=x\Hp(\rho_t)$ and $P_e=x\Hp(\rho_e)$. Two signatures by one key in one round carry the same $I_t$. The signer's index is hidden up to $2Q_s\cdot\mathrm{Adv}^{\mathrm{DDH}}$ over $Q_s$ observed scopes, except that signatures in one epoch by one key share $P_e$.
+\end{lemma}
+\begin{proof}[Proof sketch]
+The three ring equations at step $\pi$ share challenge and response, so the LSAG forking argument \cite{liu2004lsag} extracts one $x$ for all three. $x\mapsto x\Hp(\rho)$ is injective for fixed $\rho$. For anonymity, $(G,\mathit{pk},\Hp(\rho),x\Hp(\rho))$ is a DDH tuple; a hybrid over the scopes replaces key images by random points. The construction extends LSAG to two key images in the manner of CLSAG \cite{goodell2019clsag}; a full proof in the CLSAG model, including non-slanderability, remains to be checked by an expert.
+\end{proof}
+\evlevel{proof sketch; expert check pending}
+
+\begin{lemma}[$\Rcons$ soundness and zero-knowledge]\label{lem:rcons}
+If V4 accepts, then except with negligible probability the escrow of the submission decrypts to the public key whose secret produced its key images and its VRF point. The proof reveals no public key.
+\end{lemma}
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:sigma}, an accepting proof yields $(\mathit{sk},e)$ satisfying all five equations of \eqref{eq:rcons}, so $\mathsf{Dec}_{\sktr}(c_1,c_2)=c_2-\sktr c_1=\mathit{sk}\,G$; by Lemma~\ref{lem:ring} this $\mathit{sk}$ is the secret of ring member $\pi$. V4 takes every statement point from the submission, so the prover cannot substitute its own copies. The simulator outputs the commitment points and responses; $\Gamma_t$ is pseudorandom under DDH, like the key images.
+\end{proof}
+\evlevel{proof sketch; identity-laundering attack A5 rejected in a test, and accepted when $\Rcons$ is disabled}
+
+\begin{lemma}[Hidden-sketch norm proof; edge case expert check]\label{lem:norm}
+Let $\bar y$ be the centred representative of a committed sketch in $(-L/2,L/2]^m$. If some $|\bar y_i|>W$, each wraparound test with weights drawn after the commitments passes with probability at most $1/2$; a prover trying $Q$ commitment sets passes all $n_{\mathrm{w}}$ tests with probability at most $Q\,2^{-n_{\mathrm{w}}}$. Otherwise $\|\bar y\|_\infty\le W$, $mW^2<L/2$, and $v=\sum_i\bar y_i^2$ holds over the integers.
+\end{lemma}
+\begin{proof}[Proof sketch]
+Pair each weight vector with the one flipped at coordinate $i$: the two weighted sums differ by $2\bar y_i$, and both lie in the window only if $|2\bar y_i \bmod L|\le 2W$. The weights are a random-oracle output on the commitments, so they are independent of the prover's choice. The remaining edge case, coordinates congruent to $\delta/2$ modulo $L$ for odd $\delta$, evades the pairing argument but contributes only a bounded amount to $v$ and to the aggregate (Appendix~\ref{app:proofs}).
+\end{proof}
+\evlevel{proof sketch; the wraparound attack that succeeds when weights are known in advance is reproduced in a test and fails against the implementation}
+
+\subsection{Confidentiality}
+
+\begin{theorem}[Update confidentiality]\label{thm:conf}
+Against an adversary corrupting the server and at most $n-2$ clients, the view of a round is simulatable from
+$L_{\mathrm{conf}}=\bigl(\sum_{k\in A}q_k;\ v_k$ for every submission$;\ B_t;$ accept/reject of every submission$;$ partial sums of F7f groups of size $\ge4$ after a failed F7e check$\bigr)$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Hybrids: replace pairwise seeds between honest clients by random (key agreement); replace masks by uniform vectors (PRG), as in \cite{bonawitz2017secagg}; replace Pedersen commitments by commitments to zero (perfect hiding); simulate every proof (Lemma~\ref{lem:sigma}). The masked blinding vectors of F7e are uniform by the same PRG argument. What remains is $L_{\mathrm{conf}}$.
+\end{proof}
+\evlevel{proof sketch; masked updates resist reconstruction in Section~\ref{sec:res-conf}}
+
+\subsection{Anonymity and linkability}\label{sec:sec-anon}
+
+\begin{theorem}[Anonymity of accepted submissions]\label{thm:anon}
+Let two honest clients $a,b$ in the same epoch-pseudonym state submit in a challenge round, one chosen by a bit $\beta$. Against an adversary corrupting the server, the administrator, up to $t_c-1$ key holders, up to two mix nodes and any other clients, the advantage in guessing $\beta$ is at most
+$2Q_s\mathrm{Adv}^{\mathrm{DDH}}+\mathrm{Adv}^{\mathrm{IND\text{-}CPA}}_{\mathrm{ElGamal}}+\mathrm{Adv}^{\mathrm{ZK}}+\mathrm{Adv}^{\mathrm{IND\text{-}CCA2}}_{\mathrm{sealed\ box}}+\mathrm{negl}$,
+provided the challenge submission is accepted and no F7f bisection involves it.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Replace the escrow by an encryption of $G$ (IND-CPA; fewer than $t_c$ shares reveal nothing about $\sktr$ by DKG secrecy \cite{gennaro2003applications}); simulate $\Rcons$ and the norm proofs; replace the key images and $\Gamma_t$ by random points (DDH); and use one honest mix node, which peels its layer and shuffles equal-size cells, to make the order and content of the cascade's output independent of $\beta$.
+\end{proof}
+\evlevel{proof sketch; mixnet and direct verification produced identical verdicts in every round tested}
+
+\paragraph{Leakage outside the theorem.} (1) Within an epoch, all submissions of one client share $P_e$; this is the price of evidence accumulation, and $R$ controls it. (2) Removing a rejected or dropped submission from the masked sum releases the pairwise seeds shared with its author, so the server learns which clients were excluded; rejections are proofs of misbehaviour (V1--V4, V6), so no client whose submission is valid is exposed. (3) An F7f bisection localises a fault to a group of at least four clients by identity. (4) $\Gamma_t$ reveals which anonymous submissions are sampled and how many, but not whose. (5) Network timing is not modelled.
+
+\begin{theorem}[Scoped linkability, V2]\label{thm:link}
+Two submissions in one round signed with one key carry the same $I_t$, and the second is rejected.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:ring}, knowledge and injectivity.
+\end{proof}
+\evlevel{proof; Sybil attack A3 rejected in a real round}
+
+\subsection{Integrity of inputs and of the aggregate}
+
+\begin{theorem}[Input validity]\label{thm:valid}
+Let $C\subseteq A$ be the corrupted clients accepted in a round in which F7e passes. Except with probability $\epsilon_4=Q\,2^{-n_{\mathrm{w}}}+\delta_{\mathrm{JL}}+\mathrm{negl}$, $\|\Pi_{\sigma_t}\sum_{k\in C}q_k\|_2\le|C|\sqrt{\vmax}$, and a corrupted client that is the only one in $A$ satisfies $\|q_k\|_2\le(1+\epsilon)B_t$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:norm} each accepted sketch has integral $v_k\le\vmax$. F7e checks exactly that $\sum_{k\in A}y_k=\Pi_{\sigma_t}\sum_{k\in A}q_k$; honest clients have $y_k=\Pi q_k$, so the corrupted clients' sketches sum to the sketch of their updates, and the triangle inequality gives the bound. The seed is revealed after $c_k$ binds the masked vector, so a lone corrupted update is fixed independently of $\Pi$, and the JL property applies.
+\end{proof}
+\evlevel{proof sketch; model-replacement attackers rejected in every round of every run, Section~\ref{sec:res-valid}}
+
+\emph{Not claimed.} A coalition can redistribute norm among its members; the server, which knows $\sigma_t$, could collude with a client to adapt $\Pi$ to its update; and a direction-only attack such as a sign flip has the norm of an honest update and is not excluded by a norm bound.
+
+\begin{theorem}[Aggregation binding, V5]\label{thm:v5}
+If V5 passes, the published sum equals $\sum_{k\in A}\mathrm{dg}_{\rho_t}(x_k)$ over exactly the masked vectors whose authors committed $c_k$, $k\in A$.
+\end{theorem}
+\begin{proof}
+$\prod_{k\in A}c_k=\Com(\sum_k\mathrm{dg}(x_k);\sum_k r_k)$; a different opening yields a discrete-logarithm relation between $G$ and $H$.
+\end{proof}
+\evlevel{proof; V5 passed and the aggregate was exact in every round of the mixnet and cost-ladder runs}
+
+\emph{Not claimed.} V5 binds the masked inputs, not the unmasking. F7e detects a wrong unmasking unless the error lies in the kernel of $\Pi_{\sigma_t}$, which a server that knows $\sigma_t$ could choose. Full verifiability of the unmasked aggregate would require posting the unmasking material to $\mathit{BB}$.
+
+\subsection{Traceability}
+
+\begin{theorem}[Traceability soundness and non-frameability]\label{thm:trace}
+(i) The opening of any accepted submission, from $t_c$ verified partials, names the ring member who signed it. (ii) An adversary corrupting the server, the administrator, $t_c-1$ key holders and all clients except an honest $h$ cannot produce an accepted submission whose opening names $\mathit{pk}_h$, except with probability $\mathrm{Adv}^{\mathrm{forge}}_{\mathrm{ring}}+\mathrm{Adv}^{\mathrm{sound}}_{\Rcons}+\mathrm{negl}$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+(i) Lemma~\ref{lem:rcons}, ElGamal correctness and Chaum--Pedersen soundness for the partials. (ii) Naming $\mathit{pk}_h$ requires either a signature whose extracted key is $\mathit{sk}_h$, contradicting DL (Lemma~\ref{lem:ring}), or an accepting $\Rcons$ proof of a false statement (Lemma~\ref{lem:rcons}); identity laundering is the second case.
+\end{proof}
+\evlevel{proof sketch; 28 of 28 live openings in the headline runs and 7 of 7 on the final protocol named attackers}
+
+\begin{theorem}[Threshold, verifiable opening]\label{thm:open}
+Fewer than $t_c$ key holders learn nothing about an escrowed key beyond what IND-CPA allows; a published opening whose $t_c$ partials carry valid Chaum--Pedersen proofs against Feldman-committed shares names the escrowed key, and any party can re-check it from $\mathit{BB}$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Shamir secrecy \cite{shamir1979share} and DKG secrecy \cite{pedersen1991threshold, gennaro2003applications}; Chaum--Pedersen soundness rejects a wrong partial \cite{chaum1992wallet, feldman1987vss}.
+\end{proof}
+\evlevel{proof sketch; collusive opening with six holders (A7) fails in a test}
+
+\begin{theorem}[Bounded false accusation; statistical]\label{thm:falseacc}
+Assume (EXCH) that an honest client's per-round norm ratio $\hat n_k/B_t$ is distributed as the calibration norms. Then an honest client is opened in an epoch with probability at most $\alpha+\epsilon_{\mathrm{MC}}$, where $\epsilon_{\mathrm{MC}}\le\sqrt{\ln(2/\eta)/(2\cdot2000)}$ with confidence $1-\eta$ (Dvoretzky--Kiefer--Wolfowitz).
+\end{theorem}
+\evlevel{statistical argument under an assumption about the data, not about cryptography. In the evaluated runs the calibration norms come from a synthetic bootstrap (Section~\ref{sec:setup}), so (EXCH) is not established; the measured false-opening count is reported instead: none in 16 clean runs}
+
+\begin{theorem}[Committee reconfiguration]\label{thm:reconf}
+A roster is installed only with Schnorr signatures of $t_c$ outgoing members; resharing gives new members Feldman-checkable shares of the same $\sktr$; old shares are useless only if outgoing members erase them.
+\end{theorem}
+\evlevel{proof sketch (EUF-CMA of Schnorr signatures; \cite{herzberg1995pss}); erasure is an assumption}
+
+\begin{theorem}[Sampling integrity, V6]\label{thm:sample}
+For every accepted submission, the committed update is zero if the signer's VRF bit is $0$ and non-empty if it is $1$, except with probability $\mathrm{Adv}^{\mathrm{sound}}_{\Rcons}+\epsilon_4+\mathrm{negl}$; no client can choose its bit.
+\end{theorem}
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:rcons}, $\Gamma_t=\mathit{sk}\Hv(\alpha_t)$ for the signer's key, which is deterministic in $\mathit{sk}$ and the round. V6 rejects $b=0,v\neq0$ and $b=1,v=0$; $v=0$ gives an integral zero sketch (Lemma~\ref{lem:norm}), and $\Pi q=0$ for $q$ fixed before $\sigma_t$ implies $q=0$ except with the JL failure probability.
+\end{proof}
+\evlevel{proof sketch; false ``not sampled'' claim (A4) rejected in a test; V6 fired on 23 of 28 attacker submissions in the final-protocol run}
+
+\emph{Not claimed.} A sampled client that sends a small update it did not train for is not detected; no FL protocol can prove that training happened without a proof of training.

@@ -1,0 +1,36 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  ent/.style={draw, rounded corners=2pt, align=center, inner sep=3pt},
+  hold/.style={font=\scriptsize\itshape, text=black!60},
+  arr/.style={-{Stealth[length=1.8mm]}, thick},
+  darr/.style={-{Stealth[length=1.8mm]}, dashed}]
+  % row 1
+  \node[ent, fill=blue!6, text width=30mm] (cl) at (0,0)
+    {\textbf{Clients} $C_1..C_n$\\ train, mask, commit,\\ sign, escrow, prove\\[1pt] {\itshape holds $\mathit{sk}_k$, $D_k$, mask seeds}};
+  \node[ent] (m1) at (2.7,0) {$M_1$};
+  \node[ent] (m2) at (3.6,0) {$M_2$};
+  \node[ent] (m3) at (4.5,0) {$M_3$};
+  \node[hold, above=1.5mm of m2] {3-hop onion cascade};
+  \node[ent, fill=orange!8, text width=29mm] (sv) at (7.55,0)
+    {\textbf{Server} $S$\\ verify V1--V6, F7e;\\ unmask, aggregate\\[1pt] {\itshape sees masked vectors only; no key share}};
+  % row 2
+  \node[ent, fill=black!4, text width=48mm] (bb) at (2.4,-2.6)
+    {\textbf{Bulletin board} $\mathit{BB}$\\ commitments, proofs, verdicts, evidence,\\ opening transcripts, rosters};
+  \node[ent, fill=green!7, text width=29mm] (kc) at (7.55,-2.6)
+    {\textbf{Committee} $n_c=10$, $t_c=7$\\ partial decryptions\\[1pt] {\itshape holds shares of $\sktr$; sees no update}};
+  \node[ent, text width=29mm] (ad) at (7.55,-4.4) {\textbf{Admin}\\ roster proposals};
+  % arrows
+  \draw[arr] (cl.east |- m1) -- (m1);
+  \draw[arr] (m1) -- (m2);
+  \draw[arr] (m2) -- (m3);
+  \draw[arr] (m3) -- (sv.west |- m3);
+  \draw[arr] (sv.south west) -- node[above left=0mm and 1mm, pos=0.45, align=right]{verdicts,\\ aggregate,\\ evidence} (bb.north east);
+  \draw[darr] (sv.south) -- node[right, align=left]{flag: $P_e$ over $\theta$} (kc.north);
+  \draw[arr] (kc.west) -- node[above]{partials} (bb.east);
+  \draw[darr] (ad) -- node[right]{proposal, $t_c$ signatures} (kc);
+  \draw[darr] (bb.west) -| node[pos=0.75, left, align=right]{$w_{t+1}$,\\ public values} (cl.south);
+\end{tikzpicture}
+\caption{Entities of \sys{} and what each holds. Submissions travel from the clients through a three-hop onion cascade to the server. The server holds masked vectors but no key share; the committee holds shares of the tracing key but sees no update. The administrator only proposes rosters, which take effect with signatures of $t_c$ outgoing members. Solid arrows: per-round data; dashed: control.}\label{fig:architecture}
+\end{figure}

@@ -4717,3 +4717,13 @@ tiny_cnn + MNIST, 10 of 50 attackers, final protocol, checkpointed:
 0.5 x bound, sigma = 0.5 B / sqrt(d); 10 rounds), `..._LOWSLOW` (25
 rounds, one epoch). Until they run, the manuscript reports sign-flip
 from the grid and marks the other three [MISSING EXPERIMENTAL DATA].
+
+## Springer manuscript, first complete draft (2026-12-07)
+
+`paper/manuscript/`: sn-jnl, sn-mathphys-num; 39 pages; sections 1-10, appendix,
+Declarations; 9 figures (4 TikZ, 4 matplotlib from `scripts/make_figures.py`, 1 Kaggle
+raster cropped), 9 tables, 4 algorithms. Numbers cross-checked mechanically against result
+files (supervisor_review/technical_review.md). Withdrawn grid attacks are absent from
+tables and figures and marked [MISSING EXPERIMENTAL DATA]. Placeholders: author details,
+journal, declarations, headline-run GPU, WhiteCloak model sizes, ACORN evaluation type,
+expert checks. Review files in `paper/manuscript/supervisor_review/`.

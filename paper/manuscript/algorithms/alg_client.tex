@@ -1,0 +1,20 @@
+\begin{algorithm}[t]
+\caption{Client $C_k$ in round $t$}\label{alg:client}
+\begin{algorithmic}[1]
+\Require $w_t$, $\rho_t$, $\rho_e$, $\alpha_t$, $h(\sigma_t)$, $\mathcal{R}$, $\PKtr$, $B_t$
+\Ensure phase-1 payload, then phase-2 payload, sent through the mix cascade
+\State \textbf{Phase 1}
+\State $\Gamma_t\gets\mathit{sk}_k\Hv(\alpha_t)$; $b\gets[\mathrm{SHA\text{-}256}(\Gamma_t)<p\,2^{256}]$
+\State $\Delta_k\gets$ \textbf{if} $b=1$ \textbf{then} $\mathsf{LocalTrain}(w_t,D_k;E,B,\eta)-w_t$ \textbf{else} $0$
+\State $q_k\gets\mathsf{Quantise}(\Delta_k)$; $x_k\gets q_k+\mathrm{PRG}(s_k)+\sum_{j\neq k}\pm\mathrm{PRG}(s_{kj})\bmod P$
+\State $c_k\gets\Com(\mathrm{dg}_{\rho_t}(x_k);r_k)$; \quad $e\xleftarrow{\$}\mathbb{Z}_L$, $\tau_k\gets(eG,\ \mathit{pk}_k+e\PKtr)$
+\State $(\sigma,I_t,P_e)\gets\mathsf{Sign}(\mathit{sk}_k,\mathcal{R},\mu_k=(c_k,\tau_k,h(x_k),\rho_t,\rho_e),\rho_t,\rho_e)$
+\State send $(c_k,\tau_k,x_k,\sigma,I_t,P_e)$; Shamir-share the self-mask seed $s_k$
+\State \textbf{Phase 2} (after $\sigma_t$ is revealed and checked against $h(\sigma_t)$)
+\State $y\gets\Pi_{\sigma_t}q_k$; for $i\le m$: $C_{y_i}\gets\Com(y_i;r_i)$, $C_{y_i^2}\gets\Com(y_i^2;r'_i)$, square proof
+\State $v_k\gets\sum_i y_i^2$; open $\sum_i C_{y_i^2}$ to $v_k$
+\State weights $w^{(1..n_{\mathrm{w}})}\gets h(\sigma_t,\text{transcript},C_{y_1},\dots,C_{y_m})$; range proof of $\langle w^{(j)},y\rangle+W$ for each $j$
+\State $\pi_{\mathrm{cons}}\gets$ proof of Eq.~\eqref{eq:rcons} with witnesses $(\mathit{sk}_k,e)$, transcript $(c_k,h(x_k))$
+\State send $(C_{y},C_{y^2},v_k,\text{proofs},\pi_{\mathrm{cons}},\Gamma_t)$ and the masked blinding vector of $(r_i)$
+\end{algorithmic}
+\end{algorithm}

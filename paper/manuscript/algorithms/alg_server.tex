@@ -1,0 +1,23 @@
+\begin{algorithm}[t]
+\caption{Server in round $t$}\label{alg:server}
+\begin{algorithmic}[1]
+\Require all payloads leaving the mix cascade (unordered); $B_t$; $\vmax=\lfloor B_t^2 m\delta\rfloor$
+\Ensure accepted set $A$, $w_{t+1}$, verdicts and evidence on $\mathit{BB}$
+\State $A\gets\emptyset$; $\mathcal{I}\gets\emptyset$
+\For{each submission $s$}
+  \State \textbf{V1}: $\mathsf{Verify}(\mathcal{R},\mu,\rho_t,\rho_e,\sigma,I_t,P_e)$
+  \State \textbf{V2}: $I_t\notin\mathcal{I}$; add $I_t$ to $\mathcal{I}$
+  \State \textbf{V3}: square proofs; $v\le\vmax$; all $n_{\mathrm{w}}$ wraparound tests (batched)
+  \State \textbf{V4}: verify $\pi_{\mathrm{cons}}$ with $I_t,P_e,\tau,\Gamma_t$ from $s$
+  \State \textbf{V6}: $b\gets[\mathrm{SHA\text{-}256}(\Gamma_t)<p\,2^{256}]$; reject if $(b=0\wedge v\neq 0)\vee(b=1\wedge v=0)$
+  \State \textbf{if} all pass \textbf{then} $A\gets A\cup\{s\}$ \textbf{else} record the failed checks
+\EndFor
+\If{$|A|<k_{\min}$} \State abort the round \EndIf
+\State unmask $Q=\sum_{k\in A}q_k$ with self-mask shares of $A$ and pairwise seeds of excluded authors
+\State \textbf{V5}: publish $\sum_{k\in A}\mathrm{dg}_{\rho_t}(x_k)$ and its opening of $\prod_{k\in A}c_k$
+\State \textbf{F7e}: check $\sum_{k\in A}C_{y_{k,i}}=\Com\bigl((\Pi_{\sigma_t}Q)_i;\sum_{k\in A}r_{k,i}\bigr)$ for all $i$; on failure abort and bisect (F7f)
+\State $w_{t+1}\gets w_t+\mathsf{Dequantise}(Q)/|A|$
+\State for every submission: add $\sqrt{v/(m\delta)}/B_t$ to the total of its $P_e$; flag totals that first exceed $\theta$
+\State $B_{t+1}\gets$ smoothed (median $+3\cdot1.4826\cdot$MAD) of the accepted norm estimates
+\end{algorithmic}
+\end{algorithm}

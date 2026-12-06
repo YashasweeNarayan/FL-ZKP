@@ -1,0 +1,15 @@
+\begin{table}[t]
+\caption{Final test accuracy of aggregation rules without cryptography (\texttt{tiny\_cnn}+MNIST, 20\% Byzantine clients, 15 rounds, one run each).}\label{tab:robust}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccc@{}}
+\toprule
+Aggregation rule & No attack & Sign flip & Gaussian noise ($\sigma=1.0$) \\
+\midrule
+Mean & 0.9844 & 0.9796 & 0.1996 \\
+Coordinate-wise median \cite{yin2018byzantine} & 0.9834 & 0.9797 & 0.9802 \\
+Trimmed mean, 20\% \cite{yin2018byzantine} & 0.9826 & 0.9799 & 0.9799 \\
+Krum \cite{blanchard2017krum} & 0.9604 & 0.9617 & 0.9555 \\
+Multi-Krum \cite{blanchard2017krum} & 0.9810 & 0.9804 & 0.9827 \\
+\botrule
+\end{tabular*}
+\end{table}

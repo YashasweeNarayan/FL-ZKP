@@ -1,0 +1,17 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  st/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, inner sep=2pt, text width=21mm},
+  arr/.style={-{Stealth[length=1.8mm]}, thick}]
+  \node[st, fill=orange!8] (e1) {per submission:\\ $\mathrm{ev}=\hat n_k/B_t$};
+  \node[st, fill=orange!8, right=2mm of e1] (e2) {add to total of\\ pseudonym $P_e$};
+  \node[st, fill=orange!8, right=2mm of e2] (e3) {total $>\theta$?\\ ($\theta$: $(1-\alpha)$ quantile)};
+  \node[st, fill=green!7, right=2mm of e3] (e4) {$t_c$ partials with\\ Chaum--Pedersen\\ proofs on $\mathit{BB}$};
+  \node[st, fill=green!7, right=2mm of e4] (e5) {decrypt $\tau$ to $\mathit{pk}$;\\ revoke; $H(T)$\\ $=\log_2(n-o)$};
+  \draw[arr] (e1) -- (e2); \draw[arr] (e2) -- (e3); \draw[arr] (e3) -- node[above]{yes} (e4); \draw[arr] (e4) -- (e5);
+  \node[st, below=4mm of e3, draw=black!40, text=black!70, text width=40mm] (cal) {calibration: 2,000 simulated honest epochs};
+  \draw[arr, dashed] (cal) -- (e3);
+\end{tikzpicture}
+\caption{Traceability pipeline. The server accumulates norm-only evidence under each epoch pseudonym; a crossing of the calibrated threshold triggers an opening request. Key holders post verifiable partial decryptions, and anyone can re-check the opening from the bulletin board.}\label{fig:trace}
+\end{figure}

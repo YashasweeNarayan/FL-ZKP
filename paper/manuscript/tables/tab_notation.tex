@@ -1,0 +1,30 @@
+\begin{table}[t]
+\caption{Notation. Values are those of the evaluated configuration.}\label{tab:notation}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$n$, $\mathcal{R}$ & number of clients ($50$); ring of client public keys $(\mathit{pk}_1,\dots,\mathit{pk}_n)$ \\
+$(\mathit{sk}_k,\mathit{pk}_k)$ & long-term key pair of client $k$, $\mathit{pk}_k=\mathit{sk}_k G$ \\
+$n_c$, $t_c$ & committee size ($10$) and opening threshold ($7$) \\
+$\sktr$, $\PKtr$ & shared tracing key and its public key \\
+$t$, $e$ & round index and epoch index ($e=\lfloor t/R\rfloor$, $R=25$ rounds per epoch) \\
+$\rho_t$, $\rho_e$ & public round and epoch scopes \\
+$I_t$, $P_e$ & round and epoch key images, $\mathit{sk}\cdot\Hp(\rho_t)$, $\mathit{sk}\cdot\Hp(\rho_e)$; $P_e$ is the epoch pseudonym \\
+$\alpha_t$, $\Gamma_t$, $b$, $p$ & VRF input; VRF point $\mathit{sk}\cdot\Hv(\alpha_t)$; sampling bit; sampling rate ($0.25$) \\
+$\Delta_k$, $q_k$ & local model update; its 16-bit fixed-point quantisation ($d$ coordinates) \\
+$x_k$ & double-masked vector sent by client $k$ \\
+$c_k$ & Pedersen commitment to a digest of $x_k$ \\
+$\tau_k=(c_1,c_2)$ & identity escrow, ElGamal encryption of $\mathit{pk}_k$ under $\PKtr$ \\
+$\sigma_t$, $\Pi_{\sigma_t}$ & sketch seed (committed before the round); $m\times d$ sparse projection, density $\delta=1/3$ \\
+$m$ & sketch dimension ($8192$) \\
+$y_k$, $v_k$ & sketch $\Pi_{\sigma_t}q_k$; its squared norm $\sum_i y_{k,i}^2$ \\
+$B_t$, $\vmax$ & round norm bound (median $+\,3\times$ scaled MAD, smoothed); $\vmax=\lfloor B_t^2 m\delta\rfloor$ \\
+$n_{\mathrm{w}}$ & number of wraparound tests ($40$) \\
+$\theta$, $\alpha$ & evidence threshold; target false-accusation rate ($0.05$) \\
+$k_{\min}$ & minimum accepted submissions for a round to complete ($8$) \\
+$H(T)$ & residual anonymity after openings, $\log_2(n-o)$ bits for $o$ openings \\
+\botrule
+\end{tabularx}
+\end{table}

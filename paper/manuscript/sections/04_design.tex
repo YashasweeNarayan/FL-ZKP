@@ -1,0 +1,74 @@
+\section{The \sys{} protocol}\label{sec:design}
+
+\subsection{Overview}\label{sec:design-overview}
+
+\sys{} runs in epochs of $R=25$ rounds. Setup (Algorithm~\ref{alg:setup}) publishes the ring, generates the tracing key by a dealer-free distributed key generation, and fixes the public parameters. Each round has the stages of Figure~\ref{fig:workflow}. Every client submits in every round, so the server cannot learn who was sampled from who spoke. A client that is not sampled sends an all-zero update with the same proofs. The client's work is split in two phases (Algorithm~\ref{alg:client}): phase~1 fixes the update and the identity material before the sketch seed is revealed, and phase~2 proves statements about the fixed update. The server checks every submission (Algorithm~\ref{alg:server}), unmasks the sum of the accepted ones, checks the unmasked sum against the committed sketches, and updates the evidence of every epoch pseudonym. Evidence that crosses $\theta$ triggers an opening by the committee (Algorithm~\ref{alg:open}).
+
+\input{figures/fig_workflow}
+
+\input{algorithms/alg_setup}
+
+\subsection{Anonymous authentication with two scopes}\label{sec:design-auth}
+Client $k$ signs its phase-1 message $\mu_k=(c_k,\tau_k,h(x_k),\rho_t,\rho_e)$, where $h$ is a hash of the masked vector, with the two-scope ring signature of Section~\ref{sec:prims}, and the server runs two checks.
+\textbf{V1} verifies the signature under the current ring and the current scopes, so a submission replayed from another round fails.
+\textbf{V2} rejects a second submission whose round key image $I_t$ was already seen in the round, which stops a Sybil client from submitting twice.
+The epoch key image $P_e$ is the client's pseudonym for the epoch. It is constant over the $R$ rounds of an epoch, which lets evidence accumulate against a misbehaving pseudonym (Section~\ref{sec:design-trace}), and it changes at every epoch, so accepted submissions are unlinkable across epochs. The epoch length $R$ is the dial between linkability and accountability: $R=1$ makes every round unlinkable and disables accumulation.
+
+\subsection{Self-sampling and the sampling check}\label{sec:design-vrf}
+A client is sampled in round $t$ if its VRF bit $b$ on the public input $\alpha_t$ is $1$, which happens with probability $p$. Nobody, the server included, chooses the cohort, and the server cannot tell from the traffic who was sampled, because unsampled clients submit zero updates with the same proofs. The VRF point $\Gamma_t$ is published with the submission and its relation to the signer's key is proved inside $\Rcons$ (Section~\ref{sec:design-rcons}), so the server can recompute $b$ for every anonymous submission.
+\textbf{V6} then rejects a submission whose update contradicts its bit: an unsampled submission with $v_k\neq 0$, or a sampled one with $v_k=0$. A client therefore cannot free ride by claiming not to be sampled, nor inject an update in a round it was not sampled for. The server learns how many submissions are sampled and which anonymous submissions they are, but not whose.
+
+\subsection{Masking and commitment}\label{sec:design-mask}
+The local update $\Delta_k$ (five epochs of SGD from $w_t$) is quantised to 16-bit fixed point, $q_k$, and masked as $x_k=q_k+\mathrm{PRG}(s_k)+\sum_{j\neq k}\pm\mathrm{PRG}(s_{kj}) \bmod P$ with $P=2^{61}-1$, as in \cite{bonawitz2017secagg}. The commitment $c_k=\Com(\mathrm{dg}_{\rho_t}(x_k);r_k)$ binds a digest of the masked vector, a random linear form with weights derived from $\rho_t$. Because the signed message contains $h(x_k)$ and $c_k$, the masked vector, its commitment and the signer are bound together before the sketch seed is known.
+
+\subsection{Hidden-sketch norm proof (V3)}\label{sec:design-norm}
+\paragraph{Observation.} A norm bound on the update stops model replacement (attack A1), but a range proof per coordinate costs time and bandwidth linear in the model dimension $d$. A random projection preserves the norm up to a small distortion and has a fixed size $m$.
+
+\paragraph{Construction.} The server commits to the sketch seed as $h(\sigma_t)$ before the round and reveals $\sigma_t$ after phase~1. Client $k$ computes the integer sketch $y_k=\Pi_{\sigma_t}q_k\in\mathbb{Z}^m$ and publishes, for every coordinate, $C_{y_i}=\Com(y_i;r_i)$ and $C_{y_i^2}=\Com(y_i^2;r'_i)$ with a proof that the second commits to the square of the first. It opens $\sum_i C_{y_i^2}$ to $v_k=\sum_i y_i^2$, and the server checks
+\begin{equation}\label{eq:v3}
+v_k\le \vmax=\lfloor B_t^2\, m\,\delta\rfloor .
+\end{equation}
+The commitments live in $\mathbb{Z}_L$, so a cheating client could use coordinates near $L/2$ whose squares wrap around to a small value. To exclude this, the client runs $n_{\mathrm{w}}=40$ wraparound tests: each test $j$ draws public weights $w^{(j)}\in\{\pm1\}^m$ and proves, with a bit-decomposition range proof bound to the $C_{y_i}$, that $\langle w^{(j)},y\rangle+W\in[0,2^{n_{\mathrm{bits}}})$ for the public window $W=m\lceil d\delta\rceil 2^{15}$. The weights are derived from $h(\sigma_t,\text{transcript},C_{y_1},\dots,C_{y_m})$, i.e.\ only after the client has committed. A coordinate outside the window then passes each test with probability at most $1/2$ (Lemma~\ref{lem:norm}). An earlier version derived the weights from $\sigma_t$ alone; we found that a client knowing the weights in advance can pass every check with coordinates of size about $2^{250}$, and the regression test for that attack is part of the implementation.
+
+\paragraph{Batch verification.} The server verifies the 40 Schnorr bindings of a client with one random linear combination, i.e.\ one multi-scalar multiplication over the $m$ commitments instead of 40. This cut the measured verification of the wraparound tests from 28.9\,s per client to 85--95\,s per round for 50 clients (Section~\ref{sec:res-cost}).
+
+\paragraph{Aggregate check (F7e).} Each client also publishes the blinding factors $r_i$ of its sketch commitments, masked with the same double-masking scheme. After unmasking, the server checks coordinate by coordinate that $\sum_{k\in A}C_{y_{k,i}}=\Com\bigl((\Pi_{\sigma_t}\textstyle\sum_{k\in A}q_k)_i;\sum_{k\in A}r_{k,i}\bigr)$ for the accepted set $A$. This binds the unmasked aggregate to the committed sketches, so a client cannot commit to one sketch and mask another update. A failure aborts the round and is localised by bisection to groups of at least four clients (F7f).
+
+\subsection{Cross-component consistency ($\Rcons$, V4)}\label{sec:design-rcons}
+\paragraph{Observation: identity laundering.} Ring signature, escrow and update are each verified, but nothing so far says that the key in the escrow is the key that signed. Client $a$ can therefore sign its own malicious update and attach an escrow of client $h$'s public key, which it knows. Every check passes, and if the update is later traced, the committee opens the escrow and names $h$ (Figure~\ref{fig:laundering}). We implemented this attack (A5) against the protocol without $\Rcons$: the opening names the victim.
+
+\input{figures/fig_laundering}
+
+\paragraph{Construction.} With witnesses $(\mathit{sk},e)$, client $k$ proves, by Maurer's linear-relation protocol, the five equations
+\begin{equation}\label{eq:rcons}
+\begin{aligned}
+&I_t=\mathit{sk}\,\Hp(\rho_t),\qquad P_e=\mathit{sk}\,\Hp(\rho_e),\qquad \Gamma_t=\mathit{sk}\,\Hv(\alpha_t),\\
+&c_1=e\,G,\qquad c_2=\mathit{sk}\,G+e\,\PKtr,
+\end{aligned}
+\end{equation}
+where $I_t,P_e$ are the key images of the submission's own ring signature, $(c_1,c_2)$ is its escrow and $\Gamma_t$ its VRF point. The Fiat--Shamir transcript includes $c_k$ and $h(x_k)$. \textbf{V4} verifies the proof with all statement points taken from the submission, none from the proof. An accepting proof yields one $\mathit{sk}$ for all five equations, so the escrow decrypts to $\mathit{sk}\,G$, the key behind the signature (Lemma~\ref{lem:rcons}). The proof carries five commitment points and two responses (192\,B without $\Gamma_t$) and no public key.
+
+\subsection{Aggregation and the norm bound}\label{sec:design-agg}
+A round completes only if at least $k_{\min}=8$ submissions are accepted. The server unmasks $\sum_{k\in A}q_k$ with the accepted clients' self-mask shares and the pairwise seeds of excluded clients, and applies the mean update to $w_t$. \textbf{V5} publishes $\sum_{k\in A}\mathrm{dg}_{\rho_t}(x_k)$ with its opening; by the homomorphism, $\prod_{k\in A}c_k$ must open to it, which binds the aggregation to exactly the masked vectors whose authors committed. The bound $B_t$ starts from a bootstrap on a server root set and is then updated from the accepted rounds' norm estimates as the median plus three scaled median absolute deviations, smoothed exponentially (weight $0.3$).
+
+\input{algorithms/alg_client}
+\input{algorithms/alg_server}
+
+\subsection{Evidence, calibrated threshold and opening}\label{sec:design-trace}
+\paragraph{Evidence.} The server learns only $v_k$ about an update, so the evidence is norm-only: for each submission, $\mathrm{ev}=\hat n_k/B_t$ with $\hat n_k=\sqrt{v_k/(m\delta)}$, added to the total of its epoch pseudonym $P_e$.
+
+\paragraph{Calibration.} At the start of an epoch, $\theta$ is set as the empirical $(1-\alpha)$ quantile of simulated honest epoch totals: each of 2,000 simulated epochs draws a number of sampled rounds from $\mathrm{Binomial}(R,p)$ and sums the evidence of norms resampled from the server's root set. Under the assumption that honest clients' norm ratios are distributed like the root set's, an honest pseudonym crosses $\theta$ in an epoch with probability at most $\alpha$ plus the quantile error (Theorem~\ref{thm:falseacc}).
+
+\paragraph{Opening.} When the total of $P_e$ first exceeds $\theta$, the server posts an opening request with the escrow of one of the pseudonym's submissions and the calibration certificate. Each key holder checks the request, computes its partial decryption with a Chaum--Pedersen proof and posts it; $t_c$ verified partials decrypt the escrow to a public key, which is removed from the opening ring. Any party can re-verify the opening from the bulletin board alone. After $o$ openings the remaining submissions hide among $n-o$ keys, $H(T)=\log_2(n-o)$ bits. Figure~\ref{fig:trace} summarises the pipeline.
+
+\input{figures/fig_trace}
+\input{algorithms/alg_open}
+
+\subsection{Committee reconfiguration}\label{sec:design-committee}
+The administrator may propose a new roster, but it is installed only with valid Schnorr signatures of $t_c$ distinct outgoing members on the proposal. The outgoing members then reshare $\sktr$ to the new members with Feldman-verifiable sub-shares \cite{herzberg1995pss}; $\PKtr$, and hence every escrow, stays valid. Old shares become useless only if outgoing members erase them, which is the usual proactive-security assumption.
+
+\subsection{Anonymous transport}\label{sec:design-mix}
+A ring signature over a connection that identifies the sender protects nothing. Every phase-1 payload, phase-2 payload and post-acceptance message is split into fixed 4\,KiB cells, onion-wrapped for three mix nodes, peeled and shuffled hop by hop, and reassembled by the server unordered and unlabelled; every client sends the same number of cells. The server verifies only what leaves the cascade. In the evaluation the cascade runs inside the round loop in one process, so network timing is not modelled (Section~\ref{sec:limitations}).
+
+\subsection{Cost model}\label{sec:design-cost}
+\textit{Analytical, from the construction.} Per client and round: training and masking are $O(d)$; the sketch is $O(m\,d\,\delta)$ additions; the ring signature and its verification are $O(n)$ group operations; $\Rcons$, the escrow and the VRF are $O(1)$; the norm proof is $O(m)$ commitments and square proofs plus $n_{\mathrm{w}}$ range proofs of $n_{\mathrm{bits}}$ bits each, with communication $O(m+n_{\mathrm{w}}n_{\mathrm{bits}})$ group elements, independent of $d$. Server verification per client is $O(n+m)$ group operations with batching, plus $O(m\,n_{\mathrm{w}})$ field additions for the weighted sums. An opening costs $t_c$ partial decryptions and proofs, independent of $n$ and $d$.

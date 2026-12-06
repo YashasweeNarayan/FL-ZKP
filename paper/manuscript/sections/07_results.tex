@@ -1,0 +1,88 @@
+\section{Results}\label{sec:results}
+
+\subsection{O1: fidelity}\label{sec:res-fid}
+Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} report test accuracy after 20 rounds. With seven model-replacement attackers in every round, the mean accuracy of each configuration is within one standard deviation of its attack-free mean: for example 0.9844 against 0.9842 for \texttt{tiny\_cnn}+MNIST and 0.6775 against 0.6775 for \texttt{small\_resnet}+FEMNIST. The attackers' updates never enter the aggregate (Section~\ref{sec:res-valid}), so the remaining 43 clients train as they would without them, and the accuracy curves of clean and attacked runs overlap throughout training. The spread across seeds is largest for \texttt{small\_resnet}+FEMNIST (standard deviation 0.0206 clean, 0.0288 attacked), where accuracy is still rising after 20 rounds (Figure~\ref{fig:accuracy}), so these values are not converged accuracies.
+
+\input{tables/tab_accuracy}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_accuracy.pdf}
+\caption{Test accuracy per round, without attackers (blue) and with seven of 50 clients submitting model-replacement updates in every round (orange). Thick lines: mean over seeds 1--3; thin lines: individual seeds. MNIST: official test set; FEMNIST: 300 writers unseen in training.}\label{fig:accuracy}
+\end{figure}
+
+\subsection{O2: input validation}\label{sec:res-valid}
+\paragraph{Model replacement in real training.} In all 16 attack runs (four configurations, seeds 0--3, 20 rounds), V3 rejected every attacker submission in every round, no attacker update was accepted, and no round was aborted. In the five-round fraction grid on \texttt{tiny\_cnn}+MNIST, V3 rejected every attacker at 10\%, 20\% and 30\% malicious clients, with accuracy 0.9714, 0.9758 and 0.9682 after five rounds.
+
+\paragraph{Final-protocol check.} Because the headline runs predate the last cryptographic changes (Section~\ref{sec:setup}), we repeated the seven-attacker run on the final protocol, with every submission routed through the mix cascade, for four rounds on \texttt{tiny\_cnn}+MNIST (Table~\ref{tab:finalcheck}). In every round the 43 honest submissions were accepted, no honest submission was rejected, and all seven attackers were rejected. V3 rejected all 28 attacker submissions; V6 additionally rejected the 23 that came from attackers whose VRF bit was 0 in that round but who sent a non-zero update. Accuracy rose from 0.9432 after round 1 to 0.9698 after round 4.
+
+\input{tables/tab_finalcheck}
+
+\paragraph{Attacks that respect the bound.} A sign flip keeps the norm of an honest update, so V3 accepts it by design: in the baseline grid it was accepted in every round at every fraction and never crossed $\theta$. Its effect on accuracy grows with the attacker fraction and is largest on non-IID data (Figure~\ref{fig:signflip}): \texttt{small\_resnet}+FEMNIST drops to 0.4487 at 30\% against 0.6775 without attackers, while \texttt{tiny\_cnn}+MNIST loses at most 0.0065. For additive noise, scaling to $0.95B_t$ and scaling to $0.3B_t$, the grid runs used the bound in the wrong units and submitted updates far outside it, so they do not test attacks near the bound; corrected runs are pending \ph{MISSING EXPERIMENTAL DATA: corrected runs RUN\_NORM\_ATTACK\_FIXED\_\{SCALE, NOISE, LOWSLOW\}}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_signflip.pdf}
+\caption{Final test accuracy (20 rounds, one run per point) when a share of clients flips the sign of its trained update. V3 accepts these updates, since their norm is that of an honest update. Grey band: attack-free mean $\pm$ standard deviation over seeds 1--3.}\label{fig:signflip}
+\end{figure}
+
+\paragraph{Sketch fidelity on real updates.} V3 reads $v_k/(m\delta)$ as $\|q_k\|^2$. Over the real quantised updates of all 50 clients, at the initial weights and after two rounds, with two sketch seeds, the ratio $r=\|\Pi q\|^2/(m\delta\|q\|^2)$ had mean 0.989--1.010 at $m=8192$, 1st--99th percentiles 0.958--1.041 and $\max|r-1|\le0.045$ in every configuration; no update fell outside $[0.95,1.05]$ (Figure~\ref{fig:sketch}a). At $m=1024$, $\max|r-1|$ reached 0.163 and 20--42\% of updates exceeded 1.05. At $m=8192$ an honest client at the bound is therefore read at most 4.5\% high or low.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sketch_scale.pdf}
+\caption{(a) Largest relative error of the sketched squared norm over the real updates of 50 clients (two checkpoints, two seeds, 200 updates per point), by sketch dimension; dashed line: $m=8192$ as deployed. (b) Per-client time of the sketch projection, which grows with the number of parameters $d$, and of the norm proof at $m=8192$, which does not (median of three runs; the largest $d$ is that of ResNet-50).}\label{fig:sketch}
+\end{figure}
+
+\subsection{O3: traceability}\label{sec:res-trace}
+In all 16 attack runs, every attacker's pseudonym crossed $\theta$ in round 0, the first round. The model-replacement updates have norms far above the bound, so one round of evidence suffices. In the 16 clean runs no pseudonym crossed $\theta$ and nobody was opened. For seed 3 the notebooks checked every opening against the list of attackers as it happened: across the 16 recorded sessions, all 28 openings named a real attacker, and in each of the four configurations one session opened all seven attackers. The final-protocol run opened seven identities in round 0, exactly the seven attackers. After seven openings the remaining submissions hide among 43 keys, $H(T)=\log_2 43=5.43$ bits instead of $\log_2 50=5.64$ bits.
+
+These openings were triggered by attackers that V3 also rejected. The evidence trigger matters for misbehaviour that passes every check; the sign-flip attackers above pass V3 and were never flagged, which is the expected behaviour of norm-only evidence for an attack that does not change the norm (Section~\ref{sec:discussion}).
+
+\paragraph{Protocol tests.} Against the implementation with real cryptography: a Sybil client submitting twice in a real round is accepted once (V2, A3); a submission replayed from the previous round is rejected (V1, A4) while a fresh one from the same client is accepted; a false ``not sampled'' claim is rejected (V6, A4); an identity-laundered submission is rejected by V4, and is accepted with an opening that names the victim when $\Rcons$ is disabled (A5); and six colluding key holders cannot open an escrow (A7).
+
+\subsection{O4: anonymous transport}\label{sec:res-transport}
+With every payload routed through the three-hop cascade inside the round loop (\texttt{tiny\_cnn}+MNIST, three rounds), the server reached the same verdict for every submission as when the same round was verified without the cascade: the same accepted set, abort decision, F7e verdict, unmasked aggregate and V5 opening, in all 10 checks over a clean run, a run with seven attackers and a direct run. Each client sends 1,114 cells of 4\,KiB per round (4.56\,MB on the wire, for a 4.24\,MB payload). The cascade adds about 25\,s per round for 50 clients in our single-process simulation, and verification of the reassembled payloads takes 1--4\% longer. Accuracy after three rounds was 0.9607 with the cascade and 0.9606 without.
+
+\subsection{O5: confidentiality of updates}\label{sec:res-conf}
+We attack the server's view with gradient inversion \cite{zhu2019dlg, geiping2020inverting} in its most favourable setting: labels known, and the reconstruction initialised and optimised for up to 2,000 iterations. Table~\ref{tab:gi} reports two measures. Best-match SSIM compares each true image with its closest reconstruction and is compared with a chance baseline, the same score against unrelated real digits. The recognition rate is the share of reconstructions that an independent classifier (an MLP trained on clean MNIST, 97.66\% test accuracy) assigns to the true digit, against 10\% for uniform guessing and 11.95\% for the same classifier on pure noise.
+
+\input{tables/tab_gi}
+
+The masked update that the server receives yields noise: SSIM near zero and recognition at chance (8.8\% in the realistic setting). The plaintext update, which secure aggregation keeps from the server, leaks: an independent classifier recognises 73.8\% of the reconstructions from a client's real update after five local epochs, and all of them from a single gradient. The released aggregate of 12 clients also yields digits of the right class (63.0\%), although best-match SSIM is at or below its chance baseline: the reconstructions show the class shape but are not closer to a specific private image than unrelated digits are (Figure~\ref{fig:gi}). Masking therefore protects individual updates, while the aggregate, which every secure-aggregation design releases, leaks class-level information in this attacker-favoured setting; protecting it requires differential privacy, which our evaluation disables.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\node[inner sep=0, anchor=north west] (img) at (0,0) {\includegraphics[width=0.86\textwidth]{figures/fig_gi_realistic_crop.png}};
+\foreach \lab/\f in {true/0.117, plaintext/0.365, masked/0.613, aggregate/0.857}
+  \node[anchor=east, font=\footnotesize] at ($(img.north west)!\f!(img.south west)$) {\lab};
+\end{tikzpicture}
+\caption{Gradient inversion of a real \sys{} client update ($E=5$, $B=20$, 20 local images), first 8 of 20 images. Rows: true images; reconstruction from the plaintext update; from the masked update the server receives; from the sum of 12 clients' updates.}\label{fig:gi}
+\end{figure}
+
+\subsection{Comparison with robust aggregation}\label{sec:res-robust}
+Table~\ref{tab:robust} reports aggregation rules without cryptography on \texttt{tiny\_cnn}+MNIST with 20\% Byzantine clients. Plain averaging tolerates a sign flip at this fraction (0.9796) but collapses under Gaussian noise of standard deviation 1.0 (0.1996); the four robust rules recover clean-level accuracy under both. Robust rules inspect updates in the clear, so they cannot run inside \sys{} as it stands; they are complementary to it (Section~\ref{sec:discussion}).
+
+\input{tables/tab_robust}
+
+\subsection{O6: cost}\label{sec:res-cost}
+\paragraph{Cost ladder.} Figure~\ref{fig:ladder} and Table~\ref{tab:ladder} decompose the time of a round on the final protocol, measured inside the real pipeline over three rounds with the cascade on and all 50 submissions accepted. Masking, the ring signature, the escrow and $\Rcons$ together take a round from 1.0$\times$ to at most 3.0$\times$ FedAvg with the same sampled cohort. The norm proof dominates: it is about 90\% of the round, split between the clients' per-coordinate commitments (about 290--340\,s per round for 50 clients), the server's sketch check (190--230\,s) and the wraparound tests (85--100\,s each for proving and for batched verification). Against FedAvg with all 50 clients training, the full system costs 14.9--40.2$\times$. In a deployment, clients run in parallel: each spends 8.8--9.8\,s on cryptography per round, and the server spends 291--333\,s on verification and aggregation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cost_ladder.pdf}
+\caption{Cumulative seconds per round as components are added, for 50 clients on one machine (three rounds, final protocol, cascade on). Open markers: plain FedAvg with all 50 clients training. Logarithmic axis.}\label{fig:ladder}
+\end{figure}
+
+\input{tables/tab_ladder}
+
+\paragraph{Batch verification.} Verifying the 40 wraparound bindings one by one took 28.9\,s per client; batching them into one multi-scalar multiplication brought the whole round's wraparound verification to 85--95\,s for 50 clients.
+
+\paragraph{Communication.} Each client sends 4.56--6.76\,MB per round, independent of the model size up to the sketch, i.e.\ 55.4$\times$ the 32-bit update of \texttt{tiny\_cnn}+MNIST but 6.3$\times$ that of \texttt{small\_resnet}+FEMNIST. The norm proof accounts for 1.84\,MB at $m=8192$ (224 bytes per sketch coordinate).
+
+\paragraph{Primitives.} Table~\ref{tab:micro} lists single-threaded timings and sizes. Ring signing and verification are linear in the ring size (4.1\,ms at 10 members, 87\,ms at 200). Our $\Sigma$-protocol range and norm proofs are larger than those of succinct systems: Table~\ref{tab:micro} also gives the analytical size of Bulletproofs \cite{bunz2018bulletproofs}, PLONK \cite{gabizon2019plonk} and Groth16 \cite{groth2016size} for the same statements. For the norm proof all three remain above 262\,KB, because the 8,192 per-coordinate commitments that F7e needs must be sent in any case.
+
+\input{tables/tab_micro}
+
+\paragraph{Scaling with the model.} The norm proof is over the $m$-coordinate sketch, so its cost does not change with the number of parameters: 6.05\,s to prove and 3.75\,s to verify per client at $m=8192$. Only the projection grows with $d$: 0.04\,s for \texttt{tiny\_cnn}, 0.53\,s for \texttt{small\_resnet} and 47.0\,s for 23.5 million parameters, the size of ResNet-50 (Figure~\ref{fig:sketch}b). The masking, communication of the masked vector and local training still grow linearly with $d$.

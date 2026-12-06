@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Attacks evaluated, the check meant to stop each, and where the evidence is reported. ``Real training'' means the attacker runs inside the federated training loop next to honest clients; ``protocol test'' means the attack is run against the implementation with real cryptography outside a training loop, because it targets a cryptographic object rather than training.}\label{tab:attacks}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXll@{}}
+\toprule
+ID & Attack & Stopped by & Evidence \\
+\midrule
+A1 & Model replacement: $\Delta=\gamma(w_{\mathrm{target}}-w_t)$ & V3 (norm proof) & real training \\
+A3 & Sybil: one client submits twice in a round & V2 (round key image) & protocol test, real round \\
+A4 & Free riding: replay of an old submission; false ``not sampled'' claim & V1 (scope), V6 (sampling) & protocol test, real training \\
+A5 & Identity laundering: escrow of another client's key & V4 ($\Rcons$) & protocol test \\
+A6 & Gradient inversion by the server & masking & reconstruction attack \\
+A7 & Collusive opening by fewer than $t_c$ key holders & threshold decryption & protocol test \\
+B1--B4 & Sign flip, Gaussian noise, scaling to the bound, low-and-slow & V3 and evidence & real training \\
+\botrule
+\end{tabularx}
+\end{table}
