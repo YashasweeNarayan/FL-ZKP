@@ -2,6 +2,8 @@
 
 Working title: **JANUS-FL: Anonymously Authenticated, Verifiably Bounded and Accountably Traceable Federated Learning** [AUTHOR CONFIRMATION REQUIRED]
 
+> **2026-12-06:** destination changed to a Springer Nature journal (template `paper/sn-template/`, `sn-jnl.cls`, `sn-mathphys-num` reference style); the specific journal is [AUTHOR CONFIRMATION REQUIRED]. Section plan unchanged; back matter follows the template's Declarations list. Results for F9/T-overhead now come from the cost ladders (PAPER_RESULTS §8), not the gap-3 log.
+
 Status keys: **A** evidence in repo · **B** drafted from repo, needs confirmation · **C** proposed new artifact built from existing data · **D** missing.
 
 ## Section plan
