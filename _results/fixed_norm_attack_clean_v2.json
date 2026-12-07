@@ -1,0 +1,119 @@
+{
+ "attack": "no attacker (bound check)",
+ "rounds": 10,
+ "n_attackers": 0,
+ "hardware": {
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 4,
+  "python": "3.13.16",
+  "group_backend": "rbcl"
+ },
+ "seconds_this_session": 7140.664173132,
+ "per_round": [
+  {
+   "round": 0,
+   "aborted": false,
+   "acc": 0.9462,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 1,
+   "aborted": false,
+   "acc": 0.9649,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 2,
+   "aborted": false,
+   "acc": 0.9689,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 3,
+   "aborted": false,
+   "acc": 0.9717,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 4,
+   "aborted": false,
+   "acc": 0.9727,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 5,
+   "aborted": false,
+   "acc": 0.9748,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 6,
+   "aborted": false,
+   "acc": 0.9769,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 7,
+   "aborted": false,
+   "acc": 0.9779,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 8,
+   "aborted": false,
+   "acc": 0.9787,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  },
+  {
+   "round": 9,
+   "aborted": false,
+   "acc": 0.9792,
+   "attackers_accepted": [],
+   "attackers_rejected": {},
+   "honest_rejected": {},
+   "theta": 9.651531967751579,
+   "newly_flagged": []
+  }
+ ],
+ "openings": []
+}
