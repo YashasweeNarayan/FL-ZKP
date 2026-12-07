@@ -56,6 +56,7 @@ sketch:
 norm_rule:
   k: 3.0                     # B_t = median + k * 1.4826 * MAD
   ema_alpha: 0.3
+  sketch_slack: 0.05         # B_t widened by sqrt(1+slack): sketch reads squared norm up to 1.045x at m=8192 (FIX.md 2026-12-08)
 
 evidence:
   alpha: 0.05                # certified false-accusation bound, Pr[open | honest] <= alpha

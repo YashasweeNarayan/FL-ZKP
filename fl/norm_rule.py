@@ -82,3 +82,31 @@ def update_threshold_ema(previous: NormThreshold, new_round_norms: np.ndarray, k
     blended_mad = alpha * current.mad + (1 - alpha) * previous.mad
     B_t = blended_median + k * blended_mad
     return NormThreshold(median=blended_median, mad=blended_mad, B_t=B_t, k=k)
+
+
+def update_threshold_from_sampled(previous: NormThreshold, accepted_norms: np.ndarray, k: float = 3.0,
+                                  alpha: float = 0.3) -> NormThreshold:
+    """EMA update of B_t from the accepted norms of SAMPLED submissions only.
+    Unsampled clients submit all-zero updates (V6 enforces sampled <=> v != 0),
+    so their zero norms carry no information about honest update size; with
+    them included, median and MAD collapse to 0 whenever most clients are
+    unsampled and B_t shrinks by (1 - alpha) every round (FIX.md 2026-12-08).
+    With no sampled norm in a round, B_t is left unchanged."""
+    norms = np.asarray(accepted_norms, dtype=np.float64)
+    norms = norms[norms > 0]
+    if norms.size == 0:
+        return previous
+    return update_threshold_ema(previous, norms, k=k, alpha=alpha)
+
+
+def with_sketch_slack(th: NormThreshold, slack: float) -> NormThreshold:
+    """The bound V3 enforces is compared with a SKETCHED squared norm, which
+    reads up to (1 + eps) of the true one (max |r - 1| = 0.045 at m = 8192
+    over all real updates, results/followup/sketch_distortion_and_scale.json).
+    Widening B_t by sqrt(1 + slack) keeps an honest client at the bound from
+    being rejected by sketch error alone (FIX.md 2026-12-08). The stored
+    median/MAD are unchanged, so the EMA keeps tracking the raw statistics."""
+    if slack <= 0:
+        return th
+    # recomputed from median/MAD, so applying it twice does not compound
+    return NormThreshold(median=th.median, mad=th.mad, B_t=(th.median + th.k * th.mad) * float(np.sqrt(1.0 + slack)), k=th.k)

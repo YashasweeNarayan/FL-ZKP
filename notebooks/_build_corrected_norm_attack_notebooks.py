@@ -37,10 +37,20 @@ ATTACKS = {
     "LOWSLOW": dict(slug="lowslow", label="scale to 0.3 x bound", rounds=25, est="~6-7 h",
                     expr="lambda d, bt: craft_low_and_slow(d, bt, rng=_attack_rng)",
                     question="Over one full epoch (25 rounds), does a small persistent update cross theta?"),
+    "CLEAN": dict(slug="clean", label="no attacker (bound check)", rounds=10, est="~2.5-3 h",
+                  expr="None", n_cheaters_override=0,
+                  question="With the bound bootstrapped from real server-side updates, are honest clients ever rejected?"),
 }
 
 TITLE = """\
 # Corrected norm-relative attack: {label} ({rounds} rounds)
+
+**v2 (2026-12-08).** The first corrected runs showed two more bugs, now fixed:
+the round-0 bound came from synthetic updates (~736 in float-norm units, far
+above real updates), and the bound update counted the zero updates of
+unsampled clients, so it shrank by 0.7x every round. v2 bootstraps the bound
+and theta from real updates trained on the server's root set and updates it
+from sampled submissions only. New branch names, so nothing resumes from v1.
 
 **Why this re-run.** The baseline-attack grid (2026-11) passed the round's
 bound B_t, which is a norm of the *quantized* update (x 2^16), to attacks that
@@ -57,7 +67,7 @@ protocol, {rounds} rounds, epoch length 25. Reported per round: which
 attackers V3 accepted, accuracy, openings and whom they named.
 
 Hardware: Kaggle GPU T4 x2 (one used). Expected time: {est}.
-Results: branch `results-fixed-norm-attack-{slug}` (checkpointed every round;
+Results: branch `results-fixed-norm-attack-{slug}-v2` (checkpointed every round;
 re-run from the top to resume after a disconnect).
 """
 
@@ -65,16 +75,17 @@ RUN_CELL = """\
 import time
 import numpy as np
 import torch
-from fl.round_loop import run_training_loop, bootstrap_norms_from_model_dim, release_gpu_memory, load_checkpoint
+from fl.round_loop import run_training_loop, bootstrap_norms_from_server_root, release_gpu_memory, load_checkpoint
 from fl.models import unflatten_to_state_dict
 from attacks.baseline_norm_attacks import craft_gaussian_noise, craft_scale_to_threshold, craft_low_and_slow
 
 ROUNDS = {rounds}
 CHEATER_CLIENT_IDX = list(range({n_cheaters}))
-CKPT_PATH = f"{{CKPT_DIR}}/case1_tiny_cnn_fixed_{slug}_r{{ROUNDS}}.pt"
-root_norms = bootstrap_norms_from_model_dim(model_dim=dim, sketch_dim=CFG['sketch']['m'],
-                                            sketch_seed=b"bootstrap-fixed-{slug}", quant_bits=16,
-                                            rng=np.random.default_rng(CFG['seed']))
+CKPT_PATH = f"{{CKPT_DIR}}/case1_tiny_cnn_fixed_{slug}_v2_r{{ROUNDS}}.pt"
+# v2 (FIX.md 2026-12-08): round-0 bound and theta calibration from REAL updates
+# trained on the server's own root set, not from synthetic deltas.
+root_norms = bootstrap_norms_from_server_root(model, case1_data['server_root'], CFG, n_samples=10,
+                                              subset_size=950, seed=CFG['seed'])
 _attack_rng = np.random.default_rng(CFG['seed'] + 4242)
 cheater_delta_transform = {expr}
 _eval_images, _eval_labels = case1_data['test']
@@ -133,8 +144,8 @@ FIXED = {{"attack": "{label}", "rounds": ROUNDS, "n_attackers": len(CHEATER_CLIE
 
 def build(key):
     a = ATTACKS[key]
-    fmt = dict(a, n_cheaters=N_CHEATERS)
-    branch = f"results-fixed-norm-attack-{a['slug']}"
+    fmt = dict(a, n_cheaters=a.get("n_cheaters_override", N_CHEATERS))
+    branch = f"results-fixed-norm-attack-{a['slug']}-v2"
     return gen.nb([
         ("md", TITLE.format(**fmt)),
         ("code", gen.CLONE_CELL),
@@ -151,11 +162,11 @@ def build(key):
         ("code", gen.git_checkpoint_cell(branch, ckpt_repo_dir=KAGGLE_REPO_DIR)),
         ("code", RUN_CELL.format(**fmt)),
         ("code", SUMMARY_CELL.format(**fmt)),
-        ("code", _results_push_cell(f"fixed_norm_attack_{a['slug']}.json", "FIXED")),
+        ("code", _results_push_cell(f"fixed_norm_attack_{a['slug']}_v2.json", "FIXED")),
     ])
 
 
-NOTEBOOKS = {f"RUN_NORM_ATTACK_FIXED_{k}.ipynb": (lambda k=k: build(k)) for k in ATTACKS}
+NOTEBOOKS = {f"RUN_NORM_ATTACK_V2_{k}.ipynb": (lambda k=k: build(k)) for k in ATTACKS}
 
 if __name__ == "__main__":
     for name, fn in NOTEBOOKS.items():

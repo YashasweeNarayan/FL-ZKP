@@ -329,3 +329,5 @@ Per `ROADMAP.md` §0.1: all 13 crypto primitives, both circuit specifications, t
 **SIXTY-SIXTH item, 2026-12-07: baseline grid unit bug.** Noise, scale-to-threshold and low-and-slow cells used B_t (quantized units) to scale float updates, so they sent updates ~65,000x past the bound; results invalid for those attacks (sign-flip valid). Fixed (bound_in_update_units + regression test); three corrected re-run notebooks RUN_NORM_ATTACK_FIXED_* (not yet run). Detail: FIX.md.
 
 **SIXTY-SEVENTH item, 2026-12-07: Springer manuscript draft complete.** paper/manuscript/main.pdf (39 pp.) with sources, figure script and supervisor review files. Blocking: corrected near-bound attack runs, author/journal details. Detail: FIX.md.
+
+**SIXTY-EIGHTH item, 2026-12-08: v1 corrected attack runs exposed two bound bugs.** All sampled near-bound attackers passed V3 and none was flagged; scale-to-bound destroyed the model. Cause: synthetic round-0 bound (~736 float) and zero updates of unsampled clients collapsing the bound update. Fixed (real root-set bootstrap, sampled-only update, sketch slack, 4 tests). v2 notebooks incl. a clean run, not yet run. Detail: FIX.md.

@@ -4727,3 +4727,59 @@ files (supervisor_review/technical_review.md). Withdrawn grid attacks are absent
 tables and figures and marked [MISSING EXPERIMENTAL DATA]. Placeholders: author details,
 journal, declarations, headline-run GPU, WhiteCloak model sizes, ACORN evaluation type,
 expert checks. Review files in `paper/manuscript/supervisor_review/`.
+
+## Corrected attack runs (v1) expose two bound bugs; v2 notebooks (2026-12-08)
+
+**The 6-minute run.** `RUN_NORM_ATTACK_FIXED_*` found its own branch from the
+first run, resumed after the last round, ran nothing and re-pushed the
+stored history (`seconds_this_session` 0). The real runs finished on
+2026-12-06/07: scale 7,355 s, noise 7,376 s, low-and-slow 19,802 s
+(`results/fixed_attacks_v1/`).
+
+**v1 results (tiny_cnn+MNIST, 10 of 50 attackers).** V3 accepted every
+SAMPLED attacker in every round (0-4 per round) in all three runs; V6
+rejected every unsampled one; nobody was ever flagged or opened.
+Scale-to-0.95-bound destroyed the model (accuracy 0.241 after round 1,
+~0.10 from round 3). Noise reached 0.888 after 10 rounds. Low-and-slow
+oscillated (0.10-0.87) for 12 rounds, then reached 0.946 at round 25;
+in rounds 24-25 V3 rejected 1 and 7 honest clients.
+
+**Bug A: round-0 bound from synthetic updates.**
+`bootstrap_norms_from_model_dim` (10 Gaussian deltas, scale 5.0 per
+coordinate) put B_0 at ~736 in float-norm units; real tiny_cnn updates
+are orders of magnitude smaller (B_t had decayed to 0.14 by round 24 of
+low-and-slow, where honest updates were ~0.17). Fix:
+`fl/round_loop.py::bootstrap_norms_from_server_root` trains 10 copies of
+the initial model on 950-image draws from the server's own root set with
+the clients' training settings and returns the quantized update norms;
+also used for theta calibration. Smoke-tested (weights restored).
+
+**Bug B: zero updates in the bound update.** Since 2026-11-09 every
+unsampled client submits an all-zero update; the bound was updated from
+the norms of ALL accepted submissions, ~75 % zeros at p = 0.25, so
+median and MAD were 0 and B_t shrank by (1 - 0.3) every round.
+Fix: `fl/norm_rule.py::update_threshold_from_sampled` uses non-zero norms
+only (V6 guarantees sampled <=> non-zero); a round with none keeps B_t.
+
+**Sketch slack.** With a bound derived from real, tightly bunched
+norms, sketch error (squared norm read up to 1.045x at m = 8192) could
+reject an honest client at the bound. `with_sketch_slack` widens B_t by
+sqrt(1 + 0.05) (`norm_rule.sketch_slack: 0.05` in the config),
+recomputed from median/MAD so it never compounds.
+
+Tests: `tests/test_norm_rule_sampled_only.py` (4: bound tracks honest
+norms with zero updates present; the old update collapses below
+0.7^20 of honest scale; no sampled norm keeps B_t; slack widens once).
+
+**Effect on earlier results.** Both bugs date from 2026-11-09, so every
+headline run had a bound starting ~736 and decaying 0.7x per round.
+Model-replacement updates (norm ~14,000 in float units) were above it in
+every round, so those rejections and the accuracy results stand, but no
+run so far shows that the bound is TIGHT. The clean runs had no honest
+rejections because 20 rounds of decay (736 x 0.7^19 ~ 0.84) did not yet
+reach honest scale.
+
+**v2 notebooks** (`RUN_NORM_ATTACK_V2_{SCALE,NOISE,LOWSLOW,CLEAN}`, new
+branches `results-fixed-norm-attack-*-v2`, so nothing resumes from v1):
+real-data bootstrap, sampled-only update, slack. CLEAN (no attackers, 10
+rounds) checks that the tighter bound rejects no honest client.

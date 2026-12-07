@@ -33,14 +33,14 @@ from verifier.audit import independent_v5_check
 from crypto.sketch import TorchSketchProjector
 
 from .client import (
-    ClientKeys, ClientRoundContext, round_step_phase1, round_step_phase2, quantize, center_mod_p_mask,
+    ClientKeys, ClientRoundContext, round_step_phase1, round_step_phase2, quantize, center_mod_p_mask, local_train_delta,
     share_self_mask_secret, share_blinding_self_mask_secret, bound_in_update_units,
 )
 from .server import run_round, apply_update, UnmaskingMaterial
 from .vector_store import (
     RoundVectorStore, DEFAULT_BUDGET_BYTES, DEFAULT_SKETCH_BATCH_BYTES, suggested_batch_size,
 )
-from .norm_rule import bootstrap_from_server_root, update_threshold_ema
+from .norm_rule import bootstrap_from_server_root, update_threshold_ema, update_threshold_from_sampled, with_sketch_slack
 from .suspect_tracker import SuspectTracker
 from .models import flatten_state_dict, unflatten_to_state_dict
 from .eval_hook import EVAL_FAILED, run_eval_fn_safely
@@ -107,6 +107,44 @@ def precompute_pairwise_secrets(x25519_sks: list, x25519_pks: list) -> dict:
             for j in range(n) if j != i
         }
     return out
+
+
+def bootstrap_norms_from_server_root(model, root_data, CFG, n_samples: int = 10, subset_size: int = 950,
+                                     seed: int = 0, verbose: bool = True) -> np.ndarray:
+    """Round-0 B_t bootstrap and calibration norms from REAL updates
+    (ARCHITECTURE.md ROADMAP §3.4: "server computes norms on its own
+    root-set data"). The server trains `n_samples` copies of the
+    initial model, each on `subset_size` images drawn from its own
+    root set, with the clients' local-training settings, and returns
+    the L2 norms of the quantized updates -- the units of B_t.
+    Replaces bootstrap_norms_from_model_dim's synthetic deltas, which
+    put B_0 at ~736 in float-norm units, orders of magnitude above real
+    tiny_cnn updates, so an attacker at 0.95 B_t passed V3 with an
+    update that destroyed the model (FIX.md 2026-12-08). The model's
+    weights are restored afterwards."""
+    from .models import flatten_state_dict, unflatten_to_state_dict
+    import torch
+    lt = CFG["local_training"]
+    qbits = CFG["protocol"]["quant_bits"]
+    w0, shapes = flatten_state_dict(model)
+    rng = np.random.default_rng(seed)
+    n_root = int(root_data.labels.shape[0])
+    norms = []
+    try:
+        for s_i in range(n_samples):
+            idx = torch.as_tensor(rng.choice(n_root, size=min(subset_size, n_root), replace=False))
+            sub = type(root_data)(images=root_data.images[idx], labels=root_data.labels[idx])
+            delta = local_train_delta(model, w0, sub, lt["lr"], lt["local_epochs"], lt["batch_size"],
+                                      momentum=lt.get("momentum", 0.0), seed=seed + s_i)
+            q = center_mod_p_mask(quantize(delta, bits=qbits)).astype(np.float64)
+            norms.append(float(np.linalg.norm(q)))
+    finally:
+        model.load_state_dict(unflatten_to_state_dict(w0, shapes))
+    norms = np.array(norms)
+    if verbose:
+        print(f"bootstrap_norms_from_server_root: {n_samples} real updates of {subset_size} root images; "
+              f"quantized norms median {np.median(norms):.0f} (float {np.median(norms) / 2 ** qbits:.4f})")
+    return norms
 
 
 def bootstrap_norms_from_model_dim(
@@ -519,7 +557,8 @@ def run_training_loop(
     share_t = secagg_share_threshold if secagg_share_threshold is not None else (2 * n_clients) // 3 + 1
 
     w_t, model_shapes = flatten_state_dict(model)
-    threshold = bootstrap_from_server_root(server_root_norms, k=k)
+    sketch_slack = CFG["norm_rule"].get("sketch_slack", 0.0)
+    threshold = with_sketch_slack(bootstrap_from_server_root(server_root_norms, k=k), sketch_slack)
     # 2026-11-19: reuses server_root_norms (the SAME array B_t's own
     # bootstrap above just consumed) to calibrate theta -- see
     # fl/evidence.py::calibrate_theta_from_norms's docstring for why
@@ -977,7 +1016,13 @@ def run_training_loop(
                             pseudonym_to_escrow[pseudonym], evidence_state.epoch, evidence_state.certificate,
                         )
 
-            threshold = update_threshold_ema(threshold, next_round_norms, k=k, alpha=ema_alpha)
+            # FIX.md 2026-12-08: unsampled clients submit all-zero updates
+            # (V6 enforces sampled <=> v != 0), so ~(1-p) of the accepted
+            # norms are 0; feeding them in drove median and MAD to 0 and
+            # made B_t decay by (1 - ema_alpha) every round until it cut
+            # into honest clients. Only sampled (non-zero) norms update B_t.
+            threshold = with_sketch_slack(
+                update_threshold_from_sampled(threshold, next_round_norms, k=k, alpha=ema_alpha), sketch_slack)
 
             if verbose:
                 v5_msg = "PASS" if audit.v5_passed else f"FAIL: {audit.detail}"
