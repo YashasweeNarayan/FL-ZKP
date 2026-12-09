@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{Attackers that stay within the corrected bound (\texttt{tiny\_cnn}+MNIST, 10 of 50 clients attacking, final protocol, one run each). Sampled: attacker submissions in rounds where the attacker's VRF bit was 1.}\label{tab:bounded}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
+\toprule
+Run & Rounds & \makecell{Sampled attacker\\submissions accepted} & \makecell{Unsampled\\rejected (V6)} & \makecell{Honest\\rejected} & Flagged & \makecell{Final\\accuracy} \\
+\midrule
+No attacker & 10 & -- & -- & 0 & 0 & 0.9792 \\
+Noise, norm $0.5B_t$ & 10 & 29 of 34$^{a}$ & 66 & 0 & 0 & 0.9802 \\
+Low and slow, $0.3B_t$ & 25 & 68 of 68 & 182 & 0 & 0 & 0.9834 \\
+Scale to $0.95B_t$ & \multicolumn{6}{c}{\ph{MISSING EXPERIMENTAL DATA}} \\
+\botrule
+\end{tabular*}
+\footnotetext[a]{In round 1 the sampled attackers' updates plus noise exceeded the bound and V3 rejected them.}
+\end{table}

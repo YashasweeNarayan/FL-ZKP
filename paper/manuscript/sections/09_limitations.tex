@@ -2,7 +2,7 @@
 
 \paragraph{Scope of the guarantees.}
 \begin{itemize}
-\item \emph{Direction-only attacks.} The norm bound and norm-only evidence do not stop updates with honest norms, such as sign flips.
+\item \emph{Attacks with honest norms.} The norm bound and norm-only evidence do not stop updates of honest size: sign flips reduce accuracy on non-IID data, and attackers within the bound are never flagged.
 \item \emph{Aggregate leakage.} Differential privacy is disabled, and the released aggregate leaks class-level information (Section~\ref{sec:res-conf}).
 \item \emph{Proof of training.} V6 enforces the sampling bit; a sampled client can still send a small update it did not train for.
 \item \emph{Two trade-offs.} Submissions of one client are linked within an epoch (Section~\ref{sec:design-auth}), and the identities of excluded submissions are revealed by unmasking, as in every pairwise-mask design (Section~\ref{sec:related}).
@@ -10,13 +10,13 @@
 \item \emph{Revocation.} An opened key is removed from the opening ring for the residual-anonymity count, but the signing ring is not reconfigured within the evaluated runs.
 \end{itemize}
 
-\paragraph{Evidence and calibration.} The theorems are proof sketches, not machine-checked, and the two-scope ring signature and the edge case of Lemma~\ref{lem:norm} await expert review. Theorem~\ref{thm:falseacc} assumes that honest norms are distributed like the calibration norms; in our runs these came from a synthetic bootstrap, so the false-accusation bound is supported only by the measured count (no openings in 16 clean runs), not by the theorem.
+\paragraph{Evidence and calibration.} The theorems are proof sketches, not machine-checked, and the two-scope ring signature and the edge case of Lemma~\ref{lem:norm} await expert review. Theorem~\ref{thm:falseacc} assumes that honest norms are distributed like the calibration norms, which are now computed on the server's own data; for non-IID clients this assumption is weaker, and the false-accusation bound is supported by the measured count (no honest opening in any run) rather than by the theorem alone.
 
 \paragraph{Experimental validity.}
 \begin{itemize}
 \item \emph{Scale.} 50 clients, 20 rounds, two models at the scale of the closest peer work, two datasets. The 20-round runs lie within one 25-round epoch, and \texttt{small\_resnet}+FEMNIST has not converged after 20 rounds.
-\item \emph{Protocol version.} The headline accuracy and attack runs predate four cryptographic changes; a four-round rerun on the final protocol reproduced their security behaviour (Table~\ref{tab:finalcheck}).
-\item \emph{Missing attack results.} Results for attacks near the bound are pending (Section~\ref{sec:res-valid}).
+\item \emph{Protocol version.} The headline accuracy and attack runs predate four cryptographic changes and the corrected bound; a four-round rerun on the final protocol reproduced their security behaviour (Table~\ref{tab:finalcheck}), and the corrected bound only tightens V3 (Section~\ref{sec:setup}). The corrected bound was run on \texttt{tiny\_cnn}+MNIST only.
+\item \emph{Missing attack result.} Scaling to $0.95B_t$ has not been run with the corrected bound (Section~\ref{sec:res-valid}).
 \item \emph{Timing.} All parties run in one process: times are single-machine sums, and network latency, bandwidth and timing correlations across the cascade are not modelled.
 \item \emph{Statistics.} Attack-grid cells, the robust-aggregation comparison and the final-protocol check are single runs.
 \end{itemize}

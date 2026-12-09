@@ -112,7 +112,7 @@ Shamir secrecy \cite{shamir1979share} and DKG secrecy \cite{pedersen1991threshol
 \begin{theorem}[Bounded false accusation; statistical]\label{thm:falseacc}
 Assume (EXCH) that an honest client's per-round norm ratio $\hat n_k/B_t$ is distributed as the calibration norms. Then an honest client is opened in an epoch with probability at most $\alpha+\epsilon_{\mathrm{MC}}$, where $\epsilon_{\mathrm{MC}}\le\sqrt{\ln(2/\eta)/(2\cdot2000)}$ with confidence $1-\eta$ (Dvoretzky--Kiefer--Wolfowitz).
 \end{theorem}
-\evlevel{statistical argument under an assumption about the data, not about cryptography. In the evaluated runs the calibration norms come from a synthetic bootstrap (Section~\ref{sec:setup}), so (EXCH) is not established; the measured false-opening count is reported instead: none in 16 clean runs}
+\evlevel{statistical argument under an assumption about the data, not about cryptography. With the corrected bound, the calibration norms come from updates trained on the server's own data, which makes (EXCH) plausible for IID clients but does not establish it; the measured count is reported alongside: no honest pseudonym crossed $\theta$ in 16 clean headline runs or in the 45 rounds run with the corrected bound}
 
 \begin{theorem}[Committee reconfiguration]\label{thm:reconf}
 A roster is installed only with Schnorr signatures of $t_c$ outgoing members; resharing gives new members Feldman-checkable shares of the same $\sktr$; old shares are useless only if outgoing members erase them.

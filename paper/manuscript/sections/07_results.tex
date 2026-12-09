@@ -18,7 +18,17 @@ Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} report test accuracy afte
 
 \input{tables/tab_finalcheck}
 
-\paragraph{Attacks that respect the bound.} A sign flip keeps the norm of an honest update, so V3 accepts it by design: in the baseline grid it was accepted in every round at every fraction and never crossed $\theta$. Its effect on accuracy grows with the attacker fraction and is largest on non-IID data (Figure~\ref{fig:signflip}): \texttt{small\_resnet}+FEMNIST drops to 0.4487 at 30\% against 0.6775 without attackers, while \texttt{tiny\_cnn}+MNIST loses at most 0.0065. For additive noise, scaling to $0.95B_t$ and scaling to $0.3B_t$, the grid runs used the bound in the wrong units and submitted updates far outside it, so they do not test attacks near the bound; corrected runs are pending \ph{MISSING EXPERIMENTAL DATA: corrected runs RUN\_NORM\_ATTACK\_FIXED\_\{SCALE, NOISE, LOWSLOW\}}.
+\paragraph{Attacks with honest norms.} A sign flip keeps the norm of an honest update, so V3 accepts it by design: in the baseline grid it was accepted in every round at every fraction and never crossed $\theta$. Its effect on accuracy grows with the attacker fraction and is largest on non-IID data (Figure~\ref{fig:signflip}): \texttt{small\_resnet}+FEMNIST drops to 0.4487 at 30\% against 0.6775 without attackers, while \texttt{tiny\_cnn}+MNIST loses at most 0.0065.
+
+\paragraph{Attacks that stay within the bound.} With the corrected bound (Section~\ref{sec:setup}), we ran ten attackers (20\%) on \texttt{tiny\_cnn}+MNIST that add Gaussian noise of norm $0.5B_t$ to their trained update for 10 rounds, or scale it to $0.3B_t$ (``low and slow'') for 25 rounds, one full epoch, next to a clean run of 10 rounds (Table~\ref{tab:bounded}, Figure~\ref{fig:bounded}). The bound started at about 1.55 in float-norm units and followed the shrinking honest updates down to about 0.62 after 10 rounds and 0.44 after 25. V6 rejected every attacker that was not sampled in its round, since each sent a non-zero update. Attackers that were sampled passed V3 in every round except the first round of the noise run, where the sum of a fresh update and the noise exceeded the bound: 29 noise and 68 low-and-slow submissions were aggregated in all. They did not change accuracy measurably: after 10 rounds the noise run reached 0.9802 against 0.9792 for the clean run, and after 25 rounds the low-and-slow run reached 0.9834. The corrected bound rejected no honest submission in the 45 rounds. Scaling to $0.95B_t$ was not re-run with the corrected bound \ph{MISSING EXPERIMENTAL DATA: RUN\_NORM\_ATTACK\_V2\_SCALE}.
+
+\input{tables/tab_bounded}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_bounded.pdf}
+\caption{Test accuracy per round on \texttt{tiny\_cnn}+MNIST with the corrected bound: no attacker, and ten of 50 clients adding Gaussian noise of norm $0.5B_t$ or scaling their update to $0.3B_t$. One run each.}\label{fig:bounded}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -37,7 +47,7 @@ Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} report test accuracy afte
 \subsection{O3: traceability}\label{sec:res-trace}
 In all 16 attack runs, every attacker's pseudonym crossed $\theta$ in round 0, the first round. The model-replacement updates have norms far above the bound, so one round of evidence suffices. In the 16 clean runs no pseudonym crossed $\theta$ and nobody was opened. For seed 3 the notebooks checked every opening against the list of attackers as it happened: across the 16 recorded sessions, all 28 openings named a real attacker, and in each of the four configurations one session opened all seven attackers. The final-protocol run opened seven identities in round 0, exactly the seven attackers. After seven openings the remaining submissions hide among 43 keys, $H(T)=\log_2 43=5.43$ bits instead of $\log_2 50=5.64$ bits.
 
-These openings were triggered by attackers that V3 also rejected. The evidence trigger matters for misbehaviour that passes every check; the sign-flip attackers above pass V3 and were never flagged, which is the expected behaviour of norm-only evidence for an attack that does not change the norm (Section~\ref{sec:discussion}).
+These openings were triggered by attackers that V3 also rejected. No attacker that passed V3 was ever flagged: neither the sign-flip attackers, whose updates have honest norms, nor the noise and low-and-slow attackers, whose evidence totals stay within the range of honest pseudonyms because their norms do ($\theta\approx9.7$ in those runs). This is the expected behaviour of norm-only evidence, and it means that in our evaluation identification adds accountability for provably invalid submissions rather than detecting submissions that pass every check (Section~\ref{sec:discussion}).
 
 \paragraph{Protocol tests.} Against the implementation with real cryptography: a Sybil client submitting twice in a real round is accepted once (V2, A3); a submission replayed from the previous round is rejected (V1, A4) while a fresh one from the same client is accepted; a false ``not sampled'' claim is rejected (V6, A4); an identity-laundered submission is rejected by V4, and is accepted with an opening that names the victim when $\Rcons$ is disabled (A5); and six colluding key holders cannot open an escrow (A7).
 

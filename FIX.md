@@ -4783,3 +4783,13 @@ reach honest scale.
 branches `results-fixed-norm-attack-*-v2`, so nothing resumes from v1):
 real-data bootstrap, sampled-only update, slack. CLEAN (no attackers, 10
 rounds) checks that the tighter bound rejects no honest client.
+
+## v2 corrected-bound results and manuscript revision 2 (2026-12-10)
+
+Fetched `results-fixed-norm-attack-{clean,noise,lowslow}-v2` (all complete);
+`results-fixed-norm-attack-scale-v2` does not exist on GitHub. Summary in
+PAPER_RESULTS.md section 11: no honest client rejected in 45 rounds; bounded
+attackers accepted when sampled, rejected by V6 when not, never flagged;
+accuracy equal to clean. Manuscript revised: Section 4.7 bound, Section 6
+protocol versions, Section 7.2 Table 6 and Figure 6, Sections 7.3/8/9, abstract,
+conclusion, Theorem 8 note, Algorithms 1 and 3; review files updated.

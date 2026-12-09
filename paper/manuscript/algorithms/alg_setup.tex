@@ -8,6 +8,7 @@
 \EndFor
 \State $\mathcal{R}\gets(\mathit{pk}_1,\dots,\mathit{pk}_n)$; post $\mathcal{R}$ to $\mathit{BB}$
 \State key holders run Pedersen DKG: each $K_j$ gets share $\sktr^{(j)}$ and Feldman commitments; $\PKtr$ to $\mathit{BB}$
-\State fix $(m,\delta,n_{\mathrm{w}},p,R,k_{\min},\alpha)$; bootstrap $B_0$ and the calibration norms
+\State fix $(m,\delta,n_{\mathrm{w}},p,R,k_{\min},\alpha,\epsilon_{\mathrm{sk}})$
+\State server trains 10 copies of $w_0$ on 950-image draws of its own data; their quantised update norms give $B_0$ and the calibration norms
 \end{algorithmic}
 \end{algorithm}

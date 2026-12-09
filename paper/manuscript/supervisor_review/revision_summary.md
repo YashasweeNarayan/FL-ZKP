@@ -32,3 +32,14 @@ rules shaped the text, the conflicts resolved, and the rule candidates found.
 | security | all | Label every security statement with its evidence level (proof, sketch, test, run). | journal + general | pattern |
 | setup | protocol version | When results come from different protocol versions, state which result used which, and give a consistency run. | general | single |
 | figures | all | Draw figures at the template's exact text width and check the smallest text at that width. | general | pattern |
+
+## Revision 2 (2026-12-10): corrected norm bound
+| Change | Where |
+|---|---|
+| Bound bootstrapped from real server-side updates, updated from sampled submissions only, widened by sketch slack | Section 4.7, Algorithms 1 and 3 |
+| Which runs used which bound; monotonicity argument | Section 6, Protocol version |
+| Results for attackers within the bound (noise, low-and-slow) and a clean run | Section 7.2, Table 6, Fig. 6 |
+| Bounded attackers never flagged: evidence trigger only fired on V3-rejected submissions | Sections 7.3, 8, 9, abstract, conclusion |
+| Theorem 8 evidence note: calibration on real norms | Section 5 |
+
+Rule candidate: before trusting a defence's result, check the defence's own parameter (here the bound) against the honest data it is meant to fit. Evidence: single (found two bugs).

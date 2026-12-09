@@ -331,3 +331,5 @@ Per `ROADMAP.md` §0.1: all 13 crypto primitives, both circuit specifications, t
 **SIXTY-SEVENTH item, 2026-12-07: Springer manuscript draft complete.** paper/manuscript/main.pdf (39 pp.) with sources, figure script and supervisor review files. Blocking: corrected near-bound attack runs, author/journal details. Detail: FIX.md.
 
 **SIXTY-EIGHTH item, 2026-12-08: v1 corrected attack runs exposed two bound bugs.** All sampled near-bound attackers passed V3 and none was flagged; scale-to-bound destroyed the model. Cause: synthetic round-0 bound (~736 float) and zero updates of unsampled clients collapsing the bound update. Fixed (real root-set bootstrap, sampled-only update, sketch slack, 4 tests). v2 notebooks incl. a clean run, not yet run. Detail: FIX.md.
+
+**SIXTY-NINTH item, 2026-12-10: v2 results in; manuscript revision 2.** Corrected bound: 0 honest rejections in 45 rounds; noise/low-and-slow attackers within the bound accepted but harmless (0.9802/0.9834 vs 0.9792 clean), never flagged. Scale-v2 run missing. Manuscript 41 pp. Detail: FIX.md, PAPER_RESULTS section 11.

@@ -18,6 +18,6 @@
 \State \textbf{F7e}: check $\sum_{k\in A}C_{y_{k,i}}=\Com\bigl((\Pi_{\sigma_t}Q)_i;\sum_{k\in A}r_{k,i}\bigr)$ for all $i$; on failure abort and bisect (F7f)
 \State $w_{t+1}\gets w_t+\mathsf{Dequantise}(Q)/|A|$
 \State for every submission: add $\sqrt{v/(m\delta)}/B_t$ to the total of its $P_e$; flag totals that first exceed $\theta$
-\State $B_{t+1}\gets$ smoothed (median $+3\cdot1.4826\cdot$MAD) of the accepted norm estimates
+\State $B_{t+1}\gets\sqrt{1+\epsilon_{\mathrm{sk}}}\cdot$ smoothed (median $+3\cdot1.4826\cdot$MAD) of the accepted \emph{sampled} ($v>0$) norm estimates
 \end{algorithmic}
 \end{algorithm}

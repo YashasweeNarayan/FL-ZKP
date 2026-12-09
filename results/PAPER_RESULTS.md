@@ -139,3 +139,16 @@ Reading: the masked update is at chance (B=1 masked: 2 of 8 single images recogn
 ## 10. Corrected near-bound attacks, v1 (2026-12-06/07; `results/fixed_attacks_v1/`) -- superseded by v2
 
 tiny_cnn+MNIST, 10 of 50 attackers, final protocol. V3 accepted every sampled attacker; V6 rejected every unsampled one; no flags, no openings. Final accuracy: scale-to-0.95-bound ~0.10 from round 3 (model destroyed); noise (norm 0.5 bound) 0.888 after 10 rounds; low-and-slow 0.946 after 25 rounds (7 honest clients rejected in round 25). Cause: round-0 bound from synthetic updates (~736 float-norm units) and a bound update that counted unsampled clients' zero updates. Both fixed 2026-12-08 (FIX.md); v2 runs pending. Not for the paper except as the reason for the fix.
+
+## 11. Corrected-bound runs, v2 (2026-12-07/08; `results/fixed_attacks_v2/`)
+
+tiny_cnn+MNIST, final protocol, corrected bound (real root-set bootstrap, sampled-only update, sketch slack 0.05). One run each.
+
+| run | rounds | sampled attacker subs accepted | unsampled rejected (V6) | honest rejected | flagged | final acc |
+|---|---|---|---|---|---|---|
+| clean | 10 | -- | -- | 0 | 0 | 0.9792 |
+| noise, norm 0.5 B_t, 10 attackers | 10 | 29 of 34 (5 rejected by V3 in round 1) | 66 | 0 | 0 | 0.9802 |
+| low-and-slow, 0.3 B_t, 10 attackers | 25 | 68 of 68 | 182 | 0 | 0 | 0.9834 |
+| scale to 0.95 B_t | missing (branch results-fixed-norm-attack-scale-v2 not on GitHub) | | | | | |
+
+theta ~9.65-9.69. B_t (float-norm units, derived from the v of V6-rejected unsampled attackers): ~1.55 at round 1, ~0.62 at round 10, ~0.44 at round 25 (was ~736 at round 0 with the synthetic bootstrap). Times: 7,141 / 7,258 / 18,361 s.

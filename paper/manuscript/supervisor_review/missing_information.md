@@ -1,4 +1,4 @@
-# Missing information — JANUS-FL manuscript (2026-12-07)
+# Missing information — JANUS-FL manuscript (updated 2026-12-10)
 
 Every item below appears in the PDF as a red bracketed placeholder, or is a decision the
 authors must make before submission. Nothing in the manuscript was invented to fill these.
@@ -19,7 +19,8 @@ authors must make before submission. Nothing in the manuscript was invented to f
 ## Experimental data [MISSING EXPERIMENTAL DATA]
 | Item | Where | How to get it |
 |---|---|---|
-| Attacks near the bound: noise (norm 0.5 B), scale to 0.95 B, low-and-slow 0.3 B | Section 7.2 | Run `RUN_NORM_ATTACK_FIXED_SCALE` (~2.5–3 h), `_NOISE` (~2.5–3 h), `_LOWSLOW` (25 rounds, ~6–7 h). The earlier grid cells for these three attacks are invalid (bound in the wrong units, FIX.md 2026-12-07). |
+| Scale to 0.95 B_t with the corrected bound | Section 7.2, Table 6 | Run `RUN_NORM_ATTACK_V2_SCALE` (~2.5–3 h); its branch `results-fixed-norm-attack-scale-v2` is not on GitHub. Noise, low-and-slow and clean v2 runs are in. |
+| Clean run with the corrected bound on FEMNIST (recommended) | Section 9 | New notebook needed (~2.5–3 h): checks that the tighter bound rejects no honest client on non-IID data. |
 | Clean comparison on the final protocol (optional) | Section 7.2 | `RUN_FINAL_PROTOCOL_CHECK` with `RUN_CLEAN = True` (+1 h). |
 | Per-image identification test for gradient inversion (optional) | Section 7.5 | Is each reconstruction closer to its own image than to other images of the same digit? Not built. |
 

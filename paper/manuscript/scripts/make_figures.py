@@ -5,6 +5,7 @@ Every number drawn comes from:
   results/PAPER_RESULTS.md, section 5      baseline-attack grid (incl. log-only cells)
   results/followup/ladder_*.json           cost ladder
   results/followup/sketch_distortion_and_scale.json
+  results/fixed_attacks_v2/*.json            corrected-bound runs
 
 Run from anywhere:  python3 paper/manuscript/scripts/make_figures.py
 Writes PDF figures to paper/manuscript/figures/.
@@ -187,6 +188,26 @@ def fig_sketch_and_scale():
     return fig
 
 
+def fig_bounded():
+    """Corrected-bound runs (results/fixed_attacks_v2/): clean, noise of norm 0.5 B_t,
+    low-and-slow at 0.3 B_t; tiny_cnn + MNIST, 10 of 50 attackers, one run each."""
+    runs = [("clean", "no attacker", C_CLEAN, "o"), ("noise", "noise, norm 0.5 B_t (10 attackers)", "#7f8c8d", "s"),
+            ("lowslow", "scaled to 0.3 B_t (10 attackers)", "#41ab5d", "^")]
+    fig, ax = plt.subplots(figsize=(FULL_W, 2.3))
+    for key, label, color, mk in runs:
+        d = json.loads((RES / "fixed_attacks_v2" / f"{key}.json").read_text())
+        rows = [r for r in d["per_round"] if not r.get("aborted")]
+        ax.plot([r["round"] + 1 for r in rows], [r["acc"] for r in rows], color=color, marker=mk, ms=3.0, lw=1.0,
+                label=label.replace("B_t", "$B_t$"))
+    ax.set_xlabel("Round")
+    ax.set_ylabel("Test accuracy")
+    ax.set_xticks([1, 5, 10, 15, 20, 25])
+    ax.margins(x=0.02, y=0.08)
+    ax.legend(loc="lower right", fontsize=7)
+    fig.tight_layout()
+    return fig
+
+
 def crop_gi_figure():
     """Copies the Kaggle reconstruction figure (results/followup/fig_gi_realistic.png,
     drawn by RUN_GI_REALISTIC; its reconstructions are not stored as data) without its
@@ -197,7 +218,7 @@ def crop_gi_figure():
 
 
 FIGURES = {"fig_accuracy.pdf": fig_accuracy, "fig_signflip.pdf": fig_signflip,
-           "fig_cost_ladder.pdf": fig_cost_ladder, "fig_sketch_scale.pdf": fig_sketch_and_scale}
+           "fig_cost_ladder.pdf": fig_cost_ladder, "fig_sketch_scale.pdf": fig_sketch_and_scale, "fig_bounded.pdf": fig_bounded}
 
 if __name__ == "__main__":
     plt.rcParams.update(STYLE)
