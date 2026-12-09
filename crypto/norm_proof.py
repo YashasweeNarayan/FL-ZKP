@@ -223,21 +223,30 @@ def verify_sketch_commitment(sc: SketchCommitment, transcript: bytes, norm_bound
 # ---------------------------------------------------------------------------
 
 def subset_sum_challenge(seed: bytes, m: int, n_tests: int = 8) -> list[list[int]]:
-    """Derives `n_tests` public +-1 weight vectors (length m) from
-    `seed` (the already-public sigma_t / round seed -- never chosen by
-    the client, so it cannot be gamed). Each test checks
-    sum_i w_i * y_i for one weight vector w.
+    """Derives `n_tests` public {0,1} weight vectors (length m) from
+    `seed` (`wraparound_seed`: a hash of the round seed, the transcript
+    and every C_{y_i}, so the weights are fixed only after y is
+    committed). Each test checks sum_i w_i * y_i for one weight vector w.
+
+    2026-12-10 (proof-fixes): two changes, both needed by Lemma 4's proof.
+    (1) Weights in {0,1}, not {+1,-1}. With +-1 weights, flipping w_i
+    changes the sum by 2*y_i mod L, so a coordinate y_i ~ L/2 with
+    2*y_i = small (mod L) -- a "half-integral residue" -- passed the
+    pairing argument. With {0,1}, flipping w_i changes the sum by y_i
+    itself, so both sums lie in the accepted window only if |y_i| is
+    below its width: no residue escapes. (2) Each bit straight from
+    SHAKE-256 (an XOF, modelled as a random oracle), not from a 64-bit
+    LCG seeded by a hash: the pairing argument needs w_i to be a fair
+    coin independent of the other weights, which an LCG's 2^64 possible
+    vectors per test do not give.
     """
     import hashlib
+    n_bytes = (m + 7) // 8
     tests = []
     for t in range(n_tests):
-        h = hashlib.sha256(seed + b":wrap:" + t.to_bytes(4, "little")).digest()
-        rng_state = int.from_bytes(h, "little")
-        weights = []
-        for i in range(m):
-            rng_state = (rng_state * 6364136223846793005 + 1442695040888963407) % (2 ** 64)
-            weights.append(1 if (rng_state >> 63) else -1)
-        tests.append(weights)
+        stream = hashlib.shake_256(b"janus-fl-wrap-weights:v3:" + len(seed).to_bytes(4, "little") + seed
+                                   + t.to_bytes(4, "little")).digest(n_bytes)
+        tests.append([(stream[i >> 3] >> (i & 7)) & 1 for i in range(m)])
     return tests
 
 
@@ -251,7 +260,8 @@ def wraparound_seed(sketch_seed: bytes, sketch_commitment, transcript: bytes) ->
     L to a small value, passing V3 with an arbitrarily large sketch.
     With weights fixed after the commitments, each test catches a sketch
     with any coordinate outside the window with probability >= 1/2
-    (flip-one-sign pairing argument), so n_tests tests leave at most
+    (flip-one-weight pairing argument; weights in {0,1} since
+    2026-12-10, see subset_sum_challenge), so n_tests tests leave at most
     2^-n_tests per attempt; a client that regrinds its commitments Q times
     gets Q * 2^-n_tests, which is why the default n_tests is 40."""
     import hashlib
@@ -307,7 +317,7 @@ def wraparound_window(m: int, model_dim: int, density: float, quant_bits: int) -
 
     max|q_j| <= 2**(quant_bits-1)  (the quantizer's own representable range)
     max|y_i| <= ceil(model_dim*density) * max|q_j|   (at most that many nonzero S-row entries)
-    window    = m * max|y_i|                          (+-1 weighted sum of m such terms)
+    window    = m * max|y_i|                          ({0,1}-weighted sum of m such terms; also bounds a +-1 sum)
     """
     import math
     max_q_abs = 2 ** (quant_bits - 1)
@@ -344,8 +354,8 @@ from .schnorr_nizk import SchnorrProof, schnorr_prove, schnorr_verify
 
 def _weighted_commitment_sum(weights: list[int], commitments: list[Commitment]) -> Point:
     """W = sum_i weights[i] * C_i, weights public and in {-1,0,1} here
-    (subset_sum_challenge only emits +-1, but this does not assume
-    that). A plain loop, not `ristretto.msm` on C_i.point -- msm takes
+    (subset_sum_challenge emits {0,1} since 2026-12-10; this does not
+    assume that). A plain loop, not `ristretto.msm` on C_i.point -- msm takes
     raw Points, Commitments wrap one, so unwrap first."""
     from .ristretto import msm
     return msm(weights, [c.point for c in commitments])

@@ -353,16 +353,30 @@ def _sqrt_mod_prime(a, p):
     return r
 
 
+def _seed_with_free_coordinate(base_seed, sketch_dim, n_known):
+    """A round seed whose first `n_known` weight vectors (derived from the
+    seed alone, i.e. KNOWN before commitment) all put weight 0 on some
+    coordinate. With {0,1} weights (2026-12-10) that coordinate is
+    unconstrained by every known test -- the {0,1} analogue of the +-1
+    attack's cancelling pair."""
+    for k in range(256):
+        seed = base_seed + bytes([k])
+        ws = NP.subset_sum_challenge(seed=seed, m=sketch_dim, n_tests=n_known)
+        free = [i for i in range(sketch_dim) if all(w[i] == 0 for w in ws)]
+        if free:
+            return seed, free[0], ws
+    raise AssertionError("no seed with a free coordinate")
+
+
 def _wrap_attack_phase2(sketch_seed, sketch_dim, n_tests, commitment_point, weights_from):
     from crypto.ristretto import group_order
     L = group_order()
     rng = np.random.default_rng(5)
     y = [int(v) for v in rng.integers(-3, 4, size=sketch_dim)]
-    old_w = NP.subset_sum_challenge(seed=sketch_seed, m=sketch_dim, n_tests=4)
-    pair = next((j, k) for j in range(sketch_dim) for k in range(j + 1, sketch_dim)
-                if all(w[j] == -w[k] for w in old_w))
-    X = next(r for s in range(3, 400) if (r := _sqrt_mod_prime(s * pow(2, -1, L), L)) and r > 2 ** 200)
-    y[pair[0]] = y[pair[1]] = X
+    sketch_seed, free_i, old_w = _seed_with_free_coordinate(sketch_seed, sketch_dim, 4)
+    # X^2 = s (mod L) for a small s, with |X| ~ 2^250: v stays tiny.
+    X = next(r for s in range(3, 400) if (r := _sqrt_mod_prime(s, L)) and 2 ** 200 < r < L - 2 ** 200)
+    y[free_i] = X
     transcript = b"norm_proof:" + commitment_point.b
     sc, y_bl, _ = NP.commit_sketch(y, transcript)
     sc.v = sum(v * v for v in y) % L                      # the attacker reports v mod L
@@ -373,21 +387,22 @@ def _wrap_attack_phase2(sketch_seed, sketch_dim, n_tests, commitment_point, weig
     bindings, rps = [], []
     for j, w in enumerate(weights_list):
         tx = transcript + b":wrap:" + j.to_bytes(4, "little")
-        s = sum(wi * yi for wi, yi in zip(w, y))
+        s = sum(wi * yi for wi, yi in zip(w, y)) % L
+        s = s - L if s > L // 2 else s                    # centred representative
         shifted = min(max(s + window, 0), (1 << n_bits) - 1)
         rp, agg_bl = prove_range(shifted, n_bits)
         bindings.append(NP.prove_wraparound_binding(y, y_bl, w, window, tx, recompose_commitment(rp), agg_bl))
         rps.append(rp)
     from types import SimpleNamespace
     return SimpleNamespace(sketch_commitment=sc, wraparound_bindings=bindings, wraparound_range_proofs=rps), \
-        weights_list, window, transcript
+        weights_list, window, transcript, sketch_seed
 
 
 def test_wraparound_attack_passes_if_weights_are_known_in_advance():
     """Demonstrates the attack the 2026-12-05 change closes: every check V3
     performs passes, with weights derived from sigma_t alone."""
     commitment_point = pedersen_commit(Scalar.from_int(4242), Scalar.random()).point
-    ph2, weights, window, tx = _wrap_attack_phase2(b"sigma-known", 16, 4, commitment_point, "sigma_t")
+    ph2, weights, window, tx, _ = _wrap_attack_phase2(b"sigma-known", 16, 4, commitment_point, "sigma_t")
     assert NP.verify_sketch_commitment(ph2.sketch_commitment, tx, norm_bound_sq=10 ** 6)
     for j, w in enumerate(weights):
         tj = tx + b":wrap:" + j.to_bytes(4, "little")
@@ -400,9 +415,9 @@ def test_wraparound_attack_passes_if_weights_are_known_in_advance():
 def test_wraparound_attack_is_rejected_with_weights_after_commitment():
     import fl.server as server
     commitment_point = pedersen_commit(Scalar.from_int(4243), Scalar.random()).point
-    ph2, _, _, _ = _wrap_attack_phase2(b"sigma-known", 16, 16, commitment_point, "after_commitment")
+    ph2, _, _, _, seed = _wrap_attack_phase2(b"sigma-known", 16, 16, commitment_point, "after_commitment")
     assert not server.check_V3_norm_bound(ph2, 1000.0, commitment_point, 16, MODEL_DIM,
-                                           b"sigma-known", QUANT_BITS, DENSITY, 16)
+                                           seed, QUANT_BITS, DENSITY, 16)
 
 
 # --------------------------------------------------------------------

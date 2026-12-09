@@ -4793,3 +4793,38 @@ attackers accepted when sampled, rejected by V6 when not, never flagged;
 accuracy equal to clean. Manuscript revised: Section 4.7 bound, Section 6
 protocol versions, Section 7.2 Table 6 and Figure 6, Sections 7.3/8/9, abstract,
 conclusion, Theorem 8 note, Algorithms 1 and 3; review files updated.
+
+## proof-fixes branch: what Lemma 2 and Lemma 4 need for full proofs (2026-12-10)
+
+Branch `proof-fixes`, not merged into main until `RUN_PROOF_FIXES_DEMO` passes.
+
+1. `crypto/norm_proof.py::subset_sum_challenge`: wraparound weights in {0,1},
+   each bit from SHAKE-256 (domain `janus-fl-wrap-weights:v3`). Was +-1 from a
+   64-bit LCG seeded by SHA-256. (a) With +-1 weights flipping one weight moves
+   the sum by 2*y_i, so half-integral residues y_i ~ (L+1)/2 passed: four of
+   them pass every test and read as v = 1 (now a test). With {0,1} the move is
+   y_i itself. (b) The pairing argument needs uniform independent weights; an
+   LCG gives at most 2^64 vectors per test (a proof gap, not a known attack).
+2. `crypto/clsag.py::_transcript`: the ring-signature hash now includes both
+   scopes and their bases, length-prefixed (domain `janus-fl-ring-sig:v2`),
+   as strong Fiat-Shamir requires. Before, the scopes entered only through the
+   R values.
+
+Tests: `tests/test_proof_fixes.py` (11: weights are fair independent bits;
+half-integral sketch reads as v = 1, passes all old +-1 tests, fails the new
+ones, is rejected end to end by server V3; honest sketch still passes; wrong
+scope fails; transcript binds scopes; linkability within round/epoch; tags
+change across epochs; honest key image cannot be moved onto another
+signature). `tests/test_f7_norm_proof.py`: the known-weights attack demo now
+uses a coordinate whose known weights are all 0. Full suite in the shell
+(pure-Python group): 341 passed, 1 skipped (torch); 20 more passed in the
+kernel (no torch there after the container reset).
+
+Proofs: `paper/proofs_draft.md` (Lemma 4 complete; Lemma 2 via the
+Abe-Ohkubo-Suzuki 1-out-of-n construction with an epoch-linkable anonymity
+game, bound 2 n q_Hp Adv_DDH). `abe2002ring` added to paper/references.bib
+(verified against IACR CryptoDB, Springer, OpenAlex).
+
+Demo: `notebooks/RUN_PROOF_FIXES_DEMO.ipynb` (branch results-proof-fixes-demo):
+tests on real rbcl, naive cross-epoch linking (chance expected), microbenchmark
+on the new code. After merge: re-run RUN_FINAL_PROTOCOL_CHECK on the final code.
