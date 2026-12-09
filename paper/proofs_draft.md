@@ -19,7 +19,7 @@ SHAKE-256), `crypto/clsag.py::_transcript` (scopes hashed), both changed on this
 - Σ-protocol facts used (Lemma 1 of the paper): Schnorr, Chaum–Pedersen (equality of
   discrete logs) and the bit-decomposition range proof are 2-special-sound and special
   HVZK; under strong Fiat–Shamir in the ROM they are NIZK proofs of knowledge, with
-  extraction by the forking lemma (Pointcheval–Stern 2000).
+  extraction by the general forking lemma (Bellare–Neven 2006).
 - For z ∈ ℤ_L, z̄ denotes its centred representative in (−L/2, L/2].
 
 ---
@@ -133,8 +133,9 @@ R_link = { ((R, I, J), (π, x)) : P_π = xG ∧ I = xB_t ∧ J = xB_e }.
 ### B.3 Properties and proofs
 
 **B3.1 Knowledge soundness (used by Lemma 3, R_cons).** From any adversary that outputs
-an accepting σ with probability ε after q_H queries to H, the AOS forking argument
-(rewind at the query that closes the ring, answer it afresh; Pointcheval–Stern) yields
+an accepting σ with probability ε after q_H queries to H, the general forking lemma
+(Bellare–Neven 2006: rewind at the hash query that closes the ring, answer it afresh)
+yields
 two accepting signatures with the same T and the same first message at some index i
 but c_i ≠ c'_i. Then x = (s_i − s'_i)/(c'_i − c_i) satisfies P_i = xG, I = xB_t and
 J = xB_e. Success probability ≈ ε²/q_H.
@@ -166,7 +167,10 @@ Textbook ring-signature anonymity says no two signatures can be told apart. That
 false here by design: all of a client's signatures in one epoch carry the same J. The
 definition below allows exactly that linking and nothing more.
 
-*Game Anon-EL.* The challenger generates all keys and gives the adversary the ring and
+*Game Anon-EL.* The game follows the game-based anonymity definitions of Bender, Katz
+and Morselli (2009): adversarially corrupted members, a signing oracle, and a challenge
+on two honest members. It adds one restriction for epoch linkability. The challenger
+generates all keys and gives the adversary the ring and
 the secrets of any members it asks to corrupt, plus a signing oracle Sign(i, μ, ρ_t, ρ_e)
 for uncorrupted i. At the challenge the adversary picks two uncorrupted members a, b,
 a message and scopes (ρ_t*, ρ_e*) such that **neither a nor b is ever queried (before or
@@ -198,6 +202,12 @@ client share J and can be linked; this is the leakage stated in the paper's
 anonymity theorem. **[check]** Whether a reviewer prefers a simulation-based definition
 with an explicit leakage function instead of the game-based restriction above.
 
+*What no linkable ring signature can give.* Bender, Katz and Morselli's strongest notion,
+anonymity against full key exposure, hands the adversary every secret key. No linkable
+scheme meets it: with x_a the adversary computes x_a·H_p(ρ_t*) and compares it with the
+challenge key image. Anon-EL therefore keeps the challenge members' keys secret, which
+is the standard setting for linkable ring signatures.
+
 ### B.4 Why the code change was needed
 
 Before 2026-12-10 the hash input was (digest(R), μ, I, J), without ρ_t, ρ_e or the
@@ -210,12 +220,23 @@ bases are now in T, length-prefixed.
 
 ## References used here
 
+All five were checked against the publisher or IACR records on 2026-12-10.
+
 - M. Abe, M. Ohkubo, K. Suzuki. 1-out-of-n signatures from a variety of keys.
-  ASIACRYPT 2002, LNCS 2501, pp. 415–432. DOI 10.1007/3-540-36178-2_26 (checked against
-  IACR CryptoDB, Springer and OpenAlex, 2026-12-10).
+  ASIACRYPT 2002, LNCS 2501, pp. 415–432. DOI 10.1007/3-540-36178-2_26.
+  *Used for:* the construction (B.2).
 - J. K. Liu, V. K. Wei, D. S. Wong. Linkable spontaneous anonymous group signature for
-  ad hoc groups. ACISP 2004 (`liu2004lsag` in references.bib).
-- D. Pointcheval, J. Stern. Security arguments for digital signatures and blind
-  signatures. J. Cryptology 2000 (`pointcheval2000forking`).
+  ad hoc groups. ACISP 2004 (`liu2004lsag`). *Used for:* key images; multi-extraction
+  in linkability (B3.3).
+- M. Bellare, G. Neven. Multi-signatures in the plain public-key model and a general
+  forking lemma. ACM CCS 2006, pp. 390–399. DOI 10.1145/1180405.1180453.
+  *Used for:* extraction by rewinding at an arbitrary oracle query (B3.1, Part A).
+- A. Bender, J. Katz, R. Morselli. Ring signatures: stronger definitions, and
+  constructions without random oracles. J. Cryptology 22(1):114–138, 2009 (extended
+  abstract TCC 2006). DOI 10.1007/s00145-007-9011-9. *Used for:* the style of the
+  anonymity game and the full-key-exposure remark (B3.5).
 - D. Bernhard, O. Pereira, B. Warinschi. How not to prove yourself. ASIACRYPT 2012
-  (`bernhard2012pitfalls`).
+  (`bernhard2012pitfalls`). *Used for:* why the whole statement is hashed (B.4).
+
+Removed from the earlier draft: Pointcheval–Stern 2000, superseded here by the general
+forking lemma (the manuscript keeps it for Lemma 1's Schnorr-type proofs).
