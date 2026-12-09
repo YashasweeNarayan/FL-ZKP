@@ -1,0 +1,285 @@
+{
+ "commit": "f71566e5cedab8b5e874279b3694dd7f894c7616",
+ "bound": "server-root bootstrap (corrected)",
+ "root_norms_quantized": [
+  100680.69087466573,
+  100735.80921896642,
+  100331.43151575183,
+  101064.00760903953,
+  100934.74088241372,
+  100144.42188659337,
+  100425.06515307819,
+  100663.8863595083,
+  100065.92993122085,
+  100455.90432124933
+ ],
+ "hardware": {
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 4,
+  "python": "3.13.16",
+  "group_backend": "rbcl"
+ },
+ "part_a_attack": {
+  "rounds": 4,
+  "attackers": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "seconds": 2838.2724583930003,
+  "per_round": [
+   {
+    "round": 0,
+    "aborted": false,
+    "acc": 0.9497,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3",
+      "V6"
+     ],
+     "1": [
+      "V3"
+     ],
+     "2": [
+      "V3",
+      "V6"
+     ],
+     "3": [
+      "V3",
+      "V6"
+     ],
+     "4": [
+      "V3",
+      "V6"
+     ],
+     "5": [
+      "V3",
+      "V6"
+     ],
+     "6": [
+      "V3"
+     ]
+    },
+    "honest_rejected": {}
+   },
+   {
+    "round": 1,
+    "aborted": false,
+    "acc": 0.9628,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3"
+     ],
+     "1": [
+      "V3"
+     ],
+     "2": [
+      "V3"
+     ],
+     "3": [
+      "V3",
+      "V6"
+     ],
+     "4": [
+      "V3",
+      "V6"
+     ],
+     "5": [
+      "V3",
+      "V6"
+     ],
+     "6": [
+      "V3",
+      "V6"
+     ]
+    },
+    "honest_rejected": {}
+   },
+   {
+    "round": 2,
+    "aborted": false,
+    "acc": 0.9679,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3",
+      "V6"
+     ],
+     "1": [
+      "V3",
+      "V6"
+     ],
+     "2": [
+      "V3",
+      "V6"
+     ],
+     "3": [
+      "V3",
+      "V6"
+     ],
+     "4": [
+      "V3",
+      "V6"
+     ],
+     "5": [
+      "V3",
+      "V6"
+     ],
+     "6": [
+      "V3",
+      "V6"
+     ]
+    },
+    "honest_rejected": {}
+   },
+   {
+    "round": 3,
+    "aborted": false,
+    "acc": 0.9735,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3",
+      "V6"
+     ],
+     "1": [
+      "V3",
+      "V6"
+     ],
+     "2": [
+      "V3",
+      "V6"
+     ],
+     "3": [
+      "V3",
+      "V6"
+     ],
+     "4": [
+      "V3",
+      "V6"
+     ],
+     "5": [
+      "V3"
+     ],
+     "6": [
+      "V3",
+      "V6"
+     ]
+    },
+    "honest_rejected": {}
+   }
+  ],
+  "rejection_reason_counts": {
+   "V3": 28,
+   "V6": 22
+  },
+  "accepted_attacker_submissions": [],
+  "unexplained_rejections": [],
+  "openings": [
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "f6af5d27e408d5702a3722e1ec086787a493a3abc433dcabbf2dc926be42067d",
+    "evidence_total": 9143.3309583705,
+    "theta": 9.674873140980072,
+    "opened": true,
+    "new_ring_size": 49,
+    "opened_client_index": 0,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.614709844115208
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "ee40113e0fbc80bcd89cfeddc7d3b1b30af5d31033fb712a4f018c913974f546",
+    "evidence_total": 9143.3309583705,
+    "theta": 9.674873140980072,
+    "opened": true,
+    "new_ring_size": 48,
+    "opened_client_index": 1,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.584962500721156
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "96a003b8f520d0dc7b12e306d0034a1dc863b8fd78e1e3376439100eefebee64",
+    "evidence_total": 9143.3309583705,
+    "theta": 9.674873140980072,
+    "opened": true,
+    "new_ring_size": 47,
+    "opened_client_index": 2,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.554588851677638
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "1a261997e52afa4c28ff2ea2d82e7ea28ba827be743a775355ace30c666d2b31",
+    "evidence_total": 9143.3309583705,
+    "theta": 9.674873140980072,
+    "opened": true,
+    "new_ring_size": 46,
+    "opened_client_index": 3,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.523561956057013
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "a4fe0074301ccbd43d7fd881115aec7de3ffdf7b73996f3a8ffb6a05c3fdb449",
+    "evidence_total": 9143.3309583705,
+    "theta": 9.674873140980072,
+    "opened": true,
+    "new_ring_size": 45,
+    "opened_client_index": 4,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.491853096329675
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "883c04c3aad7654b1b9e62913304f86ed1541f4e1c38258001b31be06e1cf65e",
+    "evidence_total": 9143.3309583705,
+    "theta": 9.674873140980072,
+    "opened": true,
+    "new_ring_size": 44,
+    "opened_client_index": 5,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.459431618637297
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "8aa9e24ab8e9f175b4d4a74700a30e7f31a75b51e855ec1c9c0f144f20d0da0d",
+    "evidence_total": 9143.3309583705,
+    "theta": 9.674873140980072,
+    "opened": true,
+    "new_ring_size": 43,
+    "opened_client_index": 6,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.426264754702098
+   }
+  ],
+  "checks": {
+   "no_attacker_update_accepted": true,
+   "every_attacker_rejection_is_V3_or_V6": true,
+   "every_opened_identity_is_an_attacker": true,
+   "at_least_one_opening": true,
+   "accuracy_reported_every_completed_round": true
+  },
+  "pass": true
+ },
+ "part_a_clean": null,
+ "part_b_gi_recognition": null
+}
