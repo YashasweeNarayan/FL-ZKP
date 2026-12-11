@@ -16,6 +16,7 @@ specifies (same discipline fl/client.py's own docstring states for
 itself) -- the only new risk surface here is ORDERING/WIRING.
 """
 from __future__ import annotations
+from dataclasses import dataclass
 
 import os
 import time
@@ -40,7 +41,8 @@ from .server import run_round, apply_update, UnmaskingMaterial
 from .vector_store import (
     RoundVectorStore, DEFAULT_BUDGET_BYTES, DEFAULT_SKETCH_BATCH_BYTES, suggested_batch_size,
 )
-from .norm_rule import bootstrap_from_server_root, update_threshold_ema, update_threshold_from_sampled, with_sketch_slack
+from .norm_rule import (bootstrap_from_server_root, update_threshold_ema, update_threshold_from_sampled, with_sketch_slack,
+                        median_rule_threshold, update_threshold_median_rule, clip_target)
 from .suspect_tracker import SuspectTracker
 from .models import flatten_state_dict, unflatten_to_state_dict
 from .eval_hook import EVAL_FAILED, run_eval_fn_safely
@@ -109,6 +111,13 @@ def precompute_pairwise_secrets(x25519_sks: list, x25519_pks: list) -> dict:
     return out
 
 
+@dataclass
+class _RootSubset:
+    """A plain images+labels training set: all local_train_delta reads."""
+    images: object
+    labels: object
+
+
 def bootstrap_norms_from_server_root(model, root_data, CFG, n_samples: int = 10, subset_size: int = 950,
                                      seed: int = 0, verbose: bool = True) -> np.ndarray:
     """Round-0 B_t bootstrap and calibration norms from REAL updates
@@ -133,7 +142,10 @@ def bootstrap_norms_from_server_root(model, root_data, CFG, n_samples: int = 10,
     try:
         for s_i in range(n_samples):
             idx = torch.as_tensor(rng.choice(n_root, size=min(subset_size, n_root), replace=False))
-            sub = type(root_data)(images=root_data.images[idx], labels=root_data.labels[idx])
+            # FIX.md 2026-12-12: not type(root_data)(...) -- FEMNIST's dataset type also
+            # requires writer_ids, which training never reads (local_train_delta uses only
+            # .images and .labels); that crashed the FEMNIST clean runs at this line.
+            sub = _RootSubset(images=root_data.images[idx], labels=root_data.labels[idx])
             delta = local_train_delta(model, w0, sub, lt["lr"], lt["local_epochs"], lt["batch_size"],
                                       momentum=lt.get("momentum", 0.0), seed=seed + s_i)
             q = center_mod_p_mask(quantize(delta, bits=qbits)).astype(np.float64)
@@ -558,7 +570,17 @@ def run_training_loop(
 
     w_t, model_shapes = flatten_state_dict(model)
     sketch_slack = CFG["norm_rule"].get("sketch_slack", 0.0)
-    threshold = with_sketch_slack(bootstrap_from_server_root(server_root_norms, k=k), sketch_slack)
+    # FIX.md 2026-12-12: "median_clip" (default in configs/mvp_3day.yaml) is
+    # the rule the paper describes; "ema_mad" reproduces the earlier runs.
+    bound_rule = CFG["norm_rule"].get("rule", "ema_mad")
+    if bound_rule not in ("median_clip", "ema_mad"):
+        raise ValueError(f"unknown norm_rule.rule {bound_rule!r}")
+    bound_lam = float(CFG["norm_rule"].get("lam", 1.5))
+    clip_margin = float(CFG["norm_rule"].get("clip_margin", 0.10))
+    if bound_rule == "median_clip":
+        threshold = median_rule_threshold(server_root_norms, lam=bound_lam)
+    else:
+        threshold = with_sketch_slack(bootstrap_from_server_root(server_root_norms, k=k), sketch_slack)
     # 2026-11-19: reuses server_root_norms (the SAME array B_t's own
     # bootstrap above just consumed) to calibrate theta -- see
     # fl/evidence.py::calibrate_theta_from_norms's docstring for why
@@ -570,6 +592,7 @@ def run_training_loop(
         epoch_rounds=epoch_rounds, sampling_rate=sampling_rate,
         server_root_norms=server_root_norms, alpha=evidence_alpha,
         n_permutations=evidence_n_permutations, rng=evidence_rng,
+        worst_case_ev_cap=(1.0 if bound_rule == "median_clip" else None),
     )
     history = []
     start_round = 0
@@ -689,6 +712,7 @@ def run_training_loop(
             # its tests stay in the repo for a future pair-ordered redesign,
             # but round_loop.py must not pass a cache here until one exists.
             pairwise_mask_cache_this_round = None
+            _clip_factors_this_round = {}  # EVALUATION ONLY: client index -> clip factor (honest, sampled)
             for client_idx in eligible_this_round:
                 ctx = ClientRoundContext(
                     keys=ClientKeys(sk=client_sks[client_idx], pk=ring[client_idx], index=client_idx),
@@ -723,6 +747,8 @@ def run_training_loop(
                         if (client_idx in _cheater_indices and cheater_delta_transform is not None)
                         else None
                     ),
+                    clip_norm_q=(clip_target(threshold.B_t, clip_margin) if bound_rule == "median_clip" else None),
+                    eval_sink=_clip_factors_this_round,
                 )
             _t_phase1 = time.time() - _t_phase1_start
 
@@ -1021,8 +1047,20 @@ def run_training_loop(
             # norms are 0; feeding them in drove median and MAD to 0 and
             # made B_t decay by (1 - ema_alpha) every round until it cut
             # into honest clients. Only sampled (non-zero) norms update B_t.
-            threshold = with_sketch_slack(
-                update_threshold_from_sampled(threshold, next_round_norms, k=k, alpha=ema_alpha), sketch_slack)
+            # FIX.md 2026-12-12 (median_clip): every sampled submission of this
+            # round counts, accepted or rejected -- learning only from accepted
+            # norms let the bound fall behind growing honest updates (frozen on
+            # small_resnet+MNIST). Dummies (v = 0) are dropped inside the rule.
+            _sampled_norms_this_round = [
+                int_sketch_norm(phase2_by_client[i].sketch_commitment.v, sketch_m, _sketch_density)
+                for i in eligible_this_round
+            ]
+            _B_t_used_this_round = threshold.B_t
+            if bound_rule == "median_clip":
+                threshold = update_threshold_median_rule(threshold, np.array(_sampled_norms_this_round), lam=bound_lam)
+            else:
+                threshold = with_sketch_slack(
+                    update_threshold_from_sampled(threshold, next_round_norms, k=k, alpha=ema_alpha), sketch_slack)
 
             if verbose:
                 v5_msg = "PASS" if audit.v5_passed else f"FAIL: {audit.detail}"
@@ -1043,6 +1081,14 @@ def run_training_loop(
                 "f7e_passed": outcome.aggregate_sketch_check_passed,   # True / None (not run); False never reaches here, it aborts above
                 "aggregate_exact": aggregate_exact,
                 "B_t": threshold.B_t,
+                # FIX.md 2026-12-12: the bound this round was checked against, every
+                # eligible client's sketched norm (0 = unsampled dummy), and (EVALUATION
+                # ONLY, from the simulation, never seen by the server) the factor each
+                # sampled honest update was clipped by.
+                "bound_rule": bound_rule,
+                "B_t_used": _B_t_used_this_round,
+                "sampled_norms": {int(i): float(n) for i, n in zip(eligible_this_round, _sampled_norms_this_round)},
+                "clip_factors": {int(i): float(f) for i, f in _clip_factors_this_round.items()},
                 # 2026-11-19: §6.1/§6.2 traceability -- which pseudonyms
                 # (if any) newly crossed theta THIS round, as hex strings
                 # (bytes aren't JSON/checkpoint-friendly), plus theta and

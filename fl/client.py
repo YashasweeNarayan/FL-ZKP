@@ -181,6 +181,32 @@ def bound_in_update_units(B_t: float, bits: int = 16) -> float:
     return B_t / float(2 ** bits)
 
 
+def _signed_q_norm(delta: np.ndarray, bits: int) -> float:
+    """L2 norm of the signed quantized update (quantize() reduces mod
+    P_MASK, so its output must be re-centred before taking a norm)."""
+    return float(np.linalg.norm(center_mod_p_mask(quantize(delta, bits=bits)).astype(np.float64)))
+
+
+def clip_update_to_norm(delta: np.ndarray, clip_norm_q: float, bits: int = 16, max_iter: int = 8):
+    """Scale `delta` down so that ||quantize(delta)|| <= clip_norm_q
+    (FIX.md 2026-12-12). Returns (delta, factor), factor = 1.0 when no
+    clipping was needed. Rounding in quantize() can add up to
+    0.5 * sqrt(d) quantized units, so the quantized norm is checked and
+    the scale tightened until it fits; a zero update is returned as is."""
+    if clip_norm_q <= 0:
+        raise ValueError("clip_norm_q must be positive")
+    q_norm = _signed_q_norm(delta, bits)
+    if q_norm <= clip_norm_q:
+        return delta, 1.0
+    factor = 1.0
+    for _ in range(max_iter):
+        factor *= (clip_norm_q / q_norm) * (1.0 - 1e-9)
+        q_norm = _signed_q_norm(delta * factor, bits)
+        if q_norm <= clip_norm_q:
+            return delta * factor, factor
+    raise ArithmeticError(f"could not clip update to quantized norm {clip_norm_q} in {max_iter} steps")
+
+
 def dequantize(q: np.ndarray, bits: int = 16) -> np.ndarray:
     scale = 2 ** bits
     signed = center_mod_p_mask(q)
@@ -341,8 +367,20 @@ def round_step_phase1(
     vector_sink=None,
     _force_delta: np.ndarray | None = None,
     _delta_transform: "Callable[[np.ndarray], np.ndarray] | None" = None,
+    clip_norm_q: float | None = None,
+    eval_sink: dict | None = None,
 ) -> ClientSubmissionPhase1:
     """Steps 0-7 of ARCHITECTURE.md §4's round protocol.
+
+    `clip_norm_q` (FIX.md 2026-12-12, median_clip rule): the norm, in
+    QUANTIZED units (the units of B_t), that an honest client clips its
+    update to before committing -- B_t / sqrt(1 + clip_margin), from
+    fl/norm_rule.py::clip_target. None -> no clipping (the old rule).
+    Never applied to an update replaced or transformed by an attack
+    simulation (`_force_delta` / `_delta_transform`): an attacker chooses
+    its own update. `eval_sink`: EVALUATION ONLY, never sent to the
+    server -- if given, eval_sink[client index] receives the factor the
+    update was scaled by (1.0 = not clipped) for a sampled honest client.
 
     `batch_size`, `momentum`: FIX.md F6, passed straight through to
     `local_train_delta`'s real mini-batch/multi-epoch SGD. Defaults here
@@ -411,10 +449,20 @@ def round_step_phase1(
     else:
         delta = np.zeros(ctx.model_dim, dtype=np.float64)
 
+    _honest_update = _force_delta is None and _delta_transform is None
     if _force_delta is not None:
         delta = _force_delta  # ATTACK SIMULATION ONLY -- see this function's docstring.
     elif _delta_transform is not None:
         delta = _delta_transform(delta)  # ATTACK SIMULATION ONLY -- see this function's docstring.
+
+    # Step 1b (FIX.md 2026-12-12): clip to the public bound. Done on the
+    # float delta, before DP noise (clip-then-noise, as in DP-FedAvg),
+    # so the committed update's norm is what the bound constrains.
+    _clip_factor = 1.0
+    if clip_norm_q is not None and _honest_update and b_k:
+        delta, _clip_factor = clip_update_to_norm(delta, clip_norm_q, ctx.quant_bits)
+        if eval_sink is not None:
+            eval_sink[ctx.keys.index] = _clip_factor
 
     # Step 2: DP noise share.
     #

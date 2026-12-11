@@ -219,3 +219,43 @@ def calibrate_theta_from_norms(
     theta = float(np.quantile(simulated_totals, 1.0 - alpha))
     empirical_fp = float(np.mean(simulated_totals > theta))
     return CalibrationCertificate(theta=theta, alpha=alpha, n_permutations=n_permutations, empirical_fp_rate_at_theta=empirical_fp)
+
+
+def calibrate_theta_worst_case(
+    ev_cap: float,
+    rounds_per_epoch: int,
+    sampling_rate: float,
+    alpha: float = 0.05,
+) -> CalibrationCertificate:
+    """Theta for the median_clip rule (FIX.md 2026-12-12), from a
+    worst-case honest client instead of the root set.
+
+    Under median_clip an honest client clips its update, and V3 accepts a
+    submission only if its sketched norm is at most B_t, so an accepted
+    submission's evidence norm_q / B_t is at most `ev_cap` (= 1). An
+    honest client contributes evidence only in rounds it is sampled
+    (otherwise its update is zero), and the VRF samples it independently
+    with probability p each round, so its epoch total is at most
+    ev_cap * K with K ~ Binomial(R, p). With theta = ev_cap * k*, k* the
+    smallest k with Pr[K > k] <= alpha, every honest client whose
+    submissions are accepted crosses theta with probability at most
+    alpha -- with NO assumption on how its norms are distributed, unlike
+    calibrate_theta_from_norms, which assumes honest norm ratios look
+    like the server's root set (an assumption a heavy-norm FEMNIST writer
+    breaks). Exact binomial tail; no simulation."""
+    from math import comb
+    if not (0.0 < sampling_rate <= 1.0):
+        raise ValueError("sampling_rate must be in (0, 1]")
+    if rounds_per_epoch < 1:
+        raise ValueError("rounds_per_epoch must be >= 1")
+    R, p = int(rounds_per_epoch), float(sampling_rate)
+    pmf = [comb(R, k) * p ** k * (1 - p) ** (R - k) for k in range(R + 1)]
+    tail_above = 1.0  # Pr[K > k] for k = -1
+    k_star = R
+    for k in range(R + 1):
+        tail_above -= pmf[k]
+        if tail_above <= alpha:
+            k_star = k
+            break
+    return CalibrationCertificate(theta=float(ev_cap) * k_star, alpha=alpha, n_permutations=0,
+                                  empirical_fp_rate_at_theta=max(tail_above, 0.0))

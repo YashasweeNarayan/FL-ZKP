@@ -1,0 +1,239 @@
+"""Tests for the median_clip bound rule (FIX.md 2026-12-12, branch bound-fix).
+
+The rule: B_{t+1} = lam * median of the sketched norms of EVERY sampled
+submission of round t (accepted or rejected); honest clients clip their
+update to B_t / sqrt(1 + clip_margin) before committing; theta is
+calibrated for the worst-case honest client (evidence capped at 1 per
+sampled round). These tests pin each of those properties, and reproduce
+the failure of the earlier rule (frozen bound when honest norms grow) so
+the regression is visible.
+"""
+from __future__ import annotations
+
+from math import comb
+
+import numpy as np
+import pytest
+
+from crypto.sketch import SketchProjector, int_sketch_norm, int_sketch_norm_sq_bound
+from fl.client import center_mod_p_mask, clip_update_to_norm, quantize
+from fl.evidence import calibrate_theta_worst_case
+from fl.norm_rule import (
+    NormThreshold,
+    clip_target,
+    median_rule_threshold,
+    update_threshold_from_sampled,
+    update_threshold_median_rule,
+)
+
+LAM = 1.5
+MARGIN = 0.10
+BITS = 16
+
+
+def _signed_q(delta):
+    return center_mod_p_mask(quantize(delta, bits=BITS)).astype(np.int64)
+
+
+# --------------------------------------------------------------------------
+# The rule itself
+# --------------------------------------------------------------------------
+
+def test_bound_is_median_of_all_sampled_norms():
+    norms = np.array([3.0, 10.0, 4.0, 100.0, 5.0])
+    th = median_rule_threshold(norms, lam=LAM)
+    assert th.median == pytest.approx(5.0)
+    assert th.B_t == pytest.approx(LAM * 5.0)
+    nxt = update_threshold_median_rule(th, norms, lam=LAM)
+    assert nxt.B_t == pytest.approx(7.5)
+
+
+def test_rejected_norms_enter_the_bound():
+    """The failure of the earlier rule: honest norms grow past the bound,
+    those updates are rejected, and a rule that learns only from accepted
+    norms never sees them. Under median_clip every sampled norm counts, so
+    the bound moves up with them."""
+    prev = NormThreshold(median=1.0, mad=0.0, B_t=1.5, k=LAM)
+    all_sampled = np.array([1.6, 1.7, 1.8, 1.65, 1.75, 1.4])   # most above B_t = 1.5
+    accepted_only = all_sampled[all_sampled <= prev.B_t]         # [1.4]
+    new = update_threshold_median_rule(prev, all_sampled, lam=LAM)
+    assert new.B_t == pytest.approx(LAM * np.median(all_sampled))
+    assert new.B_t > max(all_sampled)                            # every honest norm now fits
+    old = update_threshold_median_rule(prev, accepted_only, lam=LAM)
+    assert old.B_t < new.B_t
+
+
+def test_dummy_zero_updates_ignored():
+    prev = NormThreshold(median=2.0, mad=0.0, B_t=3.0, k=LAM)
+    norms = np.array([0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 0.0])
+    assert update_threshold_median_rule(prev, norms, lam=LAM).B_t == pytest.approx(LAM * 3.0)
+    # a round with no sampled client keeps the bound
+    assert update_threshold_median_rule(prev, np.zeros(10), lam=LAM) is prev
+
+
+# --------------------------------------------------------------------------
+# Client-side clipping
+# --------------------------------------------------------------------------
+
+def test_client_clip_passes_v3_exactly():
+    """An honest update clipped to clip_target(B_t) must pass the server's
+    exact integer check v <= int_sketch_norm_sq_bound(B_t) under sketches
+    the client could not know when it committed (fresh seeds)."""
+    rng = np.random.default_rng(0)
+    d, m, density = 2000, 8192, 1.0 / 3.0
+    worst = 0.0
+    for trial in range(6):
+        delta = rng.standard_normal(d) * (0.01 if trial % 2 else 0.05)
+        delta[: d // 10] *= 8.0                      # heavy-tailed coordinates
+        B_t = 0.5 * float(np.linalg.norm(_signed_q(delta)))   # forces clipping
+        clipped, factor = clip_update_to_norm(delta, clip_target(B_t, MARGIN), BITS)
+        assert factor < 1.0
+        q = _signed_q(clipped)
+        assert np.linalg.norm(q) <= clip_target(B_t, MARGIN)
+        bound_sq = int_sketch_norm_sq_bound(B_t, m, density)
+        for s in range(3):
+            proj = SketchProjector(seed=f"bound-fix-{trial}-{s}".encode(), m=m, d=d, density=density)
+            y = proj.project_int(q).astype(np.int64)
+            v = int(np.sum(y * y))
+            assert v <= bound_sq, f"trial {trial} seed {s}: v={v} > {bound_sq}"
+            worst = max(worst, v / (m * density * float(np.sum(q.astype(np.float64) ** 2))))
+    assert worst < 1.0 + MARGIN
+
+
+def test_unclipped_update_unchanged_below_bound():
+    rng = np.random.default_rng(1)
+    delta = rng.standard_normal(500) * 0.01
+    big = 10.0 * float(np.linalg.norm(_signed_q(delta)))
+    out, factor = clip_update_to_norm(delta, big, BITS)
+    assert factor == 1.0
+    assert out is delta
+    zero = np.zeros(500)
+    out0, f0 = clip_update_to_norm(zero, 1.0, BITS)
+    assert f0 == 1.0 and not np.any(out0)
+
+
+# --------------------------------------------------------------------------
+# Round-level behaviour (simulated norms, the V3 decision as the server makes it)
+# --------------------------------------------------------------------------
+
+def _simulate(rule, honest_norm_fn, n_rounds, n_clients=50, p=0.25, attackers=(), attack_value=None,
+              sketch_sd=0.016, seed=0, B0=1.0):
+    """Returns (bounds, honest_rejections, attacker_accepts). honest_norm_fn(t, i) gives client i's
+    true update norm in round t. rule = 'median_clip' or 'ema_accepted' (the earlier rule)."""
+    rng = np.random.default_rng(seed)
+    th = (median_rule_threshold(np.array([B0 / LAM]), lam=LAM) if rule == "median_clip"
+          else NormThreshold(median=B0 / 1.2, mad=B0 * 0.2 / 3, B_t=B0, k=3.0))
+    bounds, honest_rej, att_acc = [], 0, 0
+    for t in range(n_rounds):
+        B = th.B_t
+        bounds.append(B)
+        sampled_norms, accepted_norms = [], []
+        for i in range(n_clients):
+            if rng.random() >= p:
+                continue                                  # dummy: norm 0, not part of either rule
+            if i in attackers:
+                n = attack_value(B)
+            else:
+                n = honest_norm_fn(t, i)
+                if rule == "median_clip":
+                    n = min(n, clip_target(B, MARGIN))
+            n_hat = n * np.sqrt(max(1.0 + rng.normal(0.0, sketch_sd), 0.0))   # sketch error on ||q||^2
+            sampled_norms.append(n_hat)
+            if n_hat <= B:
+                accepted_norms.append(n_hat)
+                att_acc += i in attackers
+            elif i not in attackers:
+                honest_rej += 1
+        if rule == "median_clip":
+            th = update_threshold_median_rule(th, np.array(sampled_norms), lam=LAM)
+        else:
+            th = update_threshold_from_sampled(th, np.array(accepted_norms), k=3.0, alpha=0.3)
+    return np.array(bounds), honest_rej, att_acc
+
+
+def test_no_freeze_when_honest_norms_grow():
+    """small_resnet+MNIST in miniature: honest norms jump 14% after round 0
+    and keep growing 3% a round. The earlier rule rejects them and stops
+    moving; median_clip rejects none and follows them."""
+    base = np.random.default_rng(7).lognormal(0.0, 0.05, size=50)
+
+    def honest(t, i):
+        return base[i] * (1.0 if t == 0 else 1.14 * 1.03 ** (t - 1))
+
+    b_new, rej_new, _ = _simulate("median_clip", honest, 20, B0=1.1)
+    assert rej_new == 0
+    assert b_new[-1] > 1.5 * 1.14 * 1.03 ** 18 * np.median(base) * 0.9   # tracked the growth
+    b_old, rej_old, _ = _simulate("ema_accepted", honest, 20, B0=1.1)
+    assert rej_old > 50                                                   # the earlier rule's failure
+    assert b_old[-1] < b_new[-1]
+
+
+def test_minority_attackers_inflation_bounded():
+    """f = 20% of clients always submit far above the bound (and, in a
+    second run, exactly at it, the low-and-slow strategy). The bound must
+    stay below lam times the honest 1/(2(1-f)) = 0.625 quantile."""
+    rng = np.random.default_rng(3)
+    honest_base = rng.lognormal(0.0, 0.3, size=50)
+    attackers = set(range(10))
+    honest_vals = honest_base[[i for i in range(50) if i not in attackers]]
+    ceiling = LAM * np.quantile(honest_vals, 1.0 / (2 * (1 - 0.2)))
+    for attack in (lambda B: 1e6, lambda B: 0.999 * B):
+        bounds, rej, _ = _simulate("median_clip", lambda t, i: honest_base[i], 200,
+                                   attackers=attackers, attack_value=attack, seed=5, B0=1.0)
+        assert rej == 0
+        # per-round medians are over ~12 sampled norms, so allow sampling noise above the ceiling
+        assert np.median(bounds[20:]) <= ceiling * 1.05
+        assert np.max(bounds) <= ceiling * 1.6        # no ratchet: no runaway over 200 rounds
+
+
+# --------------------------------------------------------------------------
+# Opening threshold
+# --------------------------------------------------------------------------
+
+def test_theta_calibration_with_clipped_norms():
+    R, p, alpha = 25, 0.25, 0.05
+    cert = calibrate_theta_worst_case(1.0, R, p, alpha=alpha)
+    k_star = int(round(cert.theta))
+    tail = sum(comb(R, k) * p ** k * (1 - p) ** (R - k) for k in range(k_star + 1, R + 1))
+    assert tail <= alpha
+    tail_one_lower = sum(comb(R, k) * p ** k * (1 - p) ** (R - k) for k in range(k_star, R + 1))
+    assert tail_one_lower > alpha                          # smallest such k
+    assert cert.empirical_fp_rate_at_theta == pytest.approx(tail)
+    # worst-case honest client: evidence 1.0 in every sampled round
+    rng = np.random.default_rng(11)
+    totals = rng.binomial(R, p, size=200_000) * 1.0
+    assert np.mean(totals > cert.theta) <= alpha + 0.005
+    # any honest client below the cap crosses theta no more often
+    totals_low = rng.binomial(R, p, size=200_000) * rng.uniform(0.3, 1.0, size=200_000)
+    assert np.mean(totals_low > cert.theta) <= np.mean(totals > cert.theta)
+
+
+# --------------------------------------------------------------------------
+# FEMNIST bootstrap crash
+# --------------------------------------------------------------------------
+
+def test_bootstrap_accepts_femnist_dataset(monkeypatch):
+    torch = pytest.importorskip("torch")
+    import fl.round_loop as RL
+
+    class FemnistLike:
+        def __init__(self, images, labels, writer_ids):   # writer_ids required, as in FemnistClientDataset
+            self.images, self.labels, self.writer_ids = images, labels, writer_ids
+
+    root = FemnistLike(torch.zeros(40, 1, 28, 28), torch.zeros(40, dtype=torch.long), ["w"] * 40)
+    seen = []
+
+    def fake_train(model, w0, sub, *a, **k):
+        seen.append(int(sub.labels.shape[0]))
+        return np.full(10, 0.01)
+
+    class TinyModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.lin = torch.nn.Linear(2, 5)
+
+    monkeypatch.setattr(RL, "local_train_delta", fake_train)
+    cfg = {"local_training": {"lr": 0.01, "local_epochs": 1, "batch_size": 4}, "protocol": {"quant_bits": BITS}}
+    norms = RL.bootstrap_norms_from_server_root(TinyModel(), root, cfg, n_samples=3, subset_size=20, verbose=False)
+    assert seen == [20, 20, 20]
+    assert norms.shape == (3,) and np.all(norms > 0)

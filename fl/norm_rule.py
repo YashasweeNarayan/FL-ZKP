@@ -110,3 +110,71 @@ def with_sketch_slack(th: NormThreshold, slack: float) -> NormThreshold:
         return th
     # recomputed from median/MAD, so applying it twice does not compound
     return NormThreshold(median=th.median, mad=th.mad, B_t=(th.median + th.k * th.mad) * float(np.sqrt(1.0 + slack)), k=th.k)
+
+
+# ---------------------------------------------------------------------------
+# FIX.md 2026-12-12 (branch bound-fix): the "median_clip" rule.
+#
+# Why the EMA-of-accepted-norms rule above was replaced. Clean runs on the
+# final code (results-clean-corrected-*) showed honest clients rejected
+# whenever honest update norms GROW during training (small_resnet): the
+# largest honest updates were rejected, the EMA learned only from the
+# smaller accepted ones, so B_t lagged further each round -- frozen on
+# MNIST (every sampled client rejected from round 2), sliding on FEMNIST
+# (33 honest rejections, accuracy 0.32 vs 0.43-0.50).
+#
+# The replacement follows the established design for norm bounds inside
+# secure aggregation (RoFL, IEEE S&P 2023: bound = r x median of client
+# update norms, r = 1.5; FLAME, USENIX Security 2022: median over ALL
+# updates of the round, rejected ones included):
+#   * B_{t+1} = lam * median of the sketched norms of EVERY sampled
+#     submission of round t (accepted or rejected; unsampled dummies,
+#     norm 0, carry no information and are ignored);
+#   * honest clients clip their own update to B_t / sqrt(1 + clip_margin)
+#     before committing (fl/client.py), so an honest update is never
+#     rejected unless the sketch overestimates its squared norm by more
+#     than clip_margin;
+#   * no EMA, no MAD: with clipping, a too-low B_t costs some clipping
+#     for one round, not rejections, and if most sampled clients are
+#     clipped the median sits at B_t and the next bound is lam * B_t,
+#     so the bound grows by a factor lam per round until it catches up.
+# Manipulation: if a fraction f < 1/2 of the sampled norms are
+# adversarial (any values), the median lies within the honest norms'
+# [ (1/2 - f)/(1 - f), 1/(2(1 - f)) ] quantile range, so B cannot be
+# pushed above lam times the honest 1/(2(1-f)) quantile, round after
+# round (tests/test_bound_fix.py::test_minority_attackers_inflation_bounded).
+# ---------------------------------------------------------------------------
+
+def median_rule_threshold(norms: np.ndarray, lam: float = 1.5) -> NormThreshold:
+    """B = lam * median(norms) over the given (non-empty) norms. The
+    NormThreshold's `mad` is 0 and its `k` holds lam, so code that only
+    reads `.B_t` and `.median` works unchanged."""
+    norms = np.asarray(norms, dtype=np.float64)
+    if norms.size == 0:
+        raise ValueError("cannot compute a threshold from an empty norm array")
+    med = float(np.median(norms))
+    return NormThreshold(median=med, mad=0.0, B_t=lam * med, k=lam)
+
+
+def update_threshold_median_rule(previous: NormThreshold, sampled_norms: np.ndarray, lam: float = 1.5) -> NormThreshold:
+    """Next round's bound from THIS round's sampled submissions, accepted
+    and rejected alike. Zero norms (unsampled dummies, which V6 forces to
+    be all-zero) are dropped; with no sampled norm at all, the previous
+    bound is kept."""
+    norms = np.asarray(sampled_norms, dtype=np.float64)
+    norms = norms[norms > 0]
+    if norms.size == 0:
+        return previous
+    return median_rule_threshold(norms, lam=lam)
+
+
+def clip_target(B_t: float, clip_margin: float) -> float:
+    """The norm an honest client clips its (quantized) update to. The
+    client commits to its update before the sketch seed is revealed, so
+    it cannot compute its exact sketched norm; the sketch reads the
+    squared norm with relative error well under clip_margin (max 0.045
+    measured at m = 8192), so clipping to B_t / sqrt(1 + clip_margin)
+    keeps the sketched norm below B_t."""
+    if clip_margin < 0:
+        raise ValueError("clip_margin must be >= 0")
+    return float(B_t) / float(np.sqrt(1.0 + clip_margin))

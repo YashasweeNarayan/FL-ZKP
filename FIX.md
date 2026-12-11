@@ -4828,3 +4828,81 @@ game, bound 2 n q_Hp Adv_DDH). `abe2002ring` added to paper/references.bib
 Demo: `notebooks/RUN_PROOF_FIXES_DEMO.ipynb` (branch results-proof-fixes-demo):
 tests on real rbcl, naive cross-epoch linking (chance expected), microbenchmark
 on the new code. After merge: re-run RUN_FINAL_PROTOCOL_CHECK on the final code.
+
+## 2026-12-10/11: runs on the final code (f71566e)
+
+- RUN_PROOF_FIXES_DEMO (results-proof-fixes-demo): PASS. 81 protocol tests on
+  real rbcl; naive cross-epoch linking 2/50 and 1/50 (chance 1/50); microbench.
+- RUN_FINAL_PROTOCOL_CHECK on f71566e with the corrected bound
+  (results-final-protocol-check-final): PASS. 43/50 accepted every round,
+  0 honest rejected, 28/28 attacker submissions rejected (V3; V6 too for 22
+  unsampled), 7 openings all attackers. Accuracy 0.9497 -> 0.9735.
+- Scale v2 (results-fixed-norm-attack-scale-v2, b160886): 28/28 sampled
+  attacker submissions accepted, 72 unsampled rejected (V6), 0 honest
+  rejected, 0 flagged, accuracy 0.9819.
+- Clean runs with the corrected (EMA-of-accepted) bound, f71566e:
+  small_resnet+MNIST FAILED -- every sampled honest client rejected from
+  round 2, accuracy frozen at 0.6007, rounds 1 and 5 aborted (33 of 34
+  needed self-mask shares). tiny_cnn+FEMNIST: 2 honest rejected in round 0,
+  then none; accuracy 0.7425 at round 9 (headline 0.74-0.77).
+  small_resnet+FEMNIST: 33 honest rejected (7-8 a round from round 6, up to
+  55% over the bound), accuracy 0.320 at round 9 (headline 0.43-0.50).
+  No honest client was opened in any run.
+- Notebook crash: bootstrap_norms_from_server_root rebuilt subsets with
+  type(root_data)(images=, labels=); FEMNIST's dataset type also needs
+  writer_ids. Worked around in the notebook; fixed in the library below.
+
+## 2026-12-12: median_clip bound rule (branch bound-fix)
+
+Cause of the clean-run failures: the bound learned only from ACCEPTED norms.
+When honest update norms grow (small_resnet), the largest honest updates are
+rejected, the bound learns from the smaller survivors, and it falls further
+behind every round. tiny_cnn norms shrink during training, which is why it
+worked there. Round 0 on FEMNIST: the 950-image reference sample is smaller
+than some writers' data.
+
+New rule (`norm_rule.rule: median_clip`, now the config default), following
+RoFL (IEEE S&P 2023: bound = 1.5 x median of client update norms, honest
+clients clip to it) and FLAME (USENIX Security 2022: median over all updates
+of the round, rejected ones included):
+1. `fl/norm_rule.py`: B_{t+1} = lam * median of the sketched norms of EVERY
+   sampled submission of round t, accepted or rejected (dummies, norm 0,
+   ignored; no sampled norm -> bound kept). lam = 1.5. No EMA, no MAD.
+   Round 0: lam * median of the server-root bootstrap norms.
+2. `fl/client.py::clip_update_to_norm`: an honest sampled client scales its
+   update so its quantized norm is <= B_t / sqrt(1 + clip_margin), before DP
+   noise. clip_margin = 0.10: the client commits before the sketch seed is
+   revealed, so it cannot see its exact sketched norm; the sketch reads the
+   squared norm with relative error <= 0.045 measured at m = 8192. Attack
+   simulations (_force_delta / _delta_transform) are never clipped.
+3. `fl/evidence.py::calibrate_theta_worst_case`, used by EpochEvidenceState
+   under median_clip: an accepted submission has evidence <= 1, and an honest
+   client is sampled K ~ Binomial(R, p) times per epoch, so theta = k* with
+   Pr[K > k*] <= alpha bounds Pr[open | honest] <= alpha for EVERY honest
+   client, with no assumption that its norms look like the root set (which a
+   heavy-norm FEMNIST writer breaks: at the clip limit every round it would
+   cross a root-calibrated theta in ~3 epochs of 10). R = 25, p = 0.25,
+   alpha = 0.05 -> theta = 10, tail 0.0297.
+4. `fl/round_loop.py`: rule selection (`ema_mad` reproduces the earlier
+   runs; configs without `rule` keep it); per-round history now logs
+   bound_rule, B_t_used, sampled_norms (every eligible client) and, for
+   evaluation only, clip_factors of sampled honest clients.
+5. `bootstrap_norms_from_server_root`: subsets built as a plain images+labels
+   dataclass (FEMNIST crash).
+
+Manipulation: if a fraction f < 1/2 of sampled norms are adversarial (any
+values), the median stays within the honest [(1/2 - f)/(1 - f),
+1/(2(1 - f))] quantiles, so B <= lam x honest 1/(2(1-f)) quantile; no
+ratchet, since the rule has no memory. Simulation (tests): f = 0.2 raises the
+typical bound 9% (1.51 -> 1.65, ceiling 1.67); single rounds where attackers
+are a large share of the ~12 sampled reach 2.47. Growth scenario (+14% after
+round 0, +3%/round): earlier rule 214 honest rejections, bound stuck at 1.13;
+median_clip 0 rejections, bound 2.82 vs honest median 1.92.
+
+Not covered: with DP noise on (off in every run), noise added after the clip
+could push an update over the bound; the clip target would have to leave
+room for it.
+
+Tests: `tests/test_bound_fix.py` (9; 1 needs torch). Full suite: 349 passed,
+2 skipped (torch) in the shell. The round loop with median_clip needs torch
+and is first exercised by the T1 clean runs. Tracker: RUN_TRACKER.md (local).

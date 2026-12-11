@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .evidence import EvidenceAccumulator, CalibrationCertificate, calibrate_theta_from_norms, norm_only_evidence
+from .evidence import EvidenceAccumulator, CalibrationCertificate, calibrate_theta_from_norms, calibrate_theta_worst_case, norm_only_evidence
 
 
 @dataclass
@@ -50,6 +50,9 @@ class EpochEvidenceState:
     alpha: float = 0.05
     n_permutations: int = 2000
     rng: "np.random.Generator | None" = None
+    # FIX.md 2026-12-12: set (to 1.0) under the median_clip rule -> theta from
+    # evidence.calibrate_theta_worst_case instead of the root-set simulation.
+    worst_case_ev_cap: "float | None" = None
 
     _current_epoch: int = field(default=-1, repr=False)
     _accumulator: "EvidenceAccumulator | None" = field(default=None, repr=False)
@@ -61,10 +64,14 @@ class EpochEvidenceState:
             return
         self._current_epoch = epoch
         self._accumulator = EvidenceAccumulator(epoch=epoch)
-        self._certificate = calibrate_theta_from_norms(
-            self.server_root_norms, B_t, self.epoch_rounds, self.sampling_rate,
-            alpha=self.alpha, n_permutations=self.n_permutations, rng=self.rng,
-        )
+        if self.worst_case_ev_cap is not None:
+            self._certificate = calibrate_theta_worst_case(
+                self.worst_case_ev_cap, self.epoch_rounds, self.sampling_rate, alpha=self.alpha)
+        else:
+            self._certificate = calibrate_theta_from_norms(
+                self.server_root_norms, B_t, self.epoch_rounds, self.sampling_rate,
+                alpha=self.alpha, n_permutations=self.n_permutations, rng=self.rng,
+            )
         self._opened_pseudonyms = set()
 
     def record_round(self, t_round: int, pseudonym_norm_pairs, B_t: float) -> list:

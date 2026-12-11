@@ -54,9 +54,12 @@ sketch:
   density: 0.3333333333333333  # 1/3, sparse JL
 
 norm_rule:
-  k: 3.0                     # B_t = median + k * 1.4826 * MAD
-  ema_alpha: 0.3
-  sketch_slack: 0.05         # B_t widened by sqrt(1+slack): sketch reads squared norm up to 1.045x at m=8192 (FIX.md 2026-12-08)
+  rule: median_clip          # FIX.md 2026-12-12: B_{t+1} = lam * median(sketched norms of ALL sampled submissions of round t); honest clients clip to B_t / sqrt(1 + clip_margin). "ema_mad" = the earlier rule (k, ema_alpha, sketch_slack below), kept to reproduce earlier runs.
+  lam: 1.5                   # RoFL (IEEE S&P 2023) uses r = 1.5 x median
+  clip_margin: 0.10          # sketch reads the squared norm with relative error <= 0.045 measured at m = 8192; 0.10 leaves ~2x headroom
+  k: 3.0                     # ema_mad only: B_t = median + k * 1.4826 * MAD
+  ema_alpha: 0.3             # ema_mad only
+  sketch_slack: 0.05         # ema_mad only: B_t widened by sqrt(1+slack): sketch reads squared norm up to 1.045x at m=8192 (FIX.md 2026-12-08)
 
 evidence:
   alpha: 0.05                # certified false-accusation bound, Pr[open | honest] <= alpha
