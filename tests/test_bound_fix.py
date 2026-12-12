@@ -289,3 +289,33 @@ def test_unsampled_attackers_cannot_flood_the_bound():
     flooded = run(count_unsampled=True)
     assert np.median(filtered[10:]) <= ceiling * 1.05
     assert np.median(flooded[10:]) > 10 * ceiling        # the hole the filter closes
+
+
+def test_clip_never_fails_at_small_resnet_scale():
+    """FIX.md 2026-12-12c: the first clip loop failed on ~2% of late-round
+    small_resnet updates (d = 263,290, ||q|| ~ 27k): rounding biases the
+    norm upward by ~0.4 units and the loop shrank by 1e-9 per step. It
+    crashed T3 small_resnet+MNIST in round 15."""
+    from fl.client import _signed_q_norm
+    rng = np.random.default_rng(0)
+    d = 263_290
+    for _ in range(40):
+        delta = rng.standard_normal(d) * (53 / 2 ** 16) * rng.uniform(0.8, 1.6)
+        target = _signed_q_norm(delta, BITS) * rng.uniform(0.6, 0.99)
+        out, f = clip_update_to_norm(delta, target, BITS)
+        assert _signed_q_norm(out, BITS) <= target
+        assert f >= (target / _signed_q_norm(delta, BITS)) * 0.99   # shrinks ~0.1% more than needed, not more
+
+
+def test_clip_bisection_fallback_always_fits():
+    """With no margin the first scaling lands above the target about half
+    the time; the bisection fallback must still return a fitting update."""
+    from fl.client import _signed_q_norm
+    rng = np.random.default_rng(1)
+    d = 50_000
+    for _ in range(40):
+        delta = rng.standard_normal(d) * (20 / 2 ** 16)
+        target = _signed_q_norm(delta, BITS) * rng.uniform(0.5, 0.99)
+        out, f = clip_update_to_norm(delta, target, BITS, margin=0.0)
+        assert _signed_q_norm(out, BITS) <= target
+        assert 0.0 < f < 1.0

@@ -4940,3 +4940,17 @@ four scenarios (clean, model replacement, scale to bound, sign flip), same
 data, sampling and local_train_delta. Rule logic is pure numpy and tested
 (`tests/test_bound_rule_benchmark.py`, 7, including that its median_clip is
 the protocol's function).
+
+## 2026-12-12c: clip loop could fail (crashed T3 small_resnet+MNIST, round 15)
+
+`clip_update_to_norm` scaled the update by clip_norm_q / ||q|| * (1 - 1e-9)
+and gave up after 8 steps. Rounding to integers biases the norm upward by
+about d / (24 ||q||) units (~0.4 at d = 263,290, ||q|| ~ 27k), so each step
+landed just above the target about half the time; reproduced on 6 of 300
+late-round-sized small_resnet updates (2%). Now: one scaling with a 0.1%
+margin (~30 units), then bisection on the factor as a guaranteed fallback
+(factor 0 always fits). 0 of 300 failures, bisection never needed, over-shrink
+at most 0.1%. Tests: test_clip_never_fails_at_small_resnet_scale,
+test_clip_bisection_fallback_always_fits. Behaviour is unchanged wherever the
+old loop succeeded (same target, within 0.1%); the T3 run resumes from its
+round-14 checkpoint on the fixed code.

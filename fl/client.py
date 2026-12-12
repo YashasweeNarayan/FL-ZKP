@@ -187,24 +187,37 @@ def _signed_q_norm(delta: np.ndarray, bits: int) -> float:
     return float(np.linalg.norm(center_mod_p_mask(quantize(delta, bits=bits)).astype(np.float64)))
 
 
-def clip_update_to_norm(delta: np.ndarray, clip_norm_q: float, bits: int = 16, max_iter: int = 8):
+def clip_update_to_norm(delta: np.ndarray, clip_norm_q: float, bits: int = 16, margin: float = 1e-3,
+                        max_bisect: int = 60):
     """Scale `delta` down so that ||quantize(delta)|| <= clip_norm_q
-    (FIX.md 2026-12-12). Returns (delta, factor), factor = 1.0 when no
-    clipping was needed. Rounding in quantize() can add up to
-    0.5 * sqrt(d) quantized units, so the quantized norm is checked and
-    the scale tightened until it fits; a zero update is returned as is."""
+    (FIX.md 2026-12-12). Returns (delta, factor); factor = 1.0 when no
+    clipping was needed, and a zero update is returned as is.
+
+    FIX.md 2026-12-12c: rounding to integers adds a small UPWARD bias to
+    the norm (about d / (24 ||q||) units, ~0.4 at small_resnet scale), so
+    scaling by exactly clip_norm_q / ||q|| lands just above the target
+    about half the time; the first version shrank by only 1e-9 per step
+    and gave up after 8 steps (2% of late-round small_resnet updates;
+    crashed the T3 small_resnet+MNIST run in round 15). Now: one scaling
+    with a `margin` (0.1%, ~30 units at the same scale) that succeeds in
+    practice, and a bisection on the factor as a guaranteed fallback
+    (factor 0 gives a zero update, which always fits)."""
     if clip_norm_q <= 0:
         raise ValueError("clip_norm_q must be positive")
     q_norm = _signed_q_norm(delta, bits)
     if q_norm <= clip_norm_q:
         return delta, 1.0
-    factor = 1.0
-    for _ in range(max_iter):
-        factor *= (clip_norm_q / q_norm) * (1.0 - 1e-9)
-        q_norm = _signed_q_norm(delta * factor, bits)
-        if q_norm <= clip_norm_q:
-            return delta * factor, factor
-    raise ArithmeticError(f"could not clip update to quantized norm {clip_norm_q} in {max_iter} steps")
+    factor = (clip_norm_q / q_norm) * (1.0 - margin)
+    if _signed_q_norm(delta * factor, bits) <= clip_norm_q:
+        return delta * factor, factor
+    lo, hi = 0.0, factor                      # invariant: lo fits, hi does not
+    for _ in range(max_bisect):
+        mid = 0.5 * (lo + hi)
+        if _signed_q_norm(delta * mid, bits) <= clip_norm_q:
+            lo = mid
+        else:
+            hi = mid
+    return delta * lo, lo
 
 
 def dequantize(q: np.ndarray, bits: int = 16) -> np.ndarray:
