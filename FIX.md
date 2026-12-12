@@ -4906,3 +4906,37 @@ room for it.
 Tests: `tests/test_bound_fix.py` (9; 1 needs torch). Full suite: 349 passed,
 2 skipped (torch) in the shell. The round loop with median_clip needs torch
 and is first exercised by the T1 clean runs. Tracker: RUN_TRACKER.md (local).
+
+## 2026-12-12b: unsampled submissions excluded from the bound; T4 benchmark module
+
+T1 (commit 222f034, clean runs, 4 configs x 10 rounds): all PASS -- 0 honest
+rejected, 0 opened, 0 aborted; honest updates clipped 0/106, 1/125, 0/118,
+9/110; accuracy at round 9 0.981 / 0.747 / 0.979 / 0.343 (headline runs at
+round 9: 0.979-0.981 / 0.740-0.769 / 0.973-0.978 / 0.196-0.498). The 9 clips
+on small_resnet+FEMNIST: round 1 sampled only 7 clients with a low median
+(bound 0.84 -> 0.48); 7 of 12 were clipped in round 3 (factors to 0.69).
+
+Hole found while building the T2 attack runs: 222f034 counted the norm of
+every eligible submission with v > 0. An UNSAMPLED attacker can send a large
+update every round; V6 rejects it, but its norm still entered the median --
+every round, while honest clients enter only when sampled (p = 0.25). With 10
+attackers of 50 they would be about half of the norms. The simulation tests
+missed it because they let attackers submit only when sampled.
+
+Fix (`fl/round_loop.py::_counts_toward_bound`): a norm counts only if the
+submission was accepted or rejected by V3 alone. V3 can be the only failure
+only after V4 proved the VRF tag and V6 confirmed sampled and non-empty, so
+these are exactly the proven-sampled ring members; V1/V2/V4/V6 failures are
+excluded. The VRF cannot be biased, so the attacker share of counted norms is
+their share of the population, as the inflation bound assumes. No effect on
+clean runs (unsampled honest clients send zeros, already ignored). History
+logs n_norms_in_bound. Tests: test_only_proven_sampled_norms_count,
+test_unsampled_attackers_cannot_flood_the_bound (without the filter the
+median ends > 10x the ceiling; with it, within 5%).
+
+`baselines/bound_rule_benchmark.py` (T4): plaintext comparison of six bound
+rules (none, fixed, ema_accepted, server_ref, flame_clip, median_clip) under
+four scenarios (clean, model replacement, scale to bound, sign flip), same
+data, sampling and local_train_delta. Rule logic is pure numpy and tested
+(`tests/test_bound_rule_benchmark.py`, 7, including that its median_clip is
+the protocol's function).

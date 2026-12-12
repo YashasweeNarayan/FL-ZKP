@@ -237,3 +237,55 @@ def test_bootstrap_accepts_femnist_dataset(monkeypatch):
     norms = RL.bootstrap_norms_from_server_root(TinyModel(), root, cfg, n_samples=3, subset_size=20, verbose=False)
     assert seen == [20, 20, 20]
     assert norms.shape == (3,) and np.all(norms > 0)
+
+
+# --------------------------------------------------------------------------
+# FIX.md 2026-12-12b: unsampled submissions must not enter the bound
+# --------------------------------------------------------------------------
+
+def test_only_proven_sampled_norms_count():
+    from fl.round_loop import _counts_toward_bound
+    assert _counts_toward_bound(None) and _counts_toward_bound([])                       # accepted
+    assert _counts_toward_bound(["V3_norm_bound_exceeded (v=9, norm_bound_sq=4, B_t=1.000)"])
+    assert not _counts_toward_bound(["V6_unsampled_client_sent_nonzero_update (v=9)"])
+    assert not _counts_toward_bound(["V3_norm_bound_exceeded (v=9, norm_bound_sq=4, B_t=1.000)",
+                                     "V6_unsampled_client_sent_nonzero_update (v=9)"])  # unsampled AND too big
+    assert not _counts_toward_bound(["V1_ring_signature_failed"])
+    assert not _counts_toward_bound(["V4_consistency_failed"])
+    assert not _counts_toward_bound(["V2_double_submission"])
+
+
+def test_unsampled_attackers_cannot_flood_the_bound():
+    """10 of 50 attackers submit a huge update EVERY round, sampled or not.
+    Unsampled ones are rejected by V6. If their norms counted, attackers
+    would be ~half of the norms each round (honest clients enter only when
+    sampled, p = 0.25) and the median would follow them; with the filter
+    only sampled attackers count and the bound stays at the honest level."""
+    rng = np.random.default_rng(21)
+    honest_base = rng.lognormal(0.0, 0.3, size=50)
+    attackers = set(range(10))
+    p = 0.25
+
+    def run(count_unsampled):
+        th = median_rule_threshold(np.array([1.0]), lam=LAM)
+        bounds = []
+        for t in range(100):
+            B = th.B_t
+            bounds.append(B)
+            counted = []
+            for i in range(50):
+                sampled = rng.random() < p
+                if i in attackers:
+                    if sampled or count_unsampled:
+                        counted.append(1e6)                       # rejected by V3 (and V6 if unsampled)
+                elif sampled:
+                    counted.append(min(honest_base[i], clip_target(B, MARGIN)))
+            th = update_threshold_median_rule(th, np.array(counted), lam=LAM)
+        return np.array(bounds)
+
+    honest_vals = honest_base[[i for i in range(50) if i not in attackers]]
+    ceiling = LAM * np.quantile(honest_vals, 1.0 / (2 * (1 - 0.2)))
+    filtered = run(count_unsampled=False)
+    flooded = run(count_unsampled=True)
+    assert np.median(filtered[10:]) <= ceiling * 1.05
+    assert np.median(flooded[10:]) > 10 * ceiling        # the hole the filter closes

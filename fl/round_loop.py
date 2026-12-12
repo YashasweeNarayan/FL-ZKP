@@ -111,6 +111,17 @@ def precompute_pairwise_secrets(x25519_sks: list, x25519_pks: list) -> dict:
     return out
 
 
+def _counts_toward_bound(reasons) -> bool:
+    """FIX.md 2026-12-12b: a submission's sketched norm enters the
+    median_clip bound only if it was accepted (reasons empty/None) or
+    rejected by V3 alone. Any other rejection (V1 signature, V2 double
+    submission, V4 consistency/VRF, V6 sampling) means the norm is not
+    that of a proven-sampled ring member."""
+    if not reasons:
+        return True
+    return all(str(r).startswith("V3") for r in reasons)
+
+
 @dataclass
 class _RootSubset:
     """A plain images+labels training set: all local_train_delta reads."""
@@ -1056,8 +1067,21 @@ def run_training_loop(
                 for i in eligible_this_round
             ]
             _B_t_used_this_round = threshold.B_t
+            # FIX.md 2026-12-12b: only submissions that PROVED they were sampled
+            # count -- accepted ones, and ones rejected by V3 alone (V3 fails only
+            # after V4 proved the VRF tag and V6 confirmed sampled & non-empty).
+            # Without this filter an UNSAMPLED attacker could send a large update
+            # every round: V6 rejects it, but its norm would still enter the
+            # median, every round, while honest clients enter only when sampled
+            # (~p of rounds) -- 10 attackers of 50 would be ~half of the norms.
+            # Submissions failing V1/V2/V4/V6 are excluded: their claimed v is
+            # not tied to a proven-sampled ring member.
+            _bound_norms_this_round = [
+                n for i, n in zip(eligible_this_round, _sampled_norms_this_round)
+                if _counts_toward_bound(outcome.rejected_reasons.get(i))
+            ]
             if bound_rule == "median_clip":
-                threshold = update_threshold_median_rule(threshold, np.array(_sampled_norms_this_round), lam=bound_lam)
+                threshold = update_threshold_median_rule(threshold, np.array(_bound_norms_this_round), lam=bound_lam)
             else:
                 threshold = with_sketch_slack(
                     update_threshold_from_sampled(threshold, next_round_norms, k=k, alpha=ema_alpha), sketch_slack)
@@ -1088,6 +1112,7 @@ def run_training_loop(
                 "bound_rule": bound_rule,
                 "B_t_used": _B_t_used_this_round,
                 "sampled_norms": {int(i): float(n) for i, n in zip(eligible_this_round, _sampled_norms_this_round)},
+                "n_norms_in_bound": len([n for n in _bound_norms_this_round if n > 0]),
                 "clip_factors": {int(i): float(f) for i, f in _clip_factors_this_round.items()},
                 # 2026-11-19: §6.1/§6.2 traceability -- which pseudonyms
                 # (if any) newly crossed theta THIS round, as hex strings
