@@ -10,7 +10,7 @@
   \node[st, fill=green!7, right=2mm of e3] (e4) {$t_c$ partials with\\ Chaum--Pedersen\\ proofs on $\mathit{BB}$};
   \node[st, fill=green!7, right=2mm of e4] (e5) {decrypt $\tau$ to $\mathit{pk}$;\\ revoke; $H(T)$\\ $=\log_2(n-o)$};
   \draw[arr] (e1) -- (e2); \draw[arr] (e2) -- (e3); \draw[arr] (e3) -- node[above]{yes} (e4); \draw[arr] (e4) -- (e5);
-  \node[st, below=4mm of e3, draw=black!40, text=black!70, text width=40mm] (cal) {calibration: 2,000 simulated honest epochs};
+  \node[st, below=4mm of e3, draw=black!40, text=black!70, text width=40mm] (cal) {threshold: $\theta=k^\ast$, $\Pr[\mathrm{Bin}(R,p)>k^\ast]\le\alpha$};
   \draw[arr, dashed] (cal) -- (e3);
 \end{tikzpicture}
 \caption{Traceability pipeline. The server accumulates norm-only evidence under each epoch pseudonym; a crossing of the calibrated threshold triggers an opening request. Key holders post verifiable partial decryptions, and anyone can re-check the opening from the bulletin board.}\label{fig:trace}

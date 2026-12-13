@@ -83,7 +83,7 @@ By Lemma~\ref{lem:norm} each accepted sketch has integral $v_k\le\vmax$. F7e che
 \end{proof}
 \evlevel{proof sketch; model-replacement attackers rejected in every round of every run, Section~\ref{sec:res-valid}}
 
-\emph{Not claimed.} A coalition can redistribute norm among its members; the server, which knows $\sigma_t$, could collude with a client to adapt $\Pi$ to its update; and a direction-only attack such as a sign flip has the norm of an honest update and is not excluded by a norm bound.
+\emph{Not claimed.} A coalition can redistribute norm among its members; the server, which knows $\sigma_t$, could collude with a client to adapt $\Pi$ to its update, or choose $w_t$ to steer an honest update into directions that $\Pi_{\sigma_t}$ stretches, which Theorem~\ref{thm:falseacc} excludes by assuming the seed independent of the update; and a direction-only attack such as a sign flip has the norm of an honest update and is not excluded by a norm bound.
 
 \begin{theorem}[Aggregation binding, V5]\label{thm:v5}
 If V5 passes, the published sum equals $\sum_{k\in A}\mathrm{dg}_{\rho_t}(x_k)$ over exactly the masked vectors whose authors committed $c_k$, $k\in A$.
@@ -113,10 +113,28 @@ Shamir secrecy \cite{shamir1979share} and DKG secrecy \cite{pedersen1991threshol
 \end{proof}
 \evlevel{proof sketch; collusive opening with six holders (A7) fails in a test}
 
-\begin{theorem}[Bounded false accusation; statistical]\label{thm:falseacc}
-Assume (EXCH) that an honest client's per-round norm ratio $\hat n_k/B_t$ is distributed as the calibration norms. Then an honest client is opened in an epoch with probability at most $\alpha+\epsilon_{\mathrm{MC}}$, where $\epsilon_{\mathrm{MC}}\le\sqrt{\ln(2/\eta)/(2\cdot2000)}$ with confidence $1-\eta$ (Dvoretzky--Kiefer--Wolfowitz).
+\begin{theorem}[Bounded false accusation]\label{thm:falseacc}
+Let $h$ be an honest client, let the sketch seed $\sigma_t$ be independent of $h$'s update, and let key holders open a pseudonym only if its total, recomputed from $\mathit{BB}$, exceeds $\theta=k^\ast$. Against any adversary of Section~\ref{sec:threat}, $h$ is opened in an epoch with probability at most
+\[
+\Pr[K>k^\ast]\;+\;R\,\exp\!\Bigl(-\tfrac m2\bigl(\tfrac{\epsilon_{\mathrm c}^2}{2}-\tfrac{\epsilon_{\mathrm c}^3}{3}\bigr)\Bigr)\;+\;\mathrm{negl},\qquad K\sim\mathrm{Bin}(R,p),
+\]
+which is $0.0297+1.3\times10^{-7}$ for $R=25$, $p=0.25$, $\alpha=0.05$, $m=8192$ and $\epsilon_{\mathrm c}=0.1$. No assumption on $h$'s data is needed.
 \end{theorem}
-\evlevel{statistical argument under an assumption about the data, not about cryptography. With the corrected bound, the calibration norms come from updates trained on the server's own data, which makes (EXCH) plausible for IID clients but does not establish it; the measured count is reported alongside: no honest pseudonym crossed $\theta$ in 16 clean headline runs or in the 45 rounds run with the corrected bound}
+\begin{proof}[Proof sketch]
+An accepted submission adds $\hat n_k/B_t\le1$, since V3 accepts only $v_k\le\lfloor B_t^2m\delta\rfloor$; an unsampled one adds $0$. $h$'s proofs are complete, so V1, V2, V4 and V6 accept its submissions, and V3 accepts unless the sketch stretches the squared norm of its clipped update by more than the factor $1+\epsilon_{\mathrm c}$, which by the single-vector bound of \cite[Lemma~5]{achlioptas2003} happens with probability below $\exp(-\frac m2(\frac{\epsilon_{\mathrm c}^2}{2}-\frac{\epsilon_{\mathrm c}^3}{3}))=5\times10^{-9}$ per round, whatever bound the server posts. Outside this event $h$'s total is at most $K$, and $K$ is binomial because the VRF output is pseudorandom to anyone without $\mathit{sk}_h$. Appendix~\ref{app:proofs} gives the details.
+\end{proof}
+\evlevel{proof sketch with no assumption on the data; 0 honest rejections and 0 honest openings in 165 rounds over 11 runs on the final code (Section~\ref{sec:res-valid})}
+
+\begin{lemma}[Bound manipulation]\label{lem:bound}
+In a round, let $n_t$ norms count for the bound, $a_t$ of them from corrupted clients, and let $h_{(1)}\le\dots\le h_{(n_t-a_t)}$ be the honest ones.
+(i) Whatever corrupted clients submit, $B_{t+1}\le\lambda B_t$.
+(ii) If $a_t<n_t/2$, then $h_{(\lceil n_t/2\rceil-a_t)}\le\mathrm{median}(N_t)\le h_{(\lfloor n_t/2\rfloor+1)}$: corrupted clients can move the median by at most $a_t$ places among the honest norms, in either direction.
+(iii) If moreover V3 accepts every honest submission of the round, the cap in \eqref{eq:bound} does not bind, and $B_{t+1}=\lambda\,\mathrm{median}(N_t)$.
+\end{lemma}
+\begin{proof}[Proof sketch]
+(i) is the cap. (ii) The $j$-th smallest of all $n_t$ norms has at most $a_t$ corrupted norms below it, so it is at least $h_{(j-a_t)}$, and the $j$ smallest honest norms are all at most $h_{(j)}$, so it is at most $h_{(j)}$; take $j=\lceil n_t/2\rceil$ and $j=\lfloor n_t/2\rfloor+1$, both in range when $a_t<n_t/2$. (iii) An accepted honest norm is at most $B_t$, so the upper end of (ii) is at most $B_t$. Appendix~\ref{app:proofs} gives the details.
+\end{proof}
+\evlevel{proof; example: with 12 counted norms, 3 of them corrupted, the median lies between the 3rd and 7th of the 9 honest norms. No round of any recorded run reached the cap: the largest growth was $1.430=\lambda/\sqrt{1+\epsilon_{\mathrm c}}$, the growth that clipped honest norms allow (Section~\ref{sec:res-valid})}
 
 \begin{theorem}[Committee reconfiguration]\label{thm:reconf}
 A roster is installed only with Schnorr signatures of $t_c$ outgoing members; resharing gives new members Feldman-checkable shares of the same $\sktr$; old shares are useless only if outgoing members erase them.

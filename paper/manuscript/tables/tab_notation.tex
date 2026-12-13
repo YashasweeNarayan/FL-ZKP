@@ -20,9 +20,10 @@ $\tau_k=(c_1,c_2)$ & identity escrow, ElGamal encryption of $\mathit{pk}_k$ unde
 $\sigma_t$, $\Pi_{\sigma_t}$ & sketch seed (committed before the round); $m\times d$ sparse projection, density $\delta=1/3$ \\
 $m$ & sketch dimension ($8192$) \\
 $y_k$, $v_k$ & sketch $\Pi_{\sigma_t}q_k$; its squared norm $\sum_i y_{k,i}^2$ \\
-$B_t$, $\vmax$ & round norm bound (median $+\,3\times$ scaled MAD, smoothed); $\vmax=\lfloor B_t^2 m\delta\rfloor$ \\
+$B_t$, $\vmax$ & round norm bound, $B_{t+1}=\lambda\min(\mathrm{median}(N_t),B_t)$; $\vmax=\lfloor B_t^2 m\delta\rfloor$ \\
+$\lambda$, $\epsilon_{\mathrm c}$ & bound multiplier ($1.5$); honest clients' clip margin ($0.1$): they clip to $B_t/\sqrt{1+\epsilon_{\mathrm c}}$ \\
 $n_{\mathrm{w}}$ & number of wraparound tests ($40$) \\
-$\theta$, $\alpha$ & evidence threshold; target false-accusation rate ($0.05$) \\
+$\theta$, $\alpha$ & evidence threshold ($10$, the $(1-\alpha)$ quantile of $\mathrm{Bin}(R,p)$); target false-accusation rate ($0.05$) \\
 $k_{\min}$ & minimum accepted submissions for a round to complete ($8$) \\
 $H(T)$ & residual anonymity after openings, $\log_2(n-o)$ bits for $o$ openings \\
 \botrule

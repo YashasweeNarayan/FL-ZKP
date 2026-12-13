@@ -12,12 +12,12 @@
   \State \textbf{V6}: $b\gets[\mathrm{SHA\text{-}256}(\Gamma_t)<p\,2^{256}]$; reject if $(b=0\wedge v\neq 0)\vee(b=1\wedge v=0)$
   \State \textbf{if} all pass \textbf{then} $A\gets A\cup\{s\}$ \textbf{else} record the failed checks
 \EndFor
-\If{$|A|<k_{\min}$} \State abort the round \EndIf
+\If{$|A|<\max(k_{\min},t_s)$} \State abort the round \EndIf
 \State unmask $Q=\sum_{k\in A}q_k$ with self-mask shares of $A$ and pairwise seeds of excluded authors
 \State \textbf{V5}: publish $\sum_{k\in A}\mathrm{dg}_{\rho_t}(x_k)$ and its opening of $\prod_{k\in A}c_k$
 \State \textbf{F7e}: check $\sum_{k\in A}C_{y_{k,i}}=\Com\bigl((\Pi_{\sigma_t}Q)_i;\sum_{k\in A}r_{k,i}\bigr)$ for all $i$; on failure abort and bisect (F7f)
 \State $w_{t+1}\gets w_t+\mathsf{Dequantise}(Q)/|A|$
 \State for every submission: add $\sqrt{v/(m\delta)}/B_t$ to the total of its $P_e$; flag totals that first exceed $\theta$
-\State $B_{t+1}\gets\sqrt{1+\epsilon_{\mathrm{sk}}}\cdot$ smoothed (median $+3\cdot1.4826\cdot$MAD) of the accepted \emph{sampled} ($v>0$) norm estimates
+\State $N_t\gets\{\sqrt{v/(m\delta)}>0$ of submissions accepted or rejected by V3 only$\}$; $B_{t+1}\gets\lambda\min(\mathrm{median}(N_t),B_t)$, or $B_t$ if $N_t=\emptyset$
 \end{algorithmic}
 \end{algorithm}

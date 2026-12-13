@@ -46,6 +46,8 @@ The adversary is static and probabilistic polynomial-time, and we work in the ra
 \end{itemize}
 The goals of the adversary are to learn an honest client's update or identity, to have a malformed update aggregated, to avoid identification after misbehaving, and to have an honest client identified. Network timing between hops, adaptive corruption, availability attacks (withholding the model from a client) and inference from the released aggregate are outside the model. Table~\ref{tab:attacks} lists the concrete attacks we evaluate.
 
+\paragraph{Counting assumptions.} Two statements depend on how many clients misbehave in a round. \emph{Liveness.} The self-mask secrets are Shamir-shared among the clients with threshold $t_s=\lfloor 2n/3\rfloor+1=34$, as in \cite{bonawitz2017secagg}, so a round is unmasked only if at least 34 of the 50 submissions are accepted; more than 16 rejected or withheld submissions abort it, an availability attack outside the model. \emph{Bound tracking.} The norm bound follows the honest clients' norms in rounds in which corrupted clients make up fewer than half of the submissions counted for it (Lemma~\ref{lem:bound}); in any other round it can grow by at most the factor $\lambda=1.5$. With 10 of 50 clients corrupted and $p=0.25$, a round falls in the second case with probability $8.6\times10^{-3}$.
+
 \input{tables/tab_attacks}
 
 \subsection{Required properties}\label{sec:defs}
@@ -63,7 +65,7 @@ Except with negligible probability, every accepted update $q_k$ of a corrupted c
 \end{definition}
 
 \begin{definition}[Accountable traceability]\label{def:trace}
-(i) Opening an accepted submission's escrow yields the public key of the ring member who signed it (soundness); (ii) no coalition without $t_c$ key holders can open an escrow; (iii) no adversary can make an opening name an honest client (non-frameability); (iv) under a stated distributional assumption, an honest client is opened in an epoch with probability at most $\alpha$ plus a calibration error.
+(i) Opening an accepted submission's escrow yields the public key of the ring member who signed it (soundness); (ii) no coalition without $t_c$ key holders can open an escrow; (iii) no adversary can make an opening name an honest client (non-frameability); (iv) whatever its data, an honest client is opened in an epoch with probability at most $\alpha$ plus a sketch-failure probability below $10^{-6}$.
 \end{definition}
 
 \paragraph{Design objectives.} The evaluation in Section~\ref{sec:results} is organised by these objectives:

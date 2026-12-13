@@ -6,7 +6,8 @@
 \State \textbf{Phase 1}
 \State $\Gamma_t\gets\mathit{sk}_k\Hv(\alpha_t)$; $b\gets[\mathrm{SHA\text{-}256}(\Gamma_t)<p\,2^{256}]$
 \State $\Delta_k\gets$ \textbf{if} $b=1$ \textbf{then} $\mathsf{LocalTrain}(w_t,D_k;E,B,\eta)-w_t$ \textbf{else} $0$
-\State $q_k\gets\mathsf{Quantise}(\Delta_k)$; $x_k\gets q_k+\mathrm{PRG}(s_k)+\sum_{j\neq k}\pm\mathrm{PRG}(s_{kj})\bmod P$
+\State $q_k\gets\mathsf{Quantise}(\Delta_k)$, scaled down if needed so that $\|q_k\|_2\le B_t/\sqrt{1+\epsilon_{\mathrm c}}$
+\State $x_k\gets q_k+\mathrm{PRG}(s_k)+\sum_{j\neq k}\pm\mathrm{PRG}(s_{kj})\bmod P$
 \State $c_k\gets\Com(\mathrm{dg}_{\rho_t}(x_k);r_k)$; \quad $e\xleftarrow{\$}\mathbb{Z}_L$, $\tau_k\gets(eG,\ \mathit{pk}_k+e\PKtr)$
 \State $(\sigma,I_t,P_e)\gets\mathsf{Sign}(\mathit{sk}_k,\mathcal{R},\mu_k=(c_k,\tau_k,h(x_k),\rho_t,\rho_e),\rho_t,\rho_e)$
 \State send $(c_k,\tau_k,x_k,\sigma,I_t,P_e)$; Shamir-share the self-mask seed $s_k$
