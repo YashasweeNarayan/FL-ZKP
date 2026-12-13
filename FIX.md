@@ -5005,5 +5005,6 @@ results/bound_fix/ (README there maps each file to its branch and commit).
   small_resnet T4 files record f8a2e43; runs 7-48 ran on c457cb2 (same
   output for non-diverging runs: the benchmark has its own clip).
 Also committed: results/proof_fixes/proof_fixes_demo.json (backs f71566e).
-Not committed: the T1-T4 notebook builders (the personal copies carry a
-token; token-free versions still to be added).
+T1-T4 notebooks: added 14 Dec in notebooks/bound_fix/, rebuilt from the
+copies that ran with only the token line restored to the getpass prompt
+(19 notebooks; every other line byte-identical, checked).

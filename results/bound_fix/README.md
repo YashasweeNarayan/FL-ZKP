@@ -16,4 +16,4 @@ These runs back the norm-bound rule merged from `bound-fix`. That rule sets the 
 
 **Note on T4 small_resnet.** Both small_resnet T4 files record `f8a2e43` in their `commit` field because they resumed from checkpoints started on that commit. Runs 7–48 ran on `c457cb2`. The two commits differ only in the client clip loop, which this benchmark does not use, and in how a diverged run is recorded. Every non-diverging run therefore gives the same output on both.
 
-**Reproducing.** T1–T3 run through `fl/round_loop.py` with `configs/mvp_3day.yaml` (`norm_rule.rule: median_clip`). T4 runs through `baselines/bound_rule_benchmark.py`.
+**Reproducing.** The exact notebooks behind each file are in `notebooks/bound_fix/`, without the token. T1–T3 run through `fl/round_loop.py` with `configs/mvp_3day.yaml` (`norm_rule.rule: median_clip`). T4 runs through `baselines/bound_rule_benchmark.py`.
