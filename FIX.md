@@ -5030,3 +5030,26 @@ Two illustration tests updated to the capped value (rejected norms still
 enter the bound; the unsampled-flood counterfactual still pushes the bound
 well above the honest level, now capped instead of exploding).
 4 new tests; 365 passed, 2 skipped.
+
+## 2026-12-14c: key holders check an opening request against BB before decrypting
+
+Gap: a key holder computed its partial decryption without checking
+anything; the only theta check was in run_opening_protocol, on the
+server's own claimed total. A malicious server could have any honest
+client opened (claim a total above theta, or post a certificate with
+theta = 0), or pair a guilty pseudonym with an honest client's escrow.
+Theorem falseacc needs the committee to check.
+Fix: fl/bulletin.py::EvidenceBoard holds the public per-round data
+(P_e, v, escrow, escrow bound by V1+V4; B_t); run_training_loop posts to
+it when given `evidence_board`. fl/trace.py::holder_check_request: theta
+must equal the worst-case binomial theta from public (R, p, alpha); the
+accused pseudonym's total, recomputed from the board, must exceed it; the
+escrow must belong to a V1/V4-verified submission of that pseudonym.
+collect_partial_from_holder(..., board=...) returns no partial unless the
+check passes. Without a board the old behaviour is kept, used as the
+counterfactual in tests (the inflated total and the escrow swap then do
+open the honest client).
+Runs: the check acts only on openings. Clean and bounded-attack runs had
+none; T2a (7 openings) is re-run end to end on the final code with the
+check and a framing-server part: notebooks/RUN_FINAL_CHECK_RECHECK.ipynb.
+7 new tests (tests/test_opening_recheck.py); 372 passed, 2 skipped.
