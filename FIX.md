@@ -5055,3 +5055,26 @@ check and a framing-server part, on all four configurations
 (notebooks/RUN_FINAL_CHECK_RECHECK_{TINY_CNN,SMALL_RESNET}_{MNIST,FEMNIST}.ipynb;
 data and model cells copied from each configuration's T1 notebook).
 7 new tests (tests/test_opening_recheck.py); 372 passed, 2 skipped.
+
+## 2026-12-14d: final check with the key-holder check, all four configurations (46f3ca1)
+
+Verified on GitHub (results-final-check-recheck-{config}); files in
+results/bound_fix/final_check_recheck/. All four PASS, every check:
+- Part A: 7/7 attackers rejected in every round (V3 28; V6 19-25), none
+  accepted, all 7 opened in round 0, each approved by 10/10 key holders,
+  holders' recomputed total equal to the server's (difference 0.0);
+  0 honest rejected; 43 accepted per round; 46.6-53.1 min on a T4.
+  Round-3 accuracy: tiny_cnn MNIST 0.9659, FEMNIST 0.6535; small_resnet
+  MNIST 0.9361, FEMNIST 0.0549.
+- Part C (framing server): legitimate request opens the attacker (10/10);
+  inflated total, forged theta = 0 and guilty-pseudonym-with-honest-escrow
+  each refused by 10/10 holders, nothing opened; without the check the
+  same requests open the honest client (inflated total, forged theta and
+  escrow swap all open it).
+- Cap never bound (largest growth 1.428).
+Notes: (1) small_resnet+FEMNIST accuracy over 4 rounds is in that
+configuration's unstable start (clean T1, same rounds: 0.051, 0.058,
+0.109, 0.065); it is not an accuracy result, which T3 gives (0.63 at 20
+rounds). (2) Model initialisation is unseeded in every run, so re-runs
+differ: T2a (old code) vs this run on tiny_cnn+MNIST, round 3 0.9732 vs
+0.9659, root norms ~2% apart.
