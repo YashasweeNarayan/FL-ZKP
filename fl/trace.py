@@ -34,15 +34,68 @@ class OpeningVerdict:
     reason: str = ""
 
 
-def collect_partial_from_holder(holder_id: int, share, pk_share_i, request: OpeningRequest, is_accused: bool):
+@dataclass
+class HolderCheck:
+    """A key holder's own check of an opening request against BB
+    (FIX.md 2026-12-14c). `ok` is True only if all three hold."""
+    ok: bool
+    theta: float                  # theta the holder derives from the public (R, p, alpha)
+    recomputed_total: float       # the accused pseudonym's total, from the board alone
+    reasons: list = field(default_factory=list)
+
+
+def holder_check_request(request: OpeningRequest, board, rounds_per_epoch: int, sampling_rate: float,
+                         alpha: float) -> HolderCheck:
+    """What every key holder checks before it computes a partial decryption.
+
+    1. Threshold: theta follows from the public (R, p, alpha) by the
+       worst-case binomial rule (fl/evidence.py::calibrate_theta_worst_case);
+       the certificate in the request must carry exactly that theta.
+    2. Evidence: the accused pseudonym's total, recomputed from the public
+       board (fl/bulletin.py), must exceed theta. The server's claimed
+       total is not used.
+    3. Escrow: the escrow in the request must belong to a submission of
+       the accused pseudonym in this epoch whose escrow is bound to it
+       (V1 and V4 passed).
+
+    Without 1 and 2 a malicious server could ask the committee to open
+    any honest client; without 3 it could pair a guilty pseudonym with an
+    honest client's escrow. Theorem falseacc needs all three.
+    """
+    from .evidence import calibrate_theta_worst_case
+    theta = calibrate_theta_worst_case(1.0, rounds_per_epoch, sampling_rate, alpha=alpha).theta
+    total = board.recompute_total(request.accused_pseudonym, request.epoch)
+    reasons = []
+    if getattr(request.calibration_certificate, "theta", None) != theta:
+        reasons.append(f"certificate theta {getattr(request.calibration_certificate, 'theta', None)} "
+                       f"!= theta {theta} from (R={rounds_per_epoch}, p={sampling_rate}, alpha={alpha})")
+    if not total > theta:
+        reasons.append(f"recomputed total {total:.4f} does not exceed theta {theta}")
+    if not board.escrow_belongs_to(request.accused_pseudonym, request.epoch, request.escrow_ciphertext):
+        reasons.append("escrow is not that of a V1/V4-verified submission by the accused pseudonym")
+    return HolderCheck(ok=not reasons, theta=theta, recomputed_total=total, reasons=reasons)
+
+
+def collect_partial_from_holder(holder_id: int, share, pk_share_i, request: OpeningRequest, is_accused: bool,
+                                board=None, rounds_per_epoch: int = None, sampling_rate: float = None,
+                                alpha: float = None):
     """§6.2 step 2's recusal rule: 'A key holder recuses itself if it
     is the accused' -- a holder cannot both be a suspect and sit on
     the committee deciding whether to open its own identity, which
     would be an obvious conflict of interest undermining the "any
     third party can re-verify" property step 5 requires.
+
+    With `board` (fl/bulletin.py::EvidenceBoard) the holder first runs
+    holder_check_request and returns None -- no partial -- unless the
+    request passes. Callers that do not pass a board get the earlier
+    behaviour (no check), which the protocol tests use as the
+    counterfactual for the framing attack.
     """
     if is_accused:
         return None
+    if board is not None:
+        if not holder_check_request(request, board, rounds_per_epoch, sampling_rate, alpha).ok:
+            return None
     transcript = f"opening:{request.epoch}:{request.accused_pseudonym.hex()}".encode()
     return compute_partial(request.escrow_ciphertext, share, pk_share_i, transcript)
 

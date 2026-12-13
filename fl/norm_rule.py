@@ -158,14 +158,22 @@ def median_rule_threshold(norms: np.ndarray, lam: float = 1.5) -> NormThreshold:
 
 def update_threshold_median_rule(previous: NormThreshold, sampled_norms: np.ndarray, lam: float = 1.5) -> NormThreshold:
     """Next round's bound from THIS round's sampled submissions, accepted
-    and rejected alike. Zero norms (unsampled dummies, which V6 forces to
-    be all-zero) are dropped; with no sampled norm at all, the previous
-    bound is kept."""
+    and rejected alike: B_{t+1} = lam * min(median, B_t). Zero norms
+    (unsampled dummies, which V6 forces to be all-zero) are dropped; with
+    no sampled norm at all, the previous bound is kept.
+
+    The cap at B_t limits growth to lam per round whoever holds the
+    median. While honest clients are a majority of the counted
+    submissions it never binds: they clip to B_t / sqrt(1 + clip_margin),
+    so the median is below B_t (FIX.md 2026-12-14). Only a round in which
+    attackers hold the median -- possible because rejected norms count --
+    reaches it, and there it stops the bound from growing without limit."""
     norms = np.asarray(sampled_norms, dtype=np.float64)
     norms = norms[norms > 0]
     if norms.size == 0:
         return previous
-    return median_rule_threshold(norms, lam=lam)
+    med = min(float(np.median(norms)), float(previous.B_t))
+    return NormThreshold(median=med, mad=0.0, B_t=lam * med, k=lam)
 
 
 def clip_target(B_t: float, clip_margin: float) -> float:

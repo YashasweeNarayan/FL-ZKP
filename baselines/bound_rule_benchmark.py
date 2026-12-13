@@ -112,7 +112,8 @@ class RuleState:
         if self.rule == "median_clip":
             pos = norms[norms > 0]
             if pos.size:
-                self.B = self.lam * float(np.median(pos))
+                # fl/norm_rule.py::update_threshold_median_rule: lam * min(median, B_t)
+                self.B = self.lam * min(float(np.median(pos)), self.B)
         elif self.rule == "ema_accepted":
             acc = norms[accepted & (norms > 0)]
             if acc.size:

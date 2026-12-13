@@ -5008,3 +5008,73 @@ Also committed: results/proof_fixes/proof_fixes_demo.json (backs f71566e).
 T1-T4 notebooks: added 14 Dec in notebooks/bound_fix/, rebuilt from the
 copies that ran with only the token line restored to the getpass prompt
 (19 notebooks; every other line byte-identical, checked).
+
+## 2026-12-14b: growth cap on the bound, B_{t+1} = lam * min(median, B_t) (branch bound-cap)
+
+Found while writing the bound-manipulation lemma. Rejected norms count
+toward the median (needed so the bound can rise with honest norms), so in a
+round where corrupted clients are at least half of the counted submissions
+they hold the median and could set ANY next bound; the following round would
+then accept a model-replacement update. With 10 of 50 clients corrupted and
+p = 0.25 such a round occurs with probability 8.6e-3 (1.5e-3 at 7/50,
+6.8e-2 at 15/50). Fix: cap the median at the current bound, so one such
+round grows the bound by at most lam = 1.5.
+With an honest majority the cap never binds: honest clients clip to
+B_t/sqrt(1.1), so the median is below B_t and growth is at most
+lam/sqrt(1.1) = 1.430. Checked on every recorded median_clip run (T1, T2,
+T3: 12 runs; T4: 32 median_clip runs): the largest round-to-round growth is
+1.430 < 1.5, so the cap never bound and every result is exactly what the
+capped rule computes (test_cap_never_bound_in_any_recorded_run replays
+this from results/bound_fix/). Same cap in baselines/bound_rule_benchmark.py.
+Two illustration tests updated to the capped value (rejected norms still
+enter the bound; the unsampled-flood counterfactual still pushes the bound
+well above the honest level, now capped instead of exploding).
+4 new tests; 365 passed, 2 skipped.
+
+## 2026-12-14c: key holders check an opening request against BB before decrypting
+
+Gap: a key holder computed its partial decryption without checking
+anything; the only theta check was in run_opening_protocol, on the
+server's own claimed total. A malicious server could have any honest
+client opened (claim a total above theta, or post a certificate with
+theta = 0), or pair a guilty pseudonym with an honest client's escrow.
+Theorem falseacc needs the committee to check.
+Fix: fl/bulletin.py::EvidenceBoard holds the public per-round data
+(P_e, v, escrow, escrow bound by V1+V4; B_t); run_training_loop posts to
+it when given `evidence_board`. fl/trace.py::holder_check_request: theta
+must equal the worst-case binomial theta from public (R, p, alpha); the
+accused pseudonym's total, recomputed from the board, must exceed it; the
+escrow must belong to a V1/V4-verified submission of that pseudonym.
+collect_partial_from_holder(..., board=...) returns no partial unless the
+check passes. Without a board the old behaviour is kept, used as the
+counterfactual in tests (the inflated total and the escrow swap then do
+open the honest client).
+Runs: the check acts only on openings. Clean and bounded-attack runs had
+none; T2a (7 openings) is re-run end to end on the final code with the
+check and a framing-server part, on all four configurations
+(notebooks/RUN_FINAL_CHECK_RECHECK_{TINY_CNN,SMALL_RESNET}_{MNIST,FEMNIST}.ipynb;
+data and model cells copied from each configuration's T1 notebook).
+7 new tests (tests/test_opening_recheck.py); 372 passed, 2 skipped.
+
+## 2026-12-14d: final check with the key-holder check, all four configurations (46f3ca1)
+
+Verified on GitHub (results-final-check-recheck-{config}); files in
+results/bound_fix/final_check_recheck/. All four PASS, every check:
+- Part A: 7/7 attackers rejected in every round (V3 28; V6 19-25), none
+  accepted, all 7 opened in round 0, each approved by 10/10 key holders,
+  holders' recomputed total equal to the server's (difference 0.0);
+  0 honest rejected; 43 accepted per round; 46.6-53.1 min on a T4.
+  Round-3 accuracy: tiny_cnn MNIST 0.9659, FEMNIST 0.6535; small_resnet
+  MNIST 0.9361, FEMNIST 0.0549.
+- Part C (framing server): legitimate request opens the attacker (10/10);
+  inflated total, forged theta = 0 and guilty-pseudonym-with-honest-escrow
+  each refused by 10/10 holders, nothing opened; without the check the
+  same requests open the honest client (inflated total, forged theta and
+  escrow swap all open it).
+- Cap never bound (largest growth 1.428).
+Notes: (1) small_resnet+FEMNIST accuracy over 4 rounds is in that
+configuration's unstable start (clean T1, same rounds: 0.051, 0.058,
+0.109, 0.065); it is not an accuracy result, which T3 gives (0.63 at 20
+rounds). (2) Model initialisation is unseeded in every run, so re-runs
+differ: T2a (old code) vs this run on tiny_cnn+MNIST, round 3 0.9732 vs
+0.9659, root norms ~2% apart.

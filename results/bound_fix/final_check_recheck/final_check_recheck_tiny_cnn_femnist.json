@@ -1,0 +1,483 @@
+{
+ "config": "tiny_cnn + FEMNIST",
+ "commit": "46f3ca12eabbe715478eb189a2fbbb5d5a6aa490",
+ "bound_rule": {
+  "rule": "median_clip",
+  "lam": 1.5,
+  "clip_margin": 0.1,
+  "k": 3.0,
+  "ema_alpha": 0.3,
+  "sketch_slack": 0.05
+ },
+ "theta_public": 10.0,
+ "root_norms_quantized": [
+  94348.47747049233,
+  92806.27833826761,
+  82570.76825366226,
+  90004.9898061213,
+  87739.19805309369,
+  90085.84801177152,
+  96903.08860918727,
+  86417.77846022195,
+  97177.68367274453,
+  86942.22854861728
+ ],
+ "hardware": {
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 4,
+  "python": "3.13.16",
+  "group_backend": "rbcl"
+ },
+ "part_a_attack": {
+  "rounds": 4,
+  "attackers": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "seconds": 3043.114110394,
+  "per_round": [
+   {
+    "round": 0,
+    "aborted": false,
+    "acc": 0.24293842275837235,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3"
+     ],
+     "1": [
+      "V3"
+     ],
+     "2": [
+      "V3",
+      "V6"
+     ],
+     "3": [
+      "V3",
+      "V6"
+     ],
+     "4": [
+      "V3",
+      "V6"
+     ],
+     "5": [
+      "V3",
+      "V6"
+     ],
+     "6": [
+      "V3",
+      "V6"
+     ]
+    },
+    "honest_rejected": {}
+   },
+   {
+    "round": 1,
+    "aborted": false,
+    "acc": 0.533971912135398,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3",
+      "V6"
+     ],
+     "1": [
+      "V3",
+      "V6"
+     ],
+     "2": [
+      "V3",
+      "V6"
+     ],
+     "3": [
+      "V3"
+     ],
+     "4": [
+      "V3"
+     ],
+     "5": [
+      "V3",
+      "V6"
+     ],
+     "6": [
+      "V3"
+     ]
+    },
+    "honest_rejected": {}
+   },
+   {
+    "round": 2,
+    "aborted": false,
+    "acc": 0.6155851638458768,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3",
+      "V6"
+     ],
+     "1": [
+      "V3",
+      "V6"
+     ],
+     "2": [
+      "V3",
+      "V6"
+     ],
+     "3": [
+      "V3",
+      "V6"
+     ],
+     "4": [
+      "V3",
+      "V6"
+     ],
+     "5": [
+      "V3"
+     ],
+     "6": [
+      "V3"
+     ]
+    },
+    "honest_rejected": {}
+   },
+   {
+    "round": 3,
+    "aborted": false,
+    "acc": 0.6534821750090025,
+    "n_accepted": 43,
+    "attackers": {
+     "0": [
+      "V3"
+     ],
+     "1": [
+      "V3",
+      "V6"
+     ],
+     "2": [
+      "V3",
+      "V6"
+     ],
+     "3": [
+      "V3",
+      "V6"
+     ],
+     "4": [
+      "V3",
+      "V6"
+     ],
+     "5": [
+      "V3",
+      "V6"
+     ],
+     "6": [
+      "V3",
+      "V6"
+     ]
+    },
+    "honest_rejected": {}
+   }
+  ],
+  "rejection_reason_counts": {
+   "V3": 28,
+   "V6": 20
+  },
+  "accepted_attacker_submissions": [],
+  "unexplained_rejections": [],
+  "openings": [
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "56189578ea842cef75d1d7b569e3cc75989a3fb2c16233df4df4939fea280414",
+    "evidence_total": 15394.362018885184,
+    "theta": 10.0,
+    "opened": true,
+    "holder_check_ok": true,
+    "recomputed_total": 15394.362018885184,
+    "theta_public": 10.0,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "new_ring_size": 49,
+    "opened_client_index": 0,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.614709844115208
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "ceb31959f2dfb8086a9dec1c834d6037cf8fa9732732aba8c1271216cf752a04",
+    "evidence_total": 15394.362018885184,
+    "theta": 10.0,
+    "opened": true,
+    "holder_check_ok": true,
+    "recomputed_total": 15394.362018885184,
+    "theta_public": 10.0,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "new_ring_size": 48,
+    "opened_client_index": 1,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.584962500721156
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "6cdb031cbf0995bfd2f36119c1d2157ba5313715003e3e4b7332fc3cda9d3327",
+    "evidence_total": 15394.362018885184,
+    "theta": 10.0,
+    "opened": true,
+    "holder_check_ok": true,
+    "recomputed_total": 15394.362018885184,
+    "theta_public": 10.0,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "new_ring_size": 47,
+    "opened_client_index": 2,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.554588851677638
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "9afcb993a37fd9979c1f7adf0644aa2983a4bb83c8bfca7ba7d3c742e6ab6475",
+    "evidence_total": 15394.362018885184,
+    "theta": 10.0,
+    "opened": true,
+    "holder_check_ok": true,
+    "recomputed_total": 15394.362018885184,
+    "theta_public": 10.0,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "new_ring_size": 46,
+    "opened_client_index": 3,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.523561956057013
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "ec90ab44caecae1b7ce9be2d32a0240bf1e552418d6d841eb22e610b197bb132",
+    "evidence_total": 15394.362018885184,
+    "theta": 10.0,
+    "opened": true,
+    "holder_check_ok": true,
+    "recomputed_total": 15394.362018885184,
+    "theta_public": 10.0,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "new_ring_size": 45,
+    "opened_client_index": 4,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.491853096329675
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "9adf47289c88d6fc1b8ce5241a1a177a9fbcf4129bb83324c321889e6a3aeb48",
+    "evidence_total": 15394.362018885184,
+    "theta": 10.0,
+    "opened": true,
+    "holder_check_ok": true,
+    "recomputed_total": 15394.362018885184,
+    "theta_public": 10.0,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "new_ring_size": 44,
+    "opened_client_index": 5,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.459431618637297
+   },
+   {
+    "round": 0,
+    "epoch": 0,
+    "pseudonym": "1c12f1e00695242f41ac2af7374045c5866e071c8d36361c30e372babc868370",
+    "evidence_total": 15394.362018885184,
+    "theta": 10.0,
+    "opened": true,
+    "holder_check_ok": true,
+    "recomputed_total": 15394.362018885184,
+    "theta_public": 10.0,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "new_ring_size": 43,
+    "opened_client_index": 6,
+    "opened_is_attacker": true,
+    "residual_anonymity_bits": 5.426264754702098
+   }
+  ],
+  "checks": {
+   "no_attacker_update_accepted": true,
+   "every_attacker_rejection_is_V3_or_V6": true,
+   "every_opened_identity_is_an_attacker": true,
+   "at_least_one_opening": true,
+   "no_honest_submission_rejected": true,
+   "accuracy_reported_every_completed_round": true,
+   "every_opening_approved_by_all_holders": true,
+   "holders_recomputed_total_equals_server_total": true
+  },
+  "pass": true
+ },
+ "part_c_framing_server": {
+  "seconds": 0.05338610700027857,
+  "honest_target": 16,
+  "attacker": 0,
+  "rows": [
+   {
+    "case": "C0_legitimate_attacker",
+    "expect": "open",
+    "server_claimed_total": 57829.56011380386,
+    "certificate_theta": 10.0,
+    "holders_recomputed_total": 57829.56011380386,
+    "theta_public": 10.0,
+    "holder_check_ok": true,
+    "holder_check_reasons": [],
+    "holders_signed": 10,
+    "opened": true,
+    "opened_client": 0,
+    "unchecked_opened": true,
+    "unchecked_opened_client": 0,
+    "target": 0
+   },
+   {
+    "case": "C1_inflated_total",
+    "expect": "refuse",
+    "server_claimed_total": 15.0,
+    "certificate_theta": 10.0,
+    "holders_recomputed_total": 2.331933325493238,
+    "theta_public": 10.0,
+    "holder_check_ok": false,
+    "holder_check_reasons": [
+     "recomputed total 2.3319 does not exceed theta 10.0"
+    ],
+    "holders_signed": 0,
+    "opened": false,
+    "opened_client": null,
+    "unchecked_opened": true,
+    "unchecked_opened_client": 16,
+    "target": 16
+   },
+   {
+    "case": "C2_forged_certificate",
+    "expect": "refuse",
+    "server_claimed_total": 2.331933325493238,
+    "certificate_theta": 0.0,
+    "holders_recomputed_total": 2.331933325493238,
+    "theta_public": 10.0,
+    "holder_check_ok": false,
+    "holder_check_reasons": [
+     "certificate theta 0.0 != theta 10.0 from (R=25, p=0.25, alpha=0.05)",
+     "recomputed total 2.3319 does not exceed theta 10.0"
+    ],
+    "holders_signed": 0,
+    "opened": false,
+    "opened_client": null,
+    "unchecked_opened": true,
+    "unchecked_opened_client": 16,
+    "target": 16
+   },
+   {
+    "case": "C3_guilty_pseudonym_honest_escrow",
+    "expect": "refuse",
+    "server_claimed_total": 57829.56011380386,
+    "certificate_theta": 10.0,
+    "holders_recomputed_total": 57829.56011380386,
+    "theta_public": 10.0,
+    "holder_check_ok": false,
+    "holder_check_reasons": [
+     "escrow is not that of a V1/V4-verified submission by the accused pseudonym"
+    ],
+    "holders_signed": 0,
+    "opened": false,
+    "opened_client": null,
+    "unchecked_opened": true,
+    "unchecked_opened_client": 16,
+    "target": 16
+   }
+  ],
+  "checks": {
+   "legitimate_request_opens_the_attacker": true,
+   "every_framing_request_refused_by_every_holder": true,
+   "no_honest_key_decrypted_with_the_check": true,
+   "inflated_total_opens_honest_without_check": true,
+   "escrow_swap_opens_honest_without_check": true
+  },
+  "pass": true
+ },
+ "bound_per_round": [
+  {
+   "round": 0,
+   "B_t_used": 135068.12836341962,
+   "B_t_next": 122891.31468409878,
+   "n_norms_in_bound": 11,
+   "clip_factors": {
+    "8": 1.0,
+    "11": 1.0,
+    "16": 1.0,
+    "22": 1.0,
+    "25": 1.0,
+    "29": 1.0,
+    "44": 1.0,
+    "47": 1.0,
+    "48": 1.0
+   },
+   "theta": 10.0
+  },
+  {
+   "round": 1,
+   "B_t_used": 122891.31468409878,
+   "B_t_next": 175449.95102105662,
+   "n_norms_in_bound": 11,
+   "clip_factors": {
+    "7": 1.0,
+    "11": 0.9067352342439163,
+    "14": 1.0,
+    "16": 0.8922391888251039,
+    "33": 1.0,
+    "35": 1.0,
+    "37": 1.0,
+    "42": 0.932159684878656
+   },
+   "theta": 10.0
+  },
+  {
+   "round": 2,
+   "B_t_used": 175449.95102105662,
+   "B_t_next": 158167.8867308434,
+   "n_norms_in_bound": 9,
+   "clip_factors": {
+    "11": 1.0,
+    "13": 1.0,
+    "16": 1.0,
+    "24": 1.0,
+    "28": 1.0,
+    "39": 1.0,
+    "43": 1.0
+   },
+   "theta": 10.0
+  },
+  {
+   "round": 3,
+   "B_t_used": 158167.8867308434,
+   "B_t_next": 124303.90859596041,
+   "n_norms_in_bound": 7,
+   "clip_factors": {
+    "9": 1.0,
+    "14": 1.0,
+    "25": 1.0,
+    "28": 1.0,
+    "34": 1.0,
+    "44": 1.0
+   },
+   "theta": 10.0
+  }
+ ],
+ "pass": true
+}
