@@ -4954,3 +4954,30 @@ at most 0.1%. Tests: test_clip_never_fails_at_small_resnet_scale,
 test_clip_bisection_fallback_always_fits. Behaviour is unchanged wherever the
 old loop succeeded (same target, within 0.1%); the T3 run resumes from its
 round-14 checkpoint on the fixed code.
+
+## 2026-12-12d (13 Dec): final clip = the original loop + a bisection fallback; T4 records divergence
+
+The 12-12c clip (0.1% margin first) changed every clipped update by up to
+0.1%, also where the original loop worked, so the T1/T2/T3 runs would no
+longer be exactly what the final code computes. Final version: the original
+loop, unchanged (factor *= target/||q|| * (1 - 1e-9), up to 8 steps), and only
+if it has not fitted, bisection on the factor (0 always fits). Wherever the
+original loop succeeded the result is bit-for-bit the same
+(test_clip_identical_to_first_runs_wherever_they_succeeded compares the two
+on 120 updates); where it gave up, the bisection returns a fitting update
+(test_clip_never_fails_at_small_resnet_scale, test_clip_bisection_fallback_always_fits).
+Consequence for the runs: T1 (222f034), T2 and T3 (1d9f6ab) are exactly the
+final code's computation; only T3 small_resnet+MNIST rounds 15-19 ran on
+f8a2e43 (margin clip) and are re-run from its round-14 checkpoint
+(commit 37ad842 on results-clean-final-small-resnet-mnist).
+
+T4 (both small_resnet configurations) stopped at run 7, none|model_replacement:
+with no bound the 100x update is accepted, the global model's weights blow
+up, and the next local training gives NaN (local_train_delta raises
+FloatingPointError). That is the run's outcome, not an error: the benchmark
+now records it (diverged_at_round, final_acc None) and goes on. Training of
+all sampled clients now precedes the attack transforms in each round; each
+client's training is seeded by its own index and the attack rng is drawn in
+the same order, so runs that do not diverge compute what they did before
+(the 96 finished tiny_cnn runs and the 6 finished runs of each small_resnet
+configuration resume unchanged). 361 tests pass.

@@ -180,6 +180,7 @@ def run_bound_benchmark(model, client_datasets: list, root_data, root_norms: np.
         mr_delta = 100.0 * (attack_target - w)            # attacks/a1_scaling.py::craft_scaled_update
     prev_median = float(np.median(root_norms))
     run = BenchRun(rule, scenario, seed)
+    diverged_at = None
     t_start = time.perf_counter()
 
     def _train(ds, s):
@@ -197,8 +198,21 @@ def run_bound_benchmark(model, client_datasets: list, root_data, root_norms: np.
         bound_for_attack = B_used if st.has_bound() else st.lam * prev_median
         sampled = [i for i in range(n_clients) if rng.random() < p]
         deltas, norms, is_att, clip_f = [], [], [], []
-        for i in sampled:
-            d = np.asarray(_train(client_datasets[i], seed * 1_000_003 + t * 1009 + i), dtype=np.float64)
+        try:
+            trained = [np.asarray(_train(client_datasets[i], seed * 1_000_003 + t * 1009 + i), dtype=np.float64)
+                       for i in sampled]
+        except FloatingPointError:
+            # The global model is already destroyed (e.g. a 100x model-replacement
+            # update accepted with no bound): local training from it gives NaN.
+            # That is the outcome of the run, recorded as such -- not an error.
+            diverged_at = t
+        if diverged_at is not None:
+            run.rounds.append({"round": t, "diverged": True, "acc": None, "n_sampled": len(sampled),
+                               "n_attackers_sampled": sum(1 for i in sampled if i in attackers)})
+            if verbose:
+                print(f"  [{rule:12s} {scenario:17s} s{seed}] r{t:2d} DIVERGED: local training from the global model gives NaN")
+            break
+        for i, d in zip(sampled, trained):
             if i in attackers:
                 if scenario == "model_replacement":
                     d = mr_delta.copy()
@@ -215,6 +229,11 @@ def run_bound_benchmark(model, client_datasets: list, root_data, root_norms: np.
         acc_deltas = [deltas[j] * scale[j] for j in range(len(deltas)) if accepted[j]]
         if acc_deltas:
             w = w + np.mean(acc_deltas, axis=0)
+        if not np.all(np.isfinite(w)):
+            diverged_at = t
+            run.rounds.append({"round": t, "diverged": True, "acc": None, "n_sampled": len(sampled),
+                               "n_attackers_sampled": int(is_att_a.sum())})
+            break
         honest_norms = norms_a[~is_att_a]
         st.update(norms_a, accepted)
         if honest_norms.size:
@@ -239,11 +258,13 @@ def run_bound_benchmark(model, client_datasets: list, root_data, root_norms: np.
             print(f"  [{rule:12s} {scenario:17s} s{seed}] r{t:2d} acc={acc:.4f} B={rec['B_used'] if rec['B_used'] is not None else float('nan'):.4f} "
                   f"sampled={rec['n_sampled']:2d} att={rec['n_attackers_sampled']} hon_rej={rec['honest_rejected']} "
                   f"clip={rec['honest_clipped_by_client']}/{rec['honest_scaled_by_server']} att_acc={rec['attackers_accepted']}")
-    R = run.rounds
+    R = [r for r in run.rounds if not r.get("diverged")]
     hs = sum(r["n_sampled"] - r["n_attackers_sampled"] for r in R)
     infl = [r["bound_inflation"] for r in R if r["bound_inflation"] is not None]
     run.summary = {
-        "final_acc": R[-1]["acc"], "acc_curve": [r["acc"] for r in R],
+        "final_acc": (None if diverged_at is not None or not R else R[-1]["acc"]),
+        "diverged_at_round": diverged_at,
+        "acc_curve": [r["acc"] for r in R],
         "honest_submissions": hs,
         "honest_rejected": sum(r["honest_rejected"] for r in R),
         "honest_clipped": sum(r["honest_clipped_by_client"] + r["honest_scaled_by_server"] for r in R),

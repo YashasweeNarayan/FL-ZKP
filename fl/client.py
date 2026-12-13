@@ -187,29 +187,34 @@ def _signed_q_norm(delta: np.ndarray, bits: int) -> float:
     return float(np.linalg.norm(center_mod_p_mask(quantize(delta, bits=bits)).astype(np.float64)))
 
 
-def clip_update_to_norm(delta: np.ndarray, clip_norm_q: float, bits: int = 16, margin: float = 1e-3,
+def clip_update_to_norm(delta: np.ndarray, clip_norm_q: float, bits: int = 16, max_iter: int = 8,
                         max_bisect: int = 60):
     """Scale `delta` down so that ||quantize(delta)|| <= clip_norm_q
     (FIX.md 2026-12-12). Returns (delta, factor); factor = 1.0 when no
     clipping was needed, and a zero update is returned as is.
 
-    FIX.md 2026-12-12c: rounding to integers adds a small UPWARD bias to
-    the norm (about d / (24 ||q||) units, ~0.4 at small_resnet scale), so
-    scaling by exactly clip_norm_q / ||q|| lands just above the target
-    about half the time; the first version shrank by only 1e-9 per step
-    and gave up after 8 steps (2% of late-round small_resnet updates;
-    crashed the T3 small_resnet+MNIST run in round 15). Now: one scaling
-    with a `margin` (0.1%, ~30 units at the same scale) that succeeds in
-    practice, and a bisection on the factor as a guaranteed fallback
-    (factor 0 gives a zero update, which always fits)."""
+    Two stages (FIX.md 2026-12-12d):
+    1. Up to `max_iter` rescalings, factor *= clip_norm_q / ||q|| * (1 - 1e-9),
+       checking the quantized norm after each. This is the loop every run
+       before 2026-12-12c used, unchanged, so wherever it succeeds the
+       result is bit-for-bit what those runs computed.
+    2. If it has not fitted after `max_iter` steps -- rounding biases the
+       quantized norm upward by about d / (24 ||q||) units, so the loop can
+       hover just above the target (~2% of late-round small_resnet updates;
+       it crashed a T3 run in round 15) -- bisect on the factor between 0,
+       which always fits (zero update), and the last factor tried. The
+       largest factor found that fits is returned."""
     if clip_norm_q <= 0:
         raise ValueError("clip_norm_q must be positive")
     q_norm = _signed_q_norm(delta, bits)
     if q_norm <= clip_norm_q:
         return delta, 1.0
-    factor = (clip_norm_q / q_norm) * (1.0 - margin)
-    if _signed_q_norm(delta * factor, bits) <= clip_norm_q:
-        return delta * factor, factor
+    factor = 1.0
+    for _ in range(max_iter):
+        factor *= (clip_norm_q / q_norm) * (1.0 - 1e-9)
+        q_norm = _signed_q_norm(delta * factor, bits)
+        if q_norm <= clip_norm_q:
+            return delta * factor, factor
     lo, hi = 0.0, factor                      # invariant: lo fits, hi does not
     for _ in range(max_bisect):
         mid = 0.5 * (lo + hi)

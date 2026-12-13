@@ -304,18 +304,55 @@ def test_clip_never_fails_at_small_resnet_scale():
         target = _signed_q_norm(delta, BITS) * rng.uniform(0.6, 0.99)
         out, f = clip_update_to_norm(delta, target, BITS)
         assert _signed_q_norm(out, BITS) <= target
-        assert f >= (target / _signed_q_norm(delta, BITS)) * 0.99   # shrinks ~0.1% more than needed, not more
+        assert f >= (target / _signed_q_norm(delta, BITS)) * 0.99
+
+
+def _clip_loop_as_first_run(delta, clip_norm_q, bits=16, max_iter=8):
+    """The clip loop as committed in 222f034/1d9f6ab (raises where it gave up)."""
+    from fl.client import _signed_q_norm
+    q_norm = _signed_q_norm(delta, bits)
+    if q_norm <= clip_norm_q:
+        return delta, 1.0
+    factor = 1.0
+    for _ in range(max_iter):
+        factor *= (clip_norm_q / q_norm) * (1.0 - 1e-9)
+        q_norm = _signed_q_norm(delta * factor, bits)
+        if q_norm <= clip_norm_q:
+            return delta * factor, factor
+    raise ArithmeticError("gave up")
+
+
+def test_clip_identical_to_first_runs_wherever_they_succeeded():
+    """FIX.md 2026-12-12d: the final clip must give bit-for-bit the factor
+    the T1/T2/T3 runs used whenever their loop succeeded, so those runs are
+    exactly what the final code computes."""
+    from fl.client import _signed_q_norm
+    rng = np.random.default_rng(5)
+    d, compared, gave_up = 100_000, 0, 0
+    for _ in range(120):
+        delta = rng.standard_normal(d) * (30 / 2 ** 16) * rng.uniform(0.8, 1.6)
+        target = _signed_q_norm(delta, BITS) * rng.uniform(0.6, 1.2)
+        try:
+            old_out, old_f = _clip_loop_as_first_run(delta, target, BITS)
+        except ArithmeticError:
+            gave_up += 1
+            out, f = clip_update_to_norm(delta, target, BITS)
+            assert _signed_q_norm(out, BITS) <= target
+            continue
+        out, f = clip_update_to_norm(delta, target, BITS)
+        assert f == old_f and np.array_equal(out, old_out)
+        compared += 1
+    assert compared > 80
 
 
 def test_clip_bisection_fallback_always_fits():
-    """With no margin the first scaling lands above the target about half
-    the time; the bisection fallback must still return a fitting update."""
+    """max_iter = 0 sends every clipped update straight to the bisection."""
     from fl.client import _signed_q_norm
     rng = np.random.default_rng(1)
     d = 50_000
     for _ in range(40):
         delta = rng.standard_normal(d) * (20 / 2 ** 16)
         target = _signed_q_norm(delta, BITS) * rng.uniform(0.5, 0.99)
-        out, f = clip_update_to_norm(delta, target, BITS, margin=0.0)
+        out, f = clip_update_to_norm(delta, target, BITS, max_iter=0)
         assert _signed_q_norm(out, BITS) <= target
         assert 0.0 < f < 1.0
