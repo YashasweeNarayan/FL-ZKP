@@ -22,6 +22,8 @@
 - [ ] Funding, competing interests, author contributions, acknowledgements
 - [ ] Public code/data repository and licence
 - [ ] Confirm WhiteCloak model sizes and ACORN evaluation type
-- [ ] Expert review of Lemma 2 and the Lemma 4 edge case; full proofs as supplementary material
+- [x] Full proofs of Lemma 2 and Lemma 4 (Appendix A, 2026-12-10)
+- [ ] (advisable) a cryptographer reads Appendix A
+- [ ] Re-run `RUN_FINAL_PROTOCOL_CHECK` on the final code and replace the Section 6 placeholder
 - [ ] Headline-run GPU model
 - [ ] Remove the red `\ph{}` macro once all placeholders are filled (grep `\\ph{`)

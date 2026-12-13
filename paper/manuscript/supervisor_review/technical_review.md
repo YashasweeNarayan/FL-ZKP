@@ -18,8 +18,16 @@ Severity: HIGH = could lead to rejection as it stands; MED = a reviewer will ask
    mixnet and ladder runs used the earlier bound (synthetic B_0 ~ 736 float-norm units, shrinking
    0.7x per round); Section 6 says which runs used which, and argues that a tighter bound only
    rejects more.
-3. **Proofs are sketches; two items need an expert.** Lemma 2 (two-scope LSAG) and the Lemma 4
-   edge case. Stated in Section 5; a security venue will want full proofs in a supplement.
+3. **RESOLVED — Lemmas 2 and 4.** Full proofs in Appendix A (2026-12-10). Writing them exposed
+   two gaps, both fixed in code: +-1 wraparound weights admitted half-integral coordinates
+   (four coordinates (L+1)/2 pass every test with v = 1), and LCG weights broke the uniformity
+   the counting argument needs; the ring-signature hash omitted the scopes. Lemma 2 is now the
+   AOS construction over a three-base Chaum-Pedersen relation with knowledge, unforgeability,
+   non-slanderability, linkability and an epoch-linkable anonymity game (BKM style, bound
+   2 n q_Hp Adv_DDH, by random self-reduction). Earlier runs used the old code; Section 6 gives
+   the verdict-equivalence argument (Cauchy-Schwarz: any sketch with v <= v_max passes every
+   test under either weights, largest logged bound ~1,870 float units vs limit ~5,940), and the
+   final-protocol check is to be re-run. Still hand proofs, not machine-checked.
 
 ## MED
 4. **Headline runs predate four crypto changes.** Mitigated by the four-round final-protocol

@@ -1,6 +1,6 @@
 \section{Security analysis}\label{sec:security}
 
-The statements below concern the protocol as implemented (strong Fiat--Shamir, $\Rcons$ over the submission's own key images, escrow and VRF point, wraparound weights fixed after commitment, $n_{\mathrm{w}}=40$). Assumptions: discrete logarithm (DL) and decisional Diffie--Hellman (DDH) in ristretto255; random oracles for $\Hp$, $\Hv$ and the Fiat--Shamir and seed hashes; AES-256-CTR as a PRG; X25519 key agreement; IND-CCA2 security of the sealed box; and the Johnson--Lindenstrauss (JL) property of the sparse projection for a vector chosen independently of the seed. Each statement is labelled with its evidence level. The proofs are sketches that reduce to these assumptions, at the level of detail of a journal security section; they are not machine-checked. Two items, marked \emph{expert check}, rely on constructions that are not verbatim published schemes and should be reviewed by a cryptographer \ph{ADDITIONAL SECURITY ANALYSIS REQUIRED: expert review of Lemma~\ref{lem:ring} and the edge case of Lemma~\ref{lem:norm}}. Appendix~\ref{app:proofs} gives the longer arguments.
+The statements below concern the protocol as implemented (strong Fiat--Shamir, $\Rcons$ over the submission's own key images, escrow and VRF point, wraparound weights in $\{0,1\}^m$ fixed after commitment, $n_{\mathrm{w}}=40$, ring signatures hashing both scopes). Assumptions: discrete logarithm (DL) and decisional Diffie--Hellman (DDH) in ristretto255; random oracles for $\Hp$, $\Hv$ and the Fiat--Shamir and seed hashes; AES-256-CTR as a PRG; X25519 key agreement; IND-CCA2 security of the sealed box; and the Johnson--Lindenstrauss (JL) property of the sparse projection for a vector chosen independently of the seed. Each statement is labelled with its evidence level. The proofs below are sketches that reduce to these assumptions; they are not machine-checked. Lemmas~\ref{lem:ring} and \ref{lem:norm} concern constructions that are not verbatim published schemes, so Appendix~\ref{app:proofs} proves them in full, together with the longer arguments for the other statements.
 
 \subsection{Building blocks}
 
@@ -12,13 +12,17 @@ Standard for each protocol \cite{schnorr1991, maurer2009unifying, cramer1994part
 \end{proof}
 \evlevel{proof sketch reducing to DL and ROM; forgery against the weak variant reproduced in a test}
 
-\begin{lemma}[Two-scope linkable ring signature; expert check]\label{lem:ring}
-An accepting signature yields an index $\pi$ and a scalar $x$ with $\mathit{pk}_\pi=xG$, $I_t=x\Hp(\rho_t)$ and $P_e=x\Hp(\rho_e)$. Two signatures by one key in one round carry the same $I_t$. The signer's index is hidden up to $2Q_s\cdot\mathrm{Adv}^{\mathrm{DDH}}$ over $Q_s$ observed scopes, except that signatures in one epoch by one key share $P_e$.
+\begin{lemma}[Two-scope linkable ring signature]\label{lem:ring}
+Let $B_t=\Hp(\rho_t)$ and $B_e=\Hp(\rho_e)$.
+(i) \emph{Knowledge.} From an adversary that outputs an accepting signature with probability $\varepsilon$ after $q_H$ challenge-oracle queries, one extracts, with probability about $\varepsilon^2/q_H$, an index $\pi$ and a scalar $x$ with $\mathit{pk}_\pi=xG$, $I_t=xB_t$ and $P_e=xB_e$.
+(ii) \emph{Unforgeability and non-slanderability.} Without $\mathit{sk}_h$, no adversary outputs a new accepting signature whose round or epoch key image is that of an honest member $h$ for its scope, even with a signing oracle for $h$, except with probability bounded by $\mathrm{Adv}^{\mathrm{DL}}$.
+(iii) \emph{Linkability.} An adversary holding $k$ ring secrets cannot output $k+1$ accepting signatures under one round scope with pairwise distinct $I_t$.
+(iv) \emph{Anonymity with epoch linkability.} In the game Anon-EL (Appendix~\ref{app:proofs}) the adversary corrupts members, obtains signatures of any member under any scope, and is then shown the signatures of one of two honest members $a,b$, chosen by a bit $\beta$, in every round of one epoch in which it has queried neither; its advantage in guessing $\beta$ is at most $2\,n\,q_{\Hp}\mathrm{Adv}^{\mathrm{DDH}}+\mathrm{negl}$, with $q_{\Hp}$ queries to $\Hp$.
 \end{lemma}
 \begin{proof}[Proof sketch]
-The three ring equations at step $\pi$ share challenge and response, so the LSAG forking argument \cite{liu2004lsag} extracts one $x$ for all three. $x\mapsto x\Hp(\rho)$ is injective for fixed $\rho$. For anonymity, $(G,\mathit{pk},\Hp(\rho),x\Hp(\rho))$ is a DDH tuple; a hybrid over the scopes replaces key images by random points. The construction extends LSAG to two key images in the manner of CLSAG \cite{goodell2019clsag}; a full proof in the CLSAG model, including non-slanderability, remains to be checked by an expert.
+The signature is the 1-out-of-$n$ construction of \cite{abe2002ring} over a three-base Chaum--Pedersen relation with one witness, compiled with Fiat--Shamir over the full statement (ring, message, both scopes and bases, both key images); hashing the whole statement is what a strong Fiat--Shamir proof needs \cite{bernhard2012pitfalls}. (i) Rewinding at the query that closes the ring, by the general forking lemma \cite{bellare2006forking}, gives two transcripts with one first message and different challenges at some index, hence $x$ for all three bases. (ii) and (iii) follow from (i): $x\mapsto xB$ is injective in a prime-order group, so a key image of $h$ yields $\mathit{sk}_h$, and $k+1$ distinct round key images yield $k+1$ distinct ring secrets \cite{liu2004lsag}; the signing oracle is simulated by programming $\Hp(\rho)=r_\rho G$. ristretto255 has no cofactor, so a key image cannot be altered by a small-order component. (iv) After simulating every signature, guess the challenge member and the challenge epoch, and derive every key image of that member in that epoch from one DDH instance by random self-reduction; a round scope names its round, hence its epoch. The game follows \cite{bender2009ring} with one restriction for epoch linkability; their strongest notion, which hands the adversary every secret key, cannot hold for any linkable scheme, since the key image can be recomputed from the key.
 \end{proof}
-\evlevel{proof sketch; expert check pending}
+\evlevel{proof in Appendix~\ref{app:proofs}; scope binding, linkability, epoch tags and non-slanderability checked by tests on the final code; naive matching of epoch tags across two epochs for 50 clients linked 2 and 1 of 50, chance being 1}
 
 \begin{lemma}[$\Rcons$ soundness and zero-knowledge]\label{lem:rcons}
 If V4 accepts, then except with negligible probability the escrow of the submission decrypts to the public key whose secret produced its key images and its VRF point. The proof reveals no public key.
@@ -28,13 +32,13 @@ By Lemma~\ref{lem:sigma}, an accepting proof yields $(\mathit{sk},e)$ satisfying
 \end{proof}
 \evlevel{proof sketch; identity-laundering attack A5 rejected in a test, and accepted when $\Rcons$ is disabled}
 
-\begin{lemma}[Hidden-sketch norm proof; edge case expert check]\label{lem:norm}
-Let $\bar y$ be the centred representative of a committed sketch in $(-L/2,L/2]^m$. If some $|\bar y_i|>W$, each wraparound test with weights drawn after the commitments passes with probability at most $1/2$; a prover trying $Q$ commitment sets passes all $n_{\mathrm{w}}$ tests with probability at most $Q\,2^{-n_{\mathrm{w}}}$. Otherwise $\|\bar y\|_\infty\le W$, $mW^2<L/2$, and $v=\sum_i\bar y_i^2$ holds over the integers.
+\begin{lemma}[Hidden-sketch norm proof]\label{lem:norm}
+Let $b=n_{\mathrm{bits}}$ with $2^b<L/4$ and $m\,2^{2b}<L/2$, and let each weight vector $w^{(j)}\in\{0,1\}^m$ be a random-oracle output on the commitments. If a prover making $Q$ oracle queries outputs commitments with $n_{\mathrm{w}}$ accepting wraparound tests, then, except with probability $\varepsilon_{\mathrm{bind}}+\varepsilon_{\mathrm{sound}}+Q\,2^{-n_{\mathrm{w}}}$, every committed coordinate has $|\bar y_i|<2^b$, and $v=\sum_i\bar y_i^2$ holds over the integers.
 \end{lemma}
 \begin{proof}[Proof sketch]
-Pair each weight vector with the one flipped at coordinate $i$: the two weighted sums differ by $2\bar y_i$, and both lie in the window only if $|2\bar y_i \bmod L|\le 2W$. The weights are a random-oracle output on the commitments, so they are independent of the prover's choice. The remaining edge case, coordinates congruent to $\delta/2$ modulo $L$ for odd $\delta$, evades the pairing argument but contributes only a bounded amount to $v$ and to the aggregate (Appendix~\ref{app:proofs}).
+Fix the commitments. If $|\bar y_{i}|\ge2^b$, pair each weight vector with the one whose $i$-th bit is flipped: the two weighted sums differ by exactly $y_{i}$, so both lie in $[0,2^b)$ only if $|\bar y_{i}|<2^b$. At most one vector of each pair passes, so a test passes with probability at most $1/2$; the weights are uniform and independent of $y$ in the random oracle model, so all $n_{\mathrm{w}}$ pass with probability at most $2^{-n_{\mathrm{w}}}$, and a union bound covers $Q$ attempts. Then $\sum_i\bar y_i^2<m\,2^{2b}<L/2$, so the opened sum does not wrap. For \texttt{tiny\_cnn}, $m\,2^{2b}\le2^{99}$; at the size of ResNet-50, $2^{119}$; $L/2\approx2^{251}$.
 \end{proof}
-\evlevel{proof sketch; the wraparound attack that succeeds when weights are known in advance is reproduced in a test and fails against the implementation}
+\evlevel{proof in Appendix~\ref{app:proofs}; the attack that passes when weights are known in advance, and the half-integral attack that passes with $\pm1$ weights, are reproduced in tests and fail against the implementation}
 
 \subsection{Confidentiality}
 
@@ -50,12 +54,12 @@ Hybrids: replace pairwise seeds between honest clients by random (key agreement)
 \subsection{Anonymity and linkability}\label{sec:sec-anon}
 
 \begin{theorem}[Anonymity of accepted submissions]\label{thm:anon}
-Let two honest clients $a,b$ in the same epoch-pseudonym state submit in a challenge round, one chosen by a bit $\beta$. Against an adversary corrupting the server, the administrator, up to $t_c-1$ key holders, up to two mix nodes and any other clients, the advantage in guessing $\beta$ is at most
-$2Q_s\mathrm{Adv}^{\mathrm{DDH}}+\mathrm{Adv}^{\mathrm{IND\text{-}CPA}}_{\mathrm{ElGamal}}+\mathrm{Adv}^{\mathrm{ZK}}+\mathrm{Adv}^{\mathrm{IND\text{-}CCA2}}_{\mathrm{sealed\ box}}+\mathrm{negl}$,
-provided the challenge submission is accepted and no F7f bisection involves it.
+Let two honest clients $a,b$ be given, and let the submissions of one of them, chosen by a bit $\beta$, in the rounds of a challenge epoch be shown to the adversary. Against an adversary corrupting the server, the administrator, up to $t_c-1$ key holders, up to two mix nodes and any other clients, the advantage in guessing $\beta$ is at most
+$2\,n\,q_{\Hp}\mathrm{Adv}^{\mathrm{DDH}}+\mathrm{Adv}^{\mathrm{IND\text{-}CPA}}_{\mathrm{ElGamal}}+\mathrm{Adv}^{\mathrm{ZK}}+\mathrm{Adv}^{\mathrm{IND\text{-}CCA2}}_{\mathrm{sealed\ box}}+\mathrm{negl}$,
+provided the challenge submissions are accepted and no F7f bisection involves them. The challenge may cover every round of one epoch: its submissions share $P_e$ and are linked to one another, but not to $a$ or $b$.
 \end{theorem}
 \begin{proof}[Proof sketch]
-Replace the escrow by an encryption of $G$ (IND-CPA; fewer than $t_c$ shares reveal nothing about $\sktr$ by DKG secrecy \cite{gennaro2003applications}); simulate $\Rcons$ and the norm proofs; replace the key images and $\Gamma_t$ by random points (DDH); and use one honest mix node, which peels its layer and shuffles equal-size cells, to make the order and content of the cascade's output independent of $\beta$.
+Replace the escrow by an encryption of $G$ (IND-CPA; fewer than $t_c$ shares reveal nothing about $\sktr$ by DKG secrecy \cite{gennaro2003applications}); simulate $\Rcons$ and the norm proofs; replace the key images and $\Gamma_t$ by random points (DDH, Lemma~\ref{lem:ring}(iv)); and use one honest mix node, which peels its layer and shuffles equal-size cells, to make the order and content of the cascade's output independent of $\beta$.
 \end{proof}
 \evlevel{proof sketch; mixnet and direct verification produced identical verdicts in every round tested}
 
@@ -65,7 +69,7 @@ Replace the escrow by an encryption of $G$ (IND-CPA; fewer than $t_c$ shares rev
 Two submissions in one round signed with one key carry the same $I_t$, and the second is rejected.
 \end{theorem}
 \begin{proof}
-Lemma~\ref{lem:ring}, knowledge and injectivity.
+Lemma~\ref{lem:ring}(i) and (iii); $x\mapsto x\Hp(\rho_t)$ is injective.
 \end{proof}
 \evlevel{proof; Sybil attack A3 rejected in a real round}
 

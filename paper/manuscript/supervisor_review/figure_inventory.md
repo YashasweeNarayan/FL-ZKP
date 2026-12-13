@@ -34,7 +34,7 @@ H(T) curve (one formula, given in the text).
 | 7 | `tables/tab_gi.tex` | final_protocol_check.json (recognition), PAPER_RESULTS §8 (SSIM) |
 | 8 | `tables/tab_robust.tex` | FIX.md gap #1, `results/kaggle_logs/gap1_baseline_defenses.txt` |
 | 9 | `tables/tab_ladder.tex` | PAPER_RESULTS §8, ladder JSONs |
-| 10 | `tables/tab_micro.tex` | `results/fixes/fix_proof_microbench.json` |
+| 10 | `tables/tab_micro.tex` | `results/proof_fixes/proof_fixes_demo.json` (part C, commit f71566e) |
 
 ## Algorithms
 | Alg. | File | Code |

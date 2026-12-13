@@ -10,7 +10,7 @@
 \item \emph{Revocation.} An opened key is removed from the opening ring for the residual-anonymity count, but the signing ring is not reconfigured within the evaluated runs.
 \end{itemize}
 
-\paragraph{Evidence and calibration.} The theorems are proof sketches, not machine-checked, and the two-scope ring signature and the edge case of Lemma~\ref{lem:norm} await expert review. Theorem~\ref{thm:falseacc} assumes that honest norms are distributed like the calibration norms, which are now computed on the server's own data; for non-IID clients this assumption is weaker, and the false-accusation bound is supported by the measured count (no honest opening in any run) rather than by the theorem alone.
+\paragraph{Evidence and calibration.} The theorems are proof sketches and the proofs of Lemmas~\ref{lem:ring} and \ref{lem:norm} in Appendix~\ref{app:proofs} are written out by hand; none is machine-checked. Theorem~\ref{thm:falseacc} assumes that honest norms are distributed like the calibration norms, which are now computed on the server's own data; for non-IID clients this assumption is weaker, and the false-accusation bound is supported by the measured count (no honest opening in any run) rather than by the theorem alone.
 
 \paragraph{Experimental validity.}
 \begin{itemize}
