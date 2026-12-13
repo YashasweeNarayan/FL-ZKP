@@ -5051,5 +5051,7 @@ counterfactual in tests (the inflated total and the escrow swap then do
 open the honest client).
 Runs: the check acts only on openings. Clean and bounded-attack runs had
 none; T2a (7 openings) is re-run end to end on the final code with the
-check and a framing-server part: notebooks/RUN_FINAL_CHECK_RECHECK.ipynb.
+check and a framing-server part, on all four configurations
+(notebooks/RUN_FINAL_CHECK_RECHECK_{TINY_CNN,SMALL_RESNET}_{MNIST,FEMNIST}.ipynb;
+data and model cells copied from each configuration's T1 notebook).
 7 new tests (tests/test_opening_recheck.py); 372 passed, 2 skipped.

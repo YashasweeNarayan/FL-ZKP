@@ -1,7 +1,10 @@
-"""Builds notebooks/RUN_FINAL_CHECK_RECHECK.ipynb (FIX.md 2026-12-14c).
+"""Builds notebooks/RUN_FINAL_CHECK_RECHECK_<CONFIG>.ipynb for the four configurations
+(tiny_cnn / small_resnet x MNIST / FEMNIST) (FIX.md 2026-12-14c).
 
 Starts from the exact T2a notebook (notebooks/bound_fix/RUN_T2_FINAL_CHECK__1d9f6ab.ipynb)
-so setup, data, ring, committee, model and Part A are unchanged, and changes only:
+so setup, ring, committee and Part A are unchanged; the data and model cells are copied
+unchanged from the T1 notebook of each configuration (notebooks/bound_fix/RUN_T1_CLEAN_*),
+the notebooks that already ran each configuration on this pipeline. It changes only:
   - the pinned commit (final code: growth cap + key-holder check);
   - the tests run before the start;
   - the opening handler: every key holder checks the request against the public
@@ -12,7 +15,7 @@ so setup, data, ring, committee, model and Part A are unchanged, and changes onl
   - results go to their own branch; no checkpoints, no clean or GI part.
 No token in this file: the push cell asks for one with getpass.
 
-Usage: python notebooks/_build_final_check_recheck.py <commit>
+Usage: python notebooks/_build_final_check_recheck.py <commit>   (writes all four)
 """
 import json
 import os
@@ -20,10 +23,17 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, "bound_fix", "RUN_T2_FINAL_CHECK__1d9f6ab.ipynb")
-OUT = os.path.join(HERE, "RUN_FINAL_CHECK_RECHECK.ipynb")
 BRANCH_CODE = "bound-cap"
-RESULTS_BRANCH = "results-final-check-recheck"
-RESULTS_FILE = "final_check_recheck.json"
+CONFIGS = {   # key: (label, dataset, T1 notebook whose data + model cells are reused)
+    "TINY_CNN_MNIST": ("tiny_cnn + MNIST", "mnist", "RUN_T1_CLEAN_TINY_CNN_MNIST__222f034.ipynb"),
+    "TINY_CNN_FEMNIST": ("tiny_cnn + FEMNIST", "femnist", "RUN_T1_CLEAN_TINY_CNN_FEMNIST__222f034.ipynb"),
+    "SMALL_RESNET_MNIST": ("small_resnet + MNIST", "mnist", "RUN_T1_CLEAN_SMALL_RESNET_MNIST__222f034.ipynb"),
+    "SMALL_RESNET_FEMNIST": ("small_resnet + FEMNIST", "femnist", "RUN_T1_CLEAN_SMALL_RESNET_FEMNIST__222f034.ipynb"),
+}
+DATA_ALIAS = {
+    "mnist": "DATA = case1_data\nEVAL_IMAGES, EVAL_LABELS = case1_data['test']          # official 10,000-image test set",
+    "femnist": "DATA = case2_data\n_ds = case2_data['unseen_test']                     # 300 writers no party sees in training\nEVAL_IMAGES, EVAL_LABELS = _ds.images, _ds.labels",
+}
 
 
 def src(text):
@@ -39,22 +49,29 @@ def code(text):
     return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": src(text)}
 
 
-def build(commit):
+def build(commit, key):
+    label, dataset, t1_name = CONFIGS[key]
+    slug = key.lower()
+    OUT = os.path.join(HERE, f"RUN_FINAL_CHECK_RECHECK_{key}.ipynb")
+    RESULTS_BRANCH = "results-final-check-recheck-" + slug.replace("_", "-")
+    RESULTS_FILE = f"final_check_recheck_{slug}.json"
     base = json.load(open(BASE))
     c = base["cells"]
+    t1 = json.load(open(os.path.join(HERE, "bound_fix", t1_name)))["cells"]
+    assert "".join(t1[8]["source"]).startswith("# 5. Load") and "".join(t1[11]["source"]).startswith("# 7. Build the model.")
     assert "".join(c[10]["source"]).startswith("# 6.5."), "base notebook layout changed"
     assert "".join(c[15]["source"]).startswith("# Part A:"), "base notebook layout changed"
     cells = []
 
     cells.append(md(f"""
-# Final-protocol check with the key-holder check and a framing server (commit {commit})
+# Final-protocol check with the key-holder check and a framing server: {label} (commit {commit})
 
 One end-to-end run on the final code: the median_clip bound with its growth cap,
 theta = 10 for the worst-case honest client, and key holders that check every opening
 request against the public evidence board before they decrypt.
 
-**Part A** (same as T2a): 7 model-replacement attackers (gamma = 100) among 50 clients,
-4 rounds, mixnet on, real training and cryptography. Every opening now goes through
+**Part A** (as T2a, here on {label}): 7 model-replacement attackers (gamma = 100) among
+50 clients, 4 rounds, mixnet on, real training and cryptography. Every opening now goes through
 the key holders' check.
 
 **Part C** (new, attack A8): the server tries to have an honest client opened, against
@@ -69,7 +86,9 @@ rejected; accuracy every round; the legitimate Part C request opens the attacker
 three framing requests refused by every holder (no partial, nothing opened); and the
 unchecked counterfactual opens the honest client for the inflated total and the escrow swap.
 
-Time: about 50-60 min on a Kaggle T4 (Part C takes seconds). Results: branch
+Time on a Kaggle T4: about 50-60 min for tiny_cnn + MNIST, about 1-2 h for the others
+(Part C takes seconds). The four configurations can run in parallel: each has its own
+results branch. Results: branch
 `{RESULTS_BRANCH}`, file `_results/{RESULTS_FILE}`. Before starting, add your GitHub token
 as a Kaggle secret named `GITHUB_TOKEN` (Add-ons -> Secrets) and switch it on for this
 notebook; the results-repo cell (7.5) reads it before the long run starts, so a missing
@@ -102,7 +121,9 @@ _r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovid
 print(_r.stdout[-1500:]); print(_r.stderr[-800:])
 assert _r.returncode == 0, "tests failed -- do not run; send this output"
 """))
-    cells += [c[6], c[7], c[8], c[9]]                 # hardware, config, data, ring + committee
+    cells += [c[6], c[7], t1[8]]                      # hardware, config, data (this configuration's T1 cell)
+    cells.append(code("# 5b. One name for this configuration's data and test set, used by Part A.\n" + DATA_ALIAS[dataset]))
+    cells.append(c[9])                                # ring + committee
 
     cells.append(code("""
 # 6.5. Opening handler. Every key holder checks the request against the public
@@ -169,7 +190,7 @@ def on_pseudonym_flagged(pseudonym_bytes, t_round, evidence_total, escrow_cipher
               f"holder check: {chk.reasons}")
     traceability_log.append(entry)
 """))
-    cells.append(c[11])                               # model
+    cells.append(t1[11])                              # model (this configuration's T1 cell)
 
     cells.append(md(f"""
 ## Results push
@@ -234,6 +255,9 @@ def push_results(path, label):
     cells.append(c[14])                               # "## Part A" heading
     part_a = "".join(c[15]["source"])
     part_a = part_a.replace('RUN_CLEAN = False          # True -> also run 4 clean rounds (about +1 h)\n', '')
+    part_a = part_a.replace("_eval_images, _eval_labels = case1_data['test']", "_eval_images, _eval_labels = EVAL_IMAGES, EVAL_LABELS")
+    part_a = part_a.replace("case1_data['server_root']", "DATA['server_root']").replace("case1_data['client_train']", "DATA['client_train']")
+    assert "case1_data" not in part_a
     part_a = part_a.replace("eval_fn=_eval_fn, on_pseudonym_flagged=on_pseudonym_flagged)",
                             "eval_fn=_eval_fn, on_pseudonym_flagged=on_pseudonym_flagged,\n"
                             "    evidence_board=EVIDENCE_BOARD)")
@@ -326,7 +350,7 @@ for b in _bound:
     _cl = [f for f in (b["clip_factors"] or {{}}).values() if f < 1.0]
     print(f"round {{b['round']}}: B_t {{b['B_t_used'] / 2**16:.4f}} -> {{b['B_t_next'] / 2**16:.4f}} (float units), "
           f"{{b['n_norms_in_bound']}} norms in the bound, honest clipped {{len(_cl)}}, theta {{b['theta']}}")
-RESULT = {{"commit": HEAD_COMMIT, "bound_rule": CFG["norm_rule"], "theta_public": THETA_PUBLIC,
+RESULT = {{"config": "{label}", "commit": HEAD_COMMIT, "bound_rule": CFG["norm_rule"], "theta_public": THETA_PUBLIC,
           "root_norms_quantized": [float(x) for x in ROOT_NORMS], "hardware": HARDWARE,
           "part_a_attack": PART_A, "part_c_framing_server": PART_C, "bound_per_round": _bound,
           "pass": bool(PART_A["pass"] and PART_C["pass"])}}
@@ -346,4 +370,5 @@ push_results(_path, "{RESULTS_FILE}")
 
 
 if __name__ == "__main__":
-    build(sys.argv[1])
+    for _key in CONFIGS:
+        build(sys.argv[1], _key)
