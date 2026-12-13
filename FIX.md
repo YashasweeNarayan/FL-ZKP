@@ -4981,3 +4981,29 @@ client's training is seeded by its own index and the attack rng is drawn in
 the same order, so runs that do not diverge compute what they did before
 (the 96 finished tiny_cnn runs and the 6 finished runs of each small_resnet
 configuration resume unchanged). 361 tests pass.
+
+## 2026-12-14: T1-T4 verified; bound-fix merged into main
+
+All bound-fix runs checked against their GitHub branches (13 Dec) and merged
+on Khalid's go (14 Dec). Result files are copied unchanged into
+results/bound_fix/ (README there maps each file to its branch and commit).
+- T1 clean, 10 rounds, 4 configs (222f034): 0 honest rejected, 0 opened.
+- T2a final-protocol check (1d9f6ab): 7/7 model-replacement attackers
+  rejected and opened in round 0 (evidence ~6,445 vs theta 10); 0 honest
+  rejected; acc 0.9732.
+- T2b-d scale / noise / low-and-slow (1d9f6ab): 0 honest rejected; attackers
+  accepted 23 / 28 / 61 but bounded (acc 0.979 / 0.981 / 0.985); bound
+  inflation median 1.014 / 1.029 / 0.968, max 1.075 / 1.127 / 1.020.
+- T3 20-round parity: r19 acc 0.9851 / 0.7743 / 0.9885 / 0.6306, each inside
+  the 5 headline runs' range. small_resnet+MNIST rounds 15-19 resumed on
+  c457cb2 from the round-14 state; rounds 0-14 identical to the first run.
+- T4 plaintext benchmark, 48 runs x 4 configs: median_clip 0 honest rejected
+  everywhere and 0/69 model-replacement updates accepted. No bound: model
+  destroyed. EMA of accepted norms: freezes on small_resnet (480/503 honest
+  rejected, MNIST acc 0.722). Fixed bound: scale-to-bound drops acc to
+  0.553 / 0.880. Sign-flip is stopped by no rule (open limitation).
+  small_resnet T4 files record f8a2e43; runs 7-48 ran on c457cb2 (same
+  output for non-diverging runs: the benchmark has its own clip).
+Also committed: results/proof_fixes/proof_fixes_demo.json (backs f71566e).
+Not committed: the T1-T4 notebook builders (the personal copies carry a
+token; token-free versions still to be added).

@@ -1,0 +1,370 @@
+{
+ "config": "small_resnet+MNIST",
+ "commit": "f71566e5cedab8b5e874279b3694dd7f894c7616",
+ "bound": "server-root bootstrap (corrected)",
+ "root_norms_quantized": [
+  65444.87154850256,
+  65601.786385738,
+  65852.22083574707,
+  63873.61531962943,
+  64206.77940062093,
+  66901.1697580842,
+  64942.05310120708,
+  65814.90677650466,
+  64884.78967369779,
+  67094.16465684627
+ ],
+ "rounds": 10,
+ "hardware": {
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 4,
+  "python": "3.13.16",
+  "group_backend": "rbcl"
+ },
+ "seconds_this_session": 7269.496405405,
+ "per_round": [
+  {
+   "round": 0,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 50,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {},
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  },
+  {
+   "round": 1,
+   "aborted": true,
+   "reason": "unmasking failed: client 1: only 33 distinct self-mask shares, need 34 -- cannot unmask this round"
+  },
+  {
+   "round": 2,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 39,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {
+    "1": [
+     "V3_norm_bound_exceeded (v=18702166527292, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "10": [
+     "V3_norm_bound_exceeded (v=17862765303734, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "11": [
+     "V3_norm_bound_exceeded (v=18300188060167, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "15": [
+     "V3_norm_bound_exceeded (v=17640061034601, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "19": [
+     "V3_norm_bound_exceeded (v=18188760247987, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "29": [
+     "V3_norm_bound_exceeded (v=17840453766429, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "37": [
+     "V3_norm_bound_exceeded (v=17395301895565, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "40": [
+     "V3_norm_bound_exceeded (v=17971611853644, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "43": [
+     "V3_norm_bound_exceeded (v=18455292302398, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "45": [
+     "V3_norm_bound_exceeded (v=17998756263673, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "47": [
+     "V3_norm_bound_exceeded (v=17761838995560, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ]
+   },
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  },
+  {
+   "round": 3,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 38,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {
+    "2": [
+     "V3_norm_bound_exceeded (v=17136452111601, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "4": [
+     "V3_norm_bound_exceeded (v=17933582200440, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "7": [
+     "V3_norm_bound_exceeded (v=17673501232481, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "9": [
+     "V3_norm_bound_exceeded (v=17858595678272, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "10": [
+     "V3_norm_bound_exceeded (v=17443807706549, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "21": [
+     "V3_norm_bound_exceeded (v=17728180996356, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "22": [
+     "V3_norm_bound_exceeded (v=17971284053555, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "26": [
+     "V3_norm_bound_exceeded (v=18014937268980, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "27": [
+     "V3_norm_bound_exceeded (v=17928893063619, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "36": [
+     "V3_norm_bound_exceeded (v=18152399133317, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "39": [
+     "V3_norm_bound_exceeded (v=17787858000271, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "40": [
+     "V3_norm_bound_exceeded (v=17593997308476, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ]
+   },
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  },
+  {
+   "round": 4,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 43,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {
+    "5": [
+     "V3_norm_bound_exceeded (v=18023697615599, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "10": [
+     "V3_norm_bound_exceeded (v=18120481797815, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "29": [
+     "V3_norm_bound_exceeded (v=17817499804767, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "34": [
+     "V3_norm_bound_exceeded (v=17692916861034, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "40": [
+     "V3_norm_bound_exceeded (v=18260256110835, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "43": [
+     "V3_norm_bound_exceeded (v=18436998344228, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "44": [
+     "V3_norm_bound_exceeded (v=17867136498218, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ]
+   },
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  },
+  {
+   "round": 5,
+   "aborted": true,
+   "reason": "unmasking failed: client 2: only 33 distinct self-mask shares, need 34 -- cannot unmask this round"
+  },
+  {
+   "round": 6,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 38,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {
+    "1": [
+     "V3_norm_bound_exceeded (v=18100327429776, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "3": [
+     "V3_norm_bound_exceeded (v=17726067681281, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "6": [
+     "V3_norm_bound_exceeded (v=18347495175206, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "8": [
+     "V3_norm_bound_exceeded (v=18355369192670, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "11": [
+     "V3_norm_bound_exceeded (v=18158294337410, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "12": [
+     "V3_norm_bound_exceeded (v=18482498909311, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "15": [
+     "V3_norm_bound_exceeded (v=17618016213358, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "31": [
+     "V3_norm_bound_exceeded (v=17994132184262, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "33": [
+     "V3_norm_bound_exceeded (v=18732255311395, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "44": [
+     "V3_norm_bound_exceeded (v=17655266807055, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "45": [
+     "V3_norm_bound_exceeded (v=17920486510400, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "47": [
+     "V3_norm_bound_exceeded (v=17862837595532, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ]
+   },
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  },
+  {
+   "round": 7,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 36,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {
+    "0": [
+     "V3_norm_bound_exceeded (v=18119899396076, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "1": [
+     "V3_norm_bound_exceeded (v=17761139674384, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "2": [
+     "V3_norm_bound_exceeded (v=17620954951830, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "9": [
+     "V3_norm_bound_exceeded (v=18086830046429, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "11": [
+     "V3_norm_bound_exceeded (v=18034539525645, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "13": [
+     "V3_norm_bound_exceeded (v=18176743256099, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "23": [
+     "V3_norm_bound_exceeded (v=18031363550508, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "24": [
+     "V3_norm_bound_exceeded (v=17526081539021, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "27": [
+     "V3_norm_bound_exceeded (v=18031464896681, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "28": [
+     "V3_norm_bound_exceeded (v=18203184116028, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "29": [
+     "V3_norm_bound_exceeded (v=17585113946165, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "31": [
+     "V3_norm_bound_exceeded (v=18055872109498, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "33": [
+     "V3_norm_bound_exceeded (v=18848732701352, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "43": [
+     "V3_norm_bound_exceeded (v=18409774785511, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ]
+   },
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  },
+  {
+   "round": 8,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 40,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {
+    "8": [
+     "V3_norm_bound_exceeded (v=18603885743098, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "9": [
+     "V3_norm_bound_exceeded (v=18022329602689, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "14": [
+     "V3_norm_bound_exceeded (v=17648829761276, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "16": [
+     "V3_norm_bound_exceeded (v=17718437031147, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "17": [
+     "V3_norm_bound_exceeded (v=18028481394847, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "24": [
+     "V3_norm_bound_exceeded (v=17706147087788, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "26": [
+     "V3_norm_bound_exceeded (v=18471377714222, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "38": [
+     "V3_norm_bound_exceeded (v=17471290090524, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "39": [
+     "V3_norm_bound_exceeded (v=18506437028668, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "49": [
+     "V3_norm_bound_exceeded (v=18007043323283, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ]
+   },
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  },
+  {
+   "round": 9,
+   "aborted": false,
+   "acc": 0.6007,
+   "accepted": 36,
+   "B_t": 70777.81338698466,
+   "honest_rejected": {
+    "0": [
+     "V3_norm_bound_exceeded (v=17626339479408, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "3": [
+     "V3_norm_bound_exceeded (v=17639984615694, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "11": [
+     "V3_norm_bound_exceeded (v=18193367348978, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "16": [
+     "V3_norm_bound_exceeded (v=17356364115328, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "19": [
+     "V3_norm_bound_exceeded (v=17749537637997, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "20": [
+     "V3_norm_bound_exceeded (v=17237703975060, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "25": [
+     "V3_norm_bound_exceeded (v=17444094784658, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "26": [
+     "V3_norm_bound_exceeded (v=17767397994949, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "28": [
+     "V3_norm_bound_exceeded (v=17714600394917, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "31": [
+     "V3_norm_bound_exceeded (v=18093278913983, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "37": [
+     "V3_norm_bound_exceeded (v=17424093156307, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "44": [
+     "V3_norm_bound_exceeded (v=17818149094469, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "45": [
+     "V3_norm_bound_exceeded (v=17557436809413, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ],
+    "48": [
+     "V3_norm_bound_exceeded (v=17491872020193, norm_bound_sq=13679271575122, B_t=70777.813)"
+    ]
+   },
+   "theta": 9.356729270625305,
+   "newly_flagged": []
+  }
+ ],
+ "openings": [],
+ "pass": false
+}

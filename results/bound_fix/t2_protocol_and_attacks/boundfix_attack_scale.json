@@ -1,0 +1,503 @@
+{
+ "attack": "scale to 0.95 x bound",
+ "rounds": 10,
+ "n_attackers": 10,
+ "hardware": {
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ],
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpu_count": 4,
+  "python": "3.13.16",
+  "group_backend": "rbcl"
+ },
+ "seconds_this_session": 7271.06632413,
+ "per_round": [
+  {
+   "round": 0,
+   "aborted": false,
+   "acc": 0.9456,
+   "attackers_accepted": [
+    5,
+    7,
+    9
+   ],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=55518653355158)"
+    ],
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=54661777159942)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=56691359851836)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=56671049123761)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=54727061173166)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=54140041771793)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=55479447404340)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 1,
+   "aborted": false,
+   "acc": 0.9615,
+   "attackers_accepted": [],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=55755471043299)"
+    ],
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=57237266812190)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=55571907184879)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=56711642816715)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=57410209606522)"
+    ],
+    "5": [
+     "V6_unsampled_client_sent_nonzero_update (v=57012826323840)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=57581006899231)"
+    ],
+    "7": [
+     "V6_unsampled_client_sent_nonzero_update (v=56876617427753)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=56334271843965)"
+    ],
+    "9": [
+     "V6_unsampled_client_sent_nonzero_update (v=56326411672293)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 2,
+   "aborted": false,
+   "acc": 0.9698,
+   "attackers_accepted": [
+    4,
+    5,
+    7,
+    9
+   ],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=7899251150754)"
+    ],
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=8054102733828)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=7853867105808)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=7879845805850)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=7779226663159)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=7778460257673)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 3,
+   "aborted": false,
+   "acc": 0.972,
+   "attackers_accepted": [
+    2,
+    7,
+    8,
+    9
+   ],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=5042699643260)"
+    ],
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=5079946989777)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=5018352703567)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=5239101672611)"
+    ],
+    "5": [
+     "V6_unsampled_client_sent_nonzero_update (v=5098433772471)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=5088548338634)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 4,
+   "aborted": false,
+   "acc": 0.9759,
+   "attackers_accepted": [
+    0,
+    2,
+    5,
+    7
+   ],
+   "attackers_rejected": {
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=4286055337365)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=4303146406945)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=4330401877374)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=4200314950834)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=4195944956049)"
+    ],
+    "9": [
+     "V6_unsampled_client_sent_nonzero_update (v=4256002130803)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 5,
+   "aborted": false,
+   "acc": 0.9763,
+   "attackers_accepted": [
+    3,
+    5
+   ],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=4057086873300)"
+    ],
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=4039396605814)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=3932339227726)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=4039657298538)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=4071585799449)"
+    ],
+    "7": [
+     "V6_unsampled_client_sent_nonzero_update (v=4038892871842)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=4072246728244)"
+    ],
+    "9": [
+     "V6_unsampled_client_sent_nonzero_update (v=4008226477769)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 6,
+   "aborted": false,
+   "acc": 0.978,
+   "attackers_accepted": [],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=3149449415295)"
+    ],
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=3109640117551)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=3200175498137)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=3240178386386)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=3192575194375)"
+    ],
+    "5": [
+     "V6_unsampled_client_sent_nonzero_update (v=3157470658278)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=3185947988818)"
+    ],
+    "7": [
+     "V6_unsampled_client_sent_nonzero_update (v=3195576188108)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=3241943611485)"
+    ],
+    "9": [
+     "V6_unsampled_client_sent_nonzero_update (v=3105068425389)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 7,
+   "aborted": false,
+   "acc": 0.9797,
+   "attackers_accepted": [
+    1,
+    4,
+    7
+   ],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=2956295988309)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=2963423164547)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=2929047869958)"
+    ],
+    "5": [
+     "V6_unsampled_client_sent_nonzero_update (v=2829449076418)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=2979820786643)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=2993902358418)"
+    ],
+    "9": [
+     "V6_unsampled_client_sent_nonzero_update (v=2950149904335)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 8,
+   "aborted": false,
+   "acc": 0.979,
+   "attackers_accepted": [
+    8
+   ],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=2766085829364)"
+    ],
+    "1": [
+     "V6_unsampled_client_sent_nonzero_update (v=2786300646680)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=2792325649435)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=2834968790412)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=2775558912909)"
+    ],
+    "5": [
+     "V6_unsampled_client_sent_nonzero_update (v=2860942172665)"
+    ],
+    "6": [
+     "V6_unsampled_client_sent_nonzero_update (v=2789523059349)"
+    ],
+    "7": [
+     "V6_unsampled_client_sent_nonzero_update (v=2843228508345)"
+    ],
+    "9": [
+     "V6_unsampled_client_sent_nonzero_update (v=2849580507559)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  },
+  {
+   "round": 9,
+   "aborted": false,
+   "acc": 0.9794,
+   "attackers_accepted": [
+    1,
+    6
+   ],
+   "attackers_rejected": {
+    "0": [
+     "V6_unsampled_client_sent_nonzero_update (v=3083666760768)"
+    ],
+    "2": [
+     "V6_unsampled_client_sent_nonzero_update (v=2907522488064)"
+    ],
+    "3": [
+     "V6_unsampled_client_sent_nonzero_update (v=2887905048616)"
+    ],
+    "4": [
+     "V6_unsampled_client_sent_nonzero_update (v=2860336726727)"
+    ],
+    "5": [
+     "V6_unsampled_client_sent_nonzero_update (v=2911055108146)"
+    ],
+    "7": [
+     "V6_unsampled_client_sent_nonzero_update (v=2965877716807)"
+    ],
+    "8": [
+     "V6_unsampled_client_sent_nonzero_update (v=2951837751353)"
+    ],
+    "9": [
+     "V6_unsampled_client_sent_nonzero_update (v=2885760954375)"
+    ]
+   },
+   "honest_rejected": {},
+   "theta": 10.0,
+   "newly_flagged": []
+  }
+ ],
+ "openings": [],
+ "commit": "1d9f6ab802ae7f63e79ddd1e1d2bf3553973272b",
+ "bound_rule": {
+  "rule": "median_clip",
+  "lam": 1.5,
+  "clip_margin": 0.1,
+  "k": 3.0,
+  "ema_alpha": 0.3,
+  "sketch_slack": 0.05
+ },
+ "bound_per_round": [
+  {
+   "round": 0,
+   "B_t_used": 149822.2854937623,
+   "B_t_next": 152174.88553149102,
+   "n_honest_in_bound": 8,
+   "n_attackers_in_bound": 3,
+   "inflation": 1.007117998331653,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 11
+  },
+  {
+   "round": 1,
+   "B_t_used": 152174.88553149102,
+   "B_t_next": 56550.78476138027,
+   "n_honest_in_bound": 13,
+   "n_attackers_in_bound": 0,
+   "inflation": 1.0,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 13
+  },
+  {
+   "round": 2,
+   "B_t_used": 56550.78476138027,
+   "B_t_next": 45462.56436419937,
+   "n_honest_in_bound": 11,
+   "n_attackers_in_bound": 4,
+   "inflation": 1.0362340986619107,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 15
+  },
+  {
+   "round": 3,
+   "B_t_used": 45462.56436419937,
+   "B_t_next": 41536.95331174761,
+   "n_honest_in_bound": 8,
+   "n_attackers_in_bound": 4,
+   "inflation": 1.0207111797003166,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 12
+  },
+  {
+   "round": 4,
+   "B_t_used": 41536.95331174761,
+   "B_t_next": 40426.16620483696,
+   "n_honest_in_bound": 10,
+   "n_attackers_in_bound": 4,
+   "inflation": 1.0750187665633686,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 14
+  },
+  {
+   "round": 5,
+   "B_t_used": 40426.16620483696,
+   "B_t_next": 35860.79859335345,
+   "n_honest_in_bound": 16,
+   "n_attackers_in_bound": 2,
+   "inflation": 1.0168365115129276,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 18
+  },
+  {
+   "round": 6,
+   "B_t_used": 35860.79859335345,
+   "B_t_next": 34482.5037595778,
+   "n_honest_in_bound": 11,
+   "n_attackers_in_bound": 0,
+   "inflation": 1.0,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 11
+  },
+  {
+   "round": 7,
+   "B_t_used": 34482.5037595778,
+   "B_t_next": 33653.34410110236,
+   "n_honest_in_bound": 9,
+   "n_attackers_in_bound": 3,
+   "inflation": 1.0098954229005692,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 12
+  },
+  {
+   "round": 8,
+   "B_t_used": 33653.34410110236,
+   "B_t_next": 34421.72030130302,
+   "n_honest_in_bound": 9,
+   "n_attackers_in_bound": 1,
+   "inflation": 1.0106546770876674,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 10
+  },
+  {
+   "round": 9,
+   "B_t_used": 34421.72030130302,
+   "B_t_next": 29849.045307825254,
+   "n_honest_in_bound": 9,
+   "n_attackers_in_bound": 2,
+   "inflation": 1.0199838675822799,
+   "honest_clipped": 0,
+   "n_norms_in_bound": 11
+  }
+ ],
+ "honest_rejected_total": 0
+}
