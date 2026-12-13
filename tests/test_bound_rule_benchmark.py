@@ -73,3 +73,11 @@ def test_all_rules_construct():
         RuleState(r, ROOT)
     with pytest.raises(ValueError):
         RuleState("krum", ROOT)
+
+
+def test_median_clip_growth_capped_in_benchmark():
+    from baselines.bound_rule_benchmark import RuleState
+    st = RuleState("median_clip", root_norms=np.array([1.0, 1.0, 1.0]))
+    B0 = st.B
+    st.update(np.array([0.5, 1e6, 1e6]), np.array([True, False, False]))
+    assert st.B == pytest.approx(1.5 * B0)

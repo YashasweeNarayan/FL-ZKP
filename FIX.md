@@ -5008,3 +5008,25 @@ Also committed: results/proof_fixes/proof_fixes_demo.json (backs f71566e).
 T1-T4 notebooks: added 14 Dec in notebooks/bound_fix/, rebuilt from the
 copies that ran with only the token line restored to the getpass prompt
 (19 notebooks; every other line byte-identical, checked).
+
+## 2026-12-14b: growth cap on the bound, B_{t+1} = lam * min(median, B_t) (branch bound-cap)
+
+Found while writing the bound-manipulation lemma. Rejected norms count
+toward the median (needed so the bound can rise with honest norms), so in a
+round where corrupted clients are at least half of the counted submissions
+they hold the median and could set ANY next bound; the following round would
+then accept a model-replacement update. With 10 of 50 clients corrupted and
+p = 0.25 such a round occurs with probability 8.6e-3 (1.5e-3 at 7/50,
+6.8e-2 at 15/50). Fix: cap the median at the current bound, so one such
+round grows the bound by at most lam = 1.5.
+With an honest majority the cap never binds: honest clients clip to
+B_t/sqrt(1.1), so the median is below B_t and growth is at most
+lam/sqrt(1.1) = 1.430. Checked on every recorded median_clip run (T1, T2,
+T3: 12 runs; T4: 32 median_clip runs): the largest round-to-round growth is
+1.430 < 1.5, so the cap never bound and every result is exactly what the
+capped rule computes (test_cap_never_bound_in_any_recorded_run replays
+this from results/bound_fix/). Same cap in baselines/bound_rule_benchmark.py.
+Two illustration tests updated to the capped value (rejected norms still
+enter the bound; the unsampled-flood counterfactual still pushes the bound
+well above the honest level, now capped instead of exploding).
+4 new tests; 365 passed, 2 skipped.

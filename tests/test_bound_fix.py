@@ -57,7 +57,7 @@ def test_rejected_norms_enter_the_bound():
     all_sampled = np.array([1.6, 1.7, 1.8, 1.65, 1.75, 1.4])   # most above B_t = 1.5
     accepted_only = all_sampled[all_sampled <= prev.B_t]         # [1.4]
     new = update_threshold_median_rule(prev, all_sampled, lam=LAM)
-    assert new.B_t == pytest.approx(LAM * np.median(all_sampled))
+    assert new.B_t == pytest.approx(LAM * min(np.median(all_sampled), prev.B_t))   # growth cap
     assert new.B_t > max(all_sampled)                            # every honest norm now fits
     old = update_threshold_median_rule(prev, accepted_only, lam=LAM)
     assert old.B_t < new.B_t
@@ -260,7 +260,9 @@ def test_unsampled_attackers_cannot_flood_the_bound():
     Unsampled ones are rejected by V6. If their norms counted, attackers
     would be ~half of the norms each round (honest clients enter only when
     sampled, p = 0.25) and the median would follow them; with the filter
-    only sampled attackers count and the bound stays at the honest level."""
+    only sampled attackers count and the bound stays at the honest level.
+    (With the growth cap, the flood no longer explodes; it still holds the
+    bound well above the honest level, which the filter prevents.)"""
     rng = np.random.default_rng(21)
     honest_base = rng.lognormal(0.0, 0.3, size=50)
     attackers = set(range(10))
@@ -288,7 +290,8 @@ def test_unsampled_attackers_cannot_flood_the_bound():
     filtered = run(count_unsampled=False)
     flooded = run(count_unsampled=True)
     assert np.median(filtered[10:]) <= ceiling * 1.05
-    assert np.median(flooded[10:]) > 10 * ceiling        # the hole the filter closes
+    assert np.median(flooded[10:]) > 1.5 * ceiling       # the hole the filter closes
+    assert np.all(flooded[1:] <= LAM * flooded[:-1] * (1 + 1e-12))   # but growth stays capped
 
 
 def test_clip_never_fails_at_small_resnet_scale():
@@ -356,3 +359,79 @@ def test_clip_bisection_fallback_always_fits():
         out, f = clip_update_to_norm(delta, target, BITS, max_iter=0)
         assert _signed_q_norm(out, BITS) <= target
         assert 0.0 < f < 1.0
+
+
+# --------------------------------------------------------------------------
+# Growth cap: B_{t+1} = lam * min(median, B_t)   (FIX.md 2026-12-14)
+# --------------------------------------------------------------------------
+
+def test_growth_capped_when_attackers_hold_the_median():
+    """Rejected norms count, so attackers holding the median of a round
+    could otherwise set any bound. The cap limits one such round to lam."""
+    B_t = 2.0
+    prev = NormThreshold(median=B_t / LAM, mad=0.0, B_t=B_t, k=LAM)
+    honest = np.full(5, B_t / np.sqrt(1 + MARGIN))
+    attackers = np.full(7, 1e6)                      # majority, V3-rejected, huge
+    nxt = update_threshold_median_rule(prev, np.concatenate([honest, attackers]), lam=LAM)
+    assert nxt.B_t == pytest.approx(LAM * B_t)
+    # a run of r such rounds grows the bound by at most lam**r
+    th = prev
+    for _ in range(4):
+        th = update_threshold_median_rule(th, np.concatenate([honest, attackers]), lam=LAM)
+    assert th.B_t <= LAM ** 4 * B_t * (1 + 1e-12)
+
+
+def test_cap_never_binds_with_honest_majority():
+    """With honest clients a majority of the counted norms, the median is
+    an honest clipped norm read through the sketch (squared-norm error
+    below the clip margin), so it stays below B_t: the cap is inactive and
+    the rule is exactly lam * median."""
+    rng = np.random.default_rng(7)
+    for _ in range(2000):
+        B_t = float(rng.uniform(0.1, 10.0))
+        n = int(rng.integers(1, 30))
+        a = int(rng.integers(0, (n + 1) // 2))           # a < n/2
+        h = n - a
+        clipped = rng.uniform(0.0, 1.0, h) * B_t / np.sqrt(1 + MARGIN)
+        honest = clipped * np.sqrt(rng.uniform(0.955, 1.045, h))     # sketch error, as measured
+        attackers = rng.uniform(0.0, 1e6, a)
+        norms = np.concatenate([honest, attackers])
+        prev = NormThreshold(median=B_t / LAM, mad=0.0, B_t=B_t, k=LAM)
+        nxt = update_threshold_median_rule(prev, norms, lam=LAM)
+        pos = norms[norms > 0]
+        assert nxt.B_t == LAM * float(np.median(pos))
+
+
+def _recorded_bounds():
+    """B_t used in each round of every median_clip run in results/bound_fix/."""
+    import glob, json, os
+    root = os.path.join(os.path.dirname(__file__), "..", "results", "bound_fix")
+    seqs = {}
+    for f in sorted(glob.glob(os.path.join(root, "t1_clean_10r", "*.json"))
+                    + glob.glob(os.path.join(root, "t3_parity_20r", "*.json"))
+                    + glob.glob(os.path.join(root, "t2_protocol_and_attacks", "*.json"))):
+        d = json.load(open(f))
+        rows = d.get("bound_per_round") or d["per_round"]
+        seqs[os.path.basename(f)] = [r["B_t_used"] for r in rows if not r.get("aborted")]
+    for f in sorted(glob.glob(os.path.join(root, "t4_bound_rule_benchmark", "*.json"))):
+        for key, run in json.load(open(f))["runs"].items():
+            if key.startswith("median_clip|"):
+                seqs[os.path.basename(f) + ":" + key] = [r["B_used"] for r in run["rounds"]
+                                                         if r.get("B_used") is not None]
+    return seqs
+
+
+def test_cap_never_bound_in_any_recorded_run():
+    """The cap changes B_{t+1} only when lam * median > lam * B_t, i.e. when
+    the bound would grow by more than lam in one round. No round of any
+    recorded median_clip run (T1, T2, T3, T4: 4 + 4 + 4 + 32 runs) did, so
+    every result is exactly what the capped rule computes."""
+    seqs = _recorded_bounds()
+    assert len(seqs) == 4 + 4 + 4 + 32
+    worst = 0.0
+    for name, B in seqs.items():
+        assert len(B) >= 4, name
+        for b0, b1 in zip(B, B[1:]):
+            worst = max(worst, b1 / b0)
+    assert worst < LAM, worst
+    assert worst == pytest.approx(LAM / np.sqrt(1 + MARGIN), rel=2e-3)   # the honest maximum, 1.430
