@@ -70,8 +70,10 @@ three framing requests refused by every holder (no partial, nothing opened); and
 unchecked counterfactual opens the honest client for the inflated total and the escrow swap.
 
 Time: about 50-60 min on a Kaggle T4 (Part C takes seconds). Results: branch
-`{RESULTS_BRANCH}`, file `_results/{RESULTS_FILE}`. You will be asked for a GitHub token
-(hidden input) in the results cell.
+`{RESULTS_BRANCH}`, file `_results/{RESULTS_FILE}`. Before starting, add your GitHub token
+as a Kaggle secret named `GITHUB_TOKEN` (Add-ons -> Secrets) and switch it on for this
+notebook; the results-repo cell (7.5) reads it before the long run starts, so a missing
+token fails in the first minutes, not after the run.
 """))
 
     cells.append(code(f"""
@@ -173,9 +175,12 @@ def on_pseudonym_flagged(pseudonym_bytes, t_round, evidence_total, escrow_cipher
 ## Results push
 
 Results go to the branch `{RESULTS_BRANCH}` (new, never `main`). No checkpoints: the run is
-one session. The cell asks for a GitHub personal access token with push access to
-`YashasweeNarayan/FL-ZKP` (hidden input, not echoed, not written to any file) and deletes it
-after cloning.
+one session. It needs a GitHub personal access token with push access to
+`YashasweeNarayan/FL-ZKP`. **On Kaggle:** Add-ons -> Secrets -> add a secret named
+`GITHUB_TOKEN`, and switch it on for this notebook; the cell reads it with no prompt, so
+"Save Version" (background) runs work. Otherwise it uses a `GITHUB_TOKEN` environment
+variable, or asks with a hidden prompt in an interactive session. The token is never
+printed or written to any file, and is deleted after cloning.
 """))
     cells.append(code(f"""
 # 7.5. Results repo (separate clone, own branch).
@@ -192,8 +197,26 @@ def _git(args, cwd=RESULTS_REPO_DIR, check=True):
         raise RuntimeError(f"git {{' '.join(args)}} failed:\\n{{r.stdout}}\\n{{r.stderr}}")
     return r
 
+def _github_token():
+    # 1) Kaggle Secrets (works in "Save Version" / background runs, which have no input box):
+    #    Add-ons -> Secrets -> add GITHUB_TOKEN, and switch it on for this notebook.
+    try:
+        from kaggle_secrets import UserSecretsClient
+        tok = UserSecretsClient().get_secret("GITHUB_TOKEN")
+        if tok:
+            print("token: from Kaggle Secrets (GITHUB_TOKEN)")
+            return tok.strip()
+    except Exception as e:
+        print("Kaggle Secrets not available:", type(e).__name__)
+    # 2) an environment variable
+    if os.environ.get("GITHUB_TOKEN"):
+        print("token: from the GITHUB_TOKEN environment variable")
+        return os.environ["GITHUB_TOKEN"].strip()
+    # 3) interactive sessions only: hidden prompt
+    return getpass("Paste a GitHub PAT with push access to YashasweeNarayan/FL-ZKP (hidden input, not stored): ").strip()
+
 if not os.path.exists(RESULTS_REPO_DIR):
-    _token = getpass("Paste a GitHub PAT with push access to YashasweeNarayan/FL-ZKP (hidden input, not stored): ").strip()
+    _token = _github_token()
     _git(["clone", "--depth", "1", f"https://{{_token}}@github.com/YashasweeNarayan/FL-ZKP.git", RESULTS_REPO_DIR], cwd=None)
     del _token
     _git(["config", "user.email", "yashasweenarayan.yn@gmail.com"])
