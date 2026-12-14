@@ -1,0 +1,21 @@
+\begin{table}[t]
+\caption{Norm-bound rules compared in the training loop without cryptography: four configurations, 50 clients, 20 rounds, two seeds each. Model replacement: 7 attackers, $\gamma=100$; scale to the bound: 10 attackers at $0.95B_t$. Accuracy changes are the largest drop over the four configurations, against the same rule's run without attackers (scale) or against no bound at all (no attacker).}\label{tab:boundrules}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccl@{}}
+\toprule
+Rule & \makecell{Honest\\rejected,\\no attacker} & \makecell{Accuracy\\drop, no\\attacker} & \makecell{Model\\replacement\\accepted} & \makecell{Accuracy\\drop, scale\\to bound} & Needs \\
+\midrule
+No bound & 0 / 2{,}012 & -- & 144 / 144$^{a}$ & 0.005 & -- \\
+Fixed at $B_0$ & 0 / 2{,}012 & 0.001 & 0 / 276 & 0.431 & -- \\
+Median+MAD, accepted$^{b}$ & 791 / 2{,}012 & 0.300 & 0 / 276 & 0.003 & -- \\
+Server reference & 0 / 2{,}012 & 0.000 & 0 / 276 & 0.011 & server data$^{d}$ \\
+FLAME clipping \cite{nguyen2022flame} & 0 / 2{,}012 & 0.016 & 276 / 276$^{c}$ & 0.003 & -- \\
+Eq.~\eqref{eq:bound} (\sys{}) & 0 / 2{,}012 & 0.001 & 0 / 276 & 0.004 & -- \\
+\botrule
+\end{tabular*}
+\footnotetext[a]{The model was destroyed: 0.251 and 0.046 on \texttt{tiny\_cnn}; both \texttt{small\_resnet} configurations diverged in both seeds, which ends a run.}
+\footnotetext[b]{Smoothed over rounds. Its scale-to-bound drop is against its own run without attackers, which had already frozen: on \texttt{small\_resnet} the rule rejected 480 of 503 honest submissions on MNIST and 305 of 503 on FEMNIST.}
+\footnotetext[c]{Accepted after being scaled down to the bound.}
+\footnotetext[d]{And one training on it per round.}
+\end{table}

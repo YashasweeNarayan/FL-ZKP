@@ -1,16 +1,16 @@
 \begin{table}[t]
-\caption{Seven model-replacement attackers on the final protocol (\texttt{tiny\_cnn}+MNIST, 50 clients, cascade on). ``V6 also'': attackers not sampled in that round that sent a non-zero update.}\label{tab:finalcheck}
+\caption{Final-protocol check on the final code in all four configurations: seven of 50 clients send model-replacement updates ($\gamma=100$) in every round, 4 rounds, cascade on. V6 also: rejections of attackers that were not sampled in the round but sent a non-zero update. Framing: the three requests of attack A8 (Section~\ref{sec:res-trace}). One run per configuration.}\label{tab:finalcheck}
 \footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}cccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccccc@{}}
 \toprule
-Round & Accepted & Honest rejected & Attackers rejected by V3 & V6 also & Test accuracy \\
+Configuration & \makecell{Attacker\\updates\\accepted} & \makecell{Rejected\\by V3\\(V6 also)} & \makecell{Honest\\rejected} & \makecell{Opened in\\round 1} & \makecell{Key holders\\approving\\each opening} & \makecell{Framing\\requests\\refused} & \makecell{Accuracy\\after\\round 4} \\
 \midrule
-1 & 43 & 0 & 7 & 6 & 0.9432 \\
-2 & 43 & 0 & 7 & 6 & 0.9563 \\
-3 & 43 & 0 & 7 & 6 & 0.9666 \\
-4 & 43 & 0 & 7 & 5 & 0.9698 \\
-\midrule
-\multicolumn{6}{@{}l}{Openings: 7, all after round 1, naming exactly the 7 attackers; none named an honest client.} \\
+\texttt{tiny\_cnn}+MNIST & 0 & 28 (22) & 0 & 7 attackers & 10/10 & 3/3 & 0.9659 \\
+\texttt{tiny\_cnn}+FEMNIST & 0 & 28 (20) & 0 & 7 attackers & 10/10 & 3/3 & 0.6535 \\
+\texttt{small\_resnet}+MNIST & 0 & 28 (19) & 0 & 7 attackers & 10/10 & 3/3 & 0.9361 \\
+\texttt{small\_resnet}+FEMNIST & 0 & 28 (25) & 0 & 7 attackers & 10/10 & 3/3 & 0.0549$^{a}$ \\
 \botrule
 \end{tabular*}
+\footnotetext[a]{In its first rounds \texttt{small\_resnet} on FEMNIST has not left its initial plateau: the no-attacker run of this configuration on the final code scored 0.0512, 0.0583, 0.1092 and 0.0652 after rounds 1--4, and 0.6306 after 20 (Table~\ref{tab:accuracy}).}
 \end{table}

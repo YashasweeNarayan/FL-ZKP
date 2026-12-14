@@ -1,16 +1,16 @@
 \begin{table}[t]
-\caption{Attackers that stay within the corrected bound (\texttt{tiny\_cnn}+MNIST, 10 of 50 clients attacking, final protocol, one run each). Sampled: attacker submissions in rounds where the attacker's VRF bit was 1.}\label{tab:bounded}
+\caption{Attackers that stay within the bound on the final protocol (\texttt{tiny\_cnn}+MNIST, 10 of 50 clients attacking, one run each). Sampled: attacker submissions in rounds where the attacker's VRF bit was 1. Inflation: the bound divided by the one the honest norms of the same round alone would give.}\label{tab:bounded}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccccc@{}}
 \toprule
-Run & Rounds & \makecell{Sampled attacker\\submissions accepted} & \makecell{Unsampled\\rejected (V6)} & \makecell{Honest\\rejected} & Flagged & \makecell{Final\\accuracy} \\
+Run & Rounds & \makecell{Sampled\\attacker\\accepted} & \makecell{Unsampled\\rejected (V6)} & \makecell{Honest\\rejected} & Flagged & \makecell{Largest\\inflation} & \makecell{Final\\accuracy} \\
 \midrule
-No attacker & 10 & -- & -- & 0 & 0 & 0.9792 \\
-Noise, norm $0.5B_t$ & 10 & 29 of 34$^{a}$ & 66 & 0 & 0 & 0.9802 \\
-Low and slow, $0.3B_t$ & 25 & 68 of 68 & 182 & 0 & 0 & 0.9834 \\
-Scale to $0.95B_t$ & \multicolumn{6}{c}{\ph{MISSING EXPERIMENTAL DATA}} \\
+No attacker & 20 & -- & -- & 0 & 0 & -- & 0.9851$^{a}$ \\
+Scale to $0.95B_t$ & 10 & 23 of 23 & 77 & 0 & 0 & 1.075 & 0.9794 \\
+Noise, norm $0.5B_t$ & 10 & 28 of 28 & 72 & 0 & 0 & 1.127 & 0.9806 \\
+Low and slow, $0.3B_t$ & 25 & 61 of 61 & 189 & 0 & 0 & 1.020 & 0.9851 \\
 \botrule
 \end{tabular*}
-\footnotetext[a]{In round 1 the sampled attackers' updates plus noise exceeded the bound and V3 rejected them.}
+\footnotetext[a]{0.9806 after 10 rounds.}
 \end{table}

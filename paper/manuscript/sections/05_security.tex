@@ -123,7 +123,7 @@ which is $0.0297+1.3\times10^{-7}$ for $R=25$, $p=0.25$, $\alpha=0.05$, $m=8192$
 \begin{proof}[Proof sketch]
 An accepted submission adds $\hat n_k/B_t\le1$, since V3 accepts only $v_k\le\lfloor B_t^2m\delta\rfloor$; an unsampled one adds $0$. $h$'s proofs are complete, so V1, V2, V4 and V6 accept its submissions, and V3 accepts unless the sketch stretches the squared norm of its clipped update by more than the factor $1+\epsilon_{\mathrm c}$, which by the single-vector bound of \cite[Lemma~5]{achlioptas2003} happens with probability below $\exp(-\frac m2(\frac{\epsilon_{\mathrm c}^2}{2}-\frac{\epsilon_{\mathrm c}^3}{3}))=5\times10^{-9}$ per round, whatever bound the server posts. Outside this event $h$'s total is at most $K$, and $K$ is binomial because the VRF output is pseudorandom to anyone without $\mathit{sk}_h$. Appendix~\ref{app:proofs} gives the details.
 \end{proof}
-\evlevel{proof sketch with no assumption on the data; 0 honest rejections and 0 honest openings in 165 rounds over 11 runs on the final code (Section~\ref{sec:res-valid})}
+\evlevel{proof sketch with no assumption on the data; 0 honest rejections and 0 honest openings in 141 rounds over 11 runs on the final protocol; 28 openings on the final code, all of attackers (Sections~\ref{sec:res-valid} and \ref{sec:res-trace})}
 
 \begin{lemma}[Bound manipulation]\label{lem:bound}
 In a round, let $n_t$ norms count for the bound, $a_t$ of them from corrupted clients, and let $h_{(1)}\le\dots\le h_{(n_t-a_t)}$ be the honest ones.

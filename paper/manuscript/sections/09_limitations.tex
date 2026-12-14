@@ -10,13 +10,12 @@
 \item \emph{Revocation.} An opened key is removed from the opening ring for the residual-anonymity count, but the signing ring is not reconfigured within the evaluated runs.
 \end{itemize}
 
-\paragraph{Evidence.} The theorems are proof sketches and the proofs in Appendix~\ref{app:proofs} are written out by hand; none is machine-checked. Theorem~\ref{thm:falseacc} needs no assumption on the clients' data, but assumes that the sketch seed is independent of the honest update; a server that chooses both the seed and the model could try to break this, and drawing the seed from the committee's threshold randomness would remove the assumption. The bound follows honest norms only in rounds with an honest majority among the counted submissions (Lemma~\ref{lem:bound}).
+\paragraph{Evidence.} The theorems are proof sketches and the proofs in Appendix~\ref{app:proofs} are written out by hand; none is machine-checked. Theorem~\ref{thm:falseacc} needs no assumption on the clients' data, but assumes that the sketch seed is independent of the honest update; a server that chooses both the seed and the model could try to break this. Even if it could predict an honest update exactly, trying $Q$ seeds raises the per-round failure probability only to $Q\cdot5\times10^{-9}$, and drawing the seed from the committee's threshold randomness would remove the assumption. The bound follows honest norms only in rounds with an honest majority among the counted submissions (Lemma~\ref{lem:bound}).
 
 \paragraph{Experimental validity.}
 \begin{itemize}
 \item \emph{Scale.} 50 clients, 20 rounds, two models at the scale of the closest peer work, two datasets. The 20-round runs lie within one 25-round epoch, and \texttt{small\_resnet}+FEMNIST has not converged after 20 rounds.
-\item \emph{Protocol version.} The headline accuracy and attack runs predate four cryptographic changes and the corrected bound; a four-round rerun on the final protocol reproduced their security behaviour (Table~\ref{tab:finalcheck}), and the corrected bound only tightens V3 (Section~\ref{sec:setup}). The corrected bound was run on \texttt{tiny\_cnn}+MNIST only.
-\item \emph{Missing attack result.} Scaling to $0.95B_t$ has not been run with the corrected bound (Section~\ref{sec:res-valid}).
+\item \emph{Protocol version.} The headline accuracy and attack runs were made with an earlier version (Section~\ref{sec:setup}); on the final code their security behaviour was repeated in all four configurations (Table~\ref{tab:finalcheck}) and their accuracy by one 20-round run per configuration (Table~\ref{tab:accuracy}). Attacks that stay within the bound were run on \texttt{tiny\_cnn}+MNIST only.
 \item \emph{Timing.} All parties run in one process: times are single-machine sums, and network latency, bandwidth and timing correlations across the cascade are not modelled.
-\item \emph{Statistics.} Attack-grid cells, the robust-aggregation comparison and the final-protocol check are single runs.
+\item \emph{Statistics.} Attack-grid cells, the robust-aggregation comparison, the final-protocol checks, the bounded-attack runs and the final-code accuracy runs are single runs; the bound-rule comparison uses two seeds.
 \end{itemize}
