@@ -5078,3 +5078,33 @@ configuration's unstable start (clean T1, same rounds: 0.051, 0.058,
 rounds). (2) Model initialisation is unseeded in every run, so re-runs
 differ: T2a (old code) vs this run on tiny_cnn+MNIST, round 3 0.9732 vs
 0.9659, root norms ~2% apart.
+
+## 2026-12-18: seeded final-code runs and the inversion cohort sweep (branch omit-fixes; NOT run yet)
+
+Two problems in the paper (omit.md items 4 and 2):
+- Seeds. The headline runs (seeds 1-3) seed the data split and PyTorch;
+  the final-code runs seeded only the data split, so Table 4 compares
+  seeded headline runs with one unseeded final-code run, and two runs of
+  one final-code setting differ (T2a 0.9732 vs re-run 0.9659).
+  notebooks/seeded_final/ (builder notebooks/_build_seeded_final_runs.py):
+  24 notebooks, 4 configurations x seeds 1-3 x {clean, 7 attackers},
+  20 rounds, mixnet off as in the headline runs, the headline runs' seed
+  cell and model re-seed, pinned to main b0c7b51 (protocol code identical
+  to 46f3ca1, where the final checks ran). Every opening goes through the
+  key holders' check. A checkpoint is pushed after every round; a resumed
+  run records where (resumed_after_rounds), because evidence state and RNG
+  restart on resume (round_loop's known gap), so later rounds are not
+  bit-reproducible from the seed. About 4 h each on a T4.
+- Inversion. Table 8 / Fig. 10 used one cohort size (12) on a fresh model.
+  tools/gradient_inversion.py::run_cohort: one client's real update
+  (E = 5, B = 20, lr = 0.01, 20 images) attacked alone, masked, and summed
+  with k = 4, 12, 24 clients' updates, from a given model state.
+  notebooks/gi_cohort/RUN_GI_COHORT_{INIT,R10,R20}.ipynb: fresh model, and
+  the global model after 10 and 20 rounds of the clean final-code run (T1
+  checkpoints on results-clean-final-tiny-cnn-mnist). INIT also keeps the
+  single-gradient (B = 1) examples for a redrawn figure. k stops at 24:
+  the inversion's memory bound is 20 images x k <= 480 (as run_realistic).
+Tests: tests/test_gi_cohort.py, 4 tests, plus tests/test_gi_recognition.py
+(7 passed, with torch). With no trained weights, run_cohort's plaintext
+and aggregate rows equal run_realistic's exactly; the masked row is fresh
+noise on every call by design (self mask from OS randomness).
