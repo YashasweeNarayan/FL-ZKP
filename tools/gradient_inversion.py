@@ -171,7 +171,7 @@ def score(recon, truth):
 
 def run(images, labels, models=("tiny_cnn", "lenet_sigmoid"), batch_sizes=(1, 4), k_clients: int = 12,
         n_targets: int = 8, iters: int = 2000, methods=("ig", "dlg"), device=None, seed: int = 0,
-        save_examples_to: str | None = None, recognizer=None):
+        save_examples_to: str | None = None, recognizer=None, keep_all_examples: bool = False):
     """Runs the full grid; returns a list of result rows."""
     torch = _torch()
     from fl.models import build_model
@@ -212,6 +212,8 @@ def run(images, labels, models=("tiny_cnn", "lenet_sigmoid"), batch_sizes=(1, 4)
                         rows.append(row)
                         if t == 0:
                             examples[(model_name, B, view, method)] = (rec[:B].cpu(), x_t.cpu())
+                        if keep_all_examples:   # 2026-12-18: every target, for the paper's figure
+                            examples[(model_name, B, view, method, t)] = (rec[:B].cpu(), x_t.cpu())
                         print(f"{model_name} B={B} t={t} {view:9s} {method}: "
                               f"PSNR={m['psnr']:.2f} dB MSE={m['mse']:.4f} SSIM={m['ssim']}")
     if save_examples_to:
@@ -375,6 +377,66 @@ def run_realistic(images, labels, n_targets: int = 4, k_clients: int = 12, n_loc
                     examples[(nl, view)] = (rec[:8].cpu(), x_t[:8].cpu())
                 print(f"realistic n_local={nl} t={t} {view:9s}: PSNR={m['psnr']:.2f} SSIM={m['ssim']}"
                       + (f" recognised={row['recognition']:.3f}" if recognizer is not None else ""))
+    return rows, examples
+
+
+def run_cohort(images, labels, w_init=None, ks=(1, 4, 12, 24), n_targets: int = 4, n_local: int = 20,
+               epochs: int = 5, batch_size: int = 20, lr: float = 0.01, iters: int = 1500,
+               iters_aggregate: int = 600, device=None, seed: int = 0, recognizer=None, stage: str = "init"):
+    """2026-12-18 (omit.md item 2): how leakage of ONE client's real update
+    falls as the server sums more clients, at a given training stage.
+
+    Per target: one model state (w_init, e.g. the weights after 10 or 20
+    rounds of a real run; None = a fresh initialisation, as run_realistic),
+    max(ks) clients with n_local images each, their real local updates
+    (local_train_delta, E epochs, batch B). Client 0 is the target in every
+    view, so the views differ only in what the server sees:
+      plaintext   client 0's update alone                      (k = 1)
+      masked      client 0's masked update, as transmitted     (k = 1)
+      aggregate   the sum of the first k clients' updates      (each k > 1)
+    The attacker knows every label and inverts with Inverting Gradients'
+    FedAvg variant (attacker-favourable, as run_realistic). Scores, as
+    run_realistic: best-match SSIM of client 0's images over all k * n_local
+    reconstructed slots (compare with chance_baseline(n_candidates)), and an
+    independent classifier's recognition of client 0's slots
+    (recognition_client0) and of all slots (recognition).
+    """
+    if any(k < 1 for k in ks) or n_local * max(ks) > 480:
+        raise ValueError("ks must be >= 1 and n_local * max(ks) <= 480 (unrolled-inversion memory bound, as run_realistic)")
+    torch = _torch()
+    from fl.models import build_model, flatten_state_dict
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    rng = np.random.default_rng(seed)
+    K = max(ks)
+    rows, examples = [], {}
+    for t in range(n_targets):
+        torch.manual_seed(seed + 100 * t + n_local)
+        model = build_model("tiny_cnn", 10, 1).to(device)
+        if w_init is not None:
+            model.load_state_dict(_state_from_flat(model, w_init.to(device)))
+        w_t, _ = flatten_state_dict(model)
+        idx = rng.choice(len(images), size=n_local * K, replace=False)
+        xs, ys = images[idx].to(device), labels[idx].to(device)
+        deltas = [real_client_delta(model, w_t, xs[k * n_local:(k + 1) * n_local], ys[k * n_local:(k + 1) * n_local],
+                                    lr, epochs, batch_size, seed=seed + t * 1000 + k) for k in range(K)]
+        labs = [ys[k * n_local:(k + 1) * n_local] for k in range(K)]
+        x_t = xs[:n_local]
+        views = [("plaintext", 1, deltas[0], labs[:1], iters),
+                 ("masked", 1, janus_masked_view(deltas[0].double(), seed=seed + t).float(), labs[:1], iters)]
+        views += [("aggregate", k, sum(deltas[:k]), labs[:k], iters_aggregate) for k in ks if k > 1]
+        for view, k, target, lab, its in views:
+            rec = invert_fedavg(model, w_t, target, lab, n_local, lr, epochs, batch_size, its, device, seed=seed + t)
+            m = score(rec, x_t)     # best match over every slot, as run_realistic: the attacker
+            row = {"setting": "cohort", "stage": stage, "target": t, "view": view, "k_clients": k,   # cannot tell
+                   "n_local": n_local, "epochs": epochs, "batch": batch_size, "n_candidates": int(rec.shape[0]), **m}
+            if recognizer is not None:
+                row["recognition_client0"] = recognition_rate(recognizer, rec[:n_local], lab[0])
+                row["recognition"] = recognition_rate(recognizer, rec, torch.cat(lab))
+            rows.append(row)
+            if t == 0:
+                examples[(stage, view, k)] = (rec[:8].cpu(), x_t[:8].cpu())
+            print(f"cohort stage={stage} t={t} {view:9s} k={k:2d}: SSIM={m['ssim']}"
+                  + (f" recognised(client 0)={row['recognition_client0']:.3f}" if recognizer is not None else ""))
     return rows, examples
 
 
