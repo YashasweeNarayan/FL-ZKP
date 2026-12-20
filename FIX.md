@@ -5108,3 +5108,22 @@ Tests: tests/test_gi_cohort.py, 4 tests, plus tests/test_gi_recognition.py
 (7 passed, with torch). With no trained weights, run_cohort's plaintext
 and aggregate rows equal run_realistic's exactly; the masked row is fresh
 noise on every call by design (self mask from OS randomness).
+
+## 2026-12-20: seeded final-code runs as 4 parallel notebooks (branch omit-fixes; NOT run yet)
+
+notebooks/seeded_final_parallel/RUN_SEEDED_FINAL_{config}.ipynb (builder
+notebooks/_build_seeded_final_queue.py) replace running the 24 one-run
+notebooks by hand: one notebook per configuration, 6 runs each (seeds 1-3,
+clean then 7 attackers), same cells, seeding and pin (main b0c7b51) as
+notebooks/seeded_final/. Each works through its runs as a queue: a
+checkpoint after every round, pushed to one shared branch
+results-seeded-final; finished runs are skipped, a half-finished run
+resumes, and a session stops itself at a round boundary before Kaggle's
+12-h limit. Re-run each notebook until it reports 6/6.
+Checked by simulating all 4 notebooks in parallel processes (training loop
+stubbed at 12 simulated min/round, a local git remote, depth-1 clones as on
+Kaggle, a crash mid-round): all 24 results with rounds 0-19 exactly once,
+no session past 12 h, the crashed run resumed, same model-init RNG draw for
+a seed in every notebook and session. The simulation found a bug, fixed
+before delivery: with a clone that tracks only main, a rejected push's
+`git fetch origin <branch>` left origin/<branch> stale, so every retry failed.
