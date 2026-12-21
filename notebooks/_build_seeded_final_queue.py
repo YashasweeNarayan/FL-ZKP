@@ -83,18 +83,33 @@ def _git(args, cwd=CKPT_REPO_DIR, check=True):
     return r
 
 def _github_token():
-    # Kaggle: Add-ons -> Secrets -> GITHUB_TOKEN, switched on for this notebook.
+    # Kaggle: Add-ons -> Secrets -> GITHUB_TOKEN, switched on FOR THIS NOTEBOOK
+    # (a secret is attached per notebook; a new or copied notebook starts without it).
+    why = ""
     try:
         from kaggle_secrets import UserSecretsClient
         tok = UserSecretsClient().get_secret("GITHUB_TOKEN")
-        if tok:
+        if tok and tok.strip():
             print("token: from Kaggle Secrets (GITHUB_TOKEN)")
             return tok.strip()
+        why = "the secret GITHUB_TOKEN is empty"
+    except ImportError:
+        why = "not running on Kaggle (no kaggle_secrets module)"
     except Exception as e:
-        print("Kaggle Secrets not available:", type(e).__name__)
-    if os.environ.get("GITHUB_TOKEN"):
+        # The exception text says why (e.g. no secret attached to this notebook); it never contains the token.
+        why = f"{type(e).__name__}: {str(e)[:300]}"
+    if os.environ.get("GITHUB_TOKEN", "").strip():
+        print("token: from the GITHUB_TOKEN environment variable")
         return os.environ["GITHUB_TOKEN"].strip()
-    return getpass("Paste a GitHub PAT with push access to YashasweeNarayan/FL-ZKP (hidden input, not stored): ").strip()
+    try:
+        return getpass("Paste a GitHub PAT with push access to YashasweeNarayan/FL-ZKP (hidden input, not stored): ").strip()
+    except Exception:
+        # "Save & Run All" has no keyboard, so a prompt cannot work there.
+        raise RuntimeError(
+            "No GitHub token. Kaggle Secrets said: " + why + "\n"
+            "Fix, in THIS notebook's editor: Add-ons -> Secrets -> make sure a secret labelled exactly "
+            "GITHUB_TOKEN exists and its switch is ON for this notebook; Settings -> Internet ON. "
+            "Then Save & Run All again. Nothing has run yet, so nothing is lost.") from None
 
 if not os.path.exists(CKPT_REPO_DIR):
     _token = _github_token()
