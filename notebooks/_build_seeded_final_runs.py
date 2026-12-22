@@ -138,8 +138,9 @@ TRACE_LOG_PATH = f"{{CKPT_DIR}}/opening_log.json"
 def push_checkpoint_to_git(path, round_idx):
     # Never raises: a failed push costs a retry next round, not the run.
     try:
-        with open(TRACE_LOG_PATH, "w") as f:
-            json.dump(traceability_log, f, default=str)
+        if "traceability_log" in globals():   # only the training runs have an opening log
+            with open(TRACE_LOG_PATH, "w") as f:
+                json.dump(traceability_log, f, default=str)
         _git(["add", "-A"])
         _git(["commit", "-m", f"checkpoint: round {{round_idx}}"], check=False)
         p = _git(["push", "-u", "origin", CKPT_BRANCH], check=False)
