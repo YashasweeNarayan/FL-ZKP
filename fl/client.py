@@ -27,7 +27,7 @@ from crypto.elgamal_threshold import encrypt as elgamal_encrypt
 from crypto.clsag import sign as clsag_sign, h_p as clsag_h_p
 from crypto.sketch import TorchSketchProjector  # GPU/torch (STATUS.md TODO #3); SketchProjector (NumPy) is the correctness reference used by tests, not the real training path
 from crypto.rangeproof import prove_range, recompose_commitment
-from crypto.r_cons import prove_consistency, rcons_transcript
+from crypto.r_cons import prove_consistency, rcons_transcript, sketch_digest
 from fl import profiling as _prof
 from crypto.ristretto import Scalar as _Scalar
 from crypto.vector_commit import weighted_digest
@@ -42,7 +42,8 @@ from crypto.secagg import pairwise_round_seed
 class ClientKeys:
     sk: Scalar
     pk: Point
-    index: int   # position in the published ring R = {pk_1..pk_50}
+    index: int   # the client's fixed identity in pairwise masks and shares
+    ring_index: "int | None" = None   # position of pk in the CURRENT ring; None -> same as `index` (no key revoked so far)
 
 
 @dataclass
@@ -633,7 +634,8 @@ def round_step_phase1(
     base_e = clsag_h_p(rho_e)
     message = commitment.point.b + escrow_ct.c1.b + escrow_ct.c2.b + masked_hash
     _t0 = _prof.now()
-    sig = clsag_sign(ctx.keys.sk, ctx.keys.index, ctx.ring, message, rho_t, rho_e)
+    _ring_pos = ctx.keys.index if ctx.keys.ring_index is None else ctx.keys.ring_index
+    sig = clsag_sign(ctx.keys.sk, _ring_pos, ctx.ring, message, rho_t, rho_e)
     _prof.add("client.ring_sign", _t0)
 
     # FIX.md F5: hand the two full-length arrays to the round's store
@@ -864,16 +866,6 @@ def round_step_phase2(
 
     if pk_trace is None:
         raise ValueError("round_step_phase2: pk_trace is required (R_cons proves the escrow under it)")
-    # R_cons (2026-12-05 rewrite): the escrow encrypts the SAME key whose
-    # sk produced the ring signature's two key images. Statement taken from
-    # phase 1's own public fields; pk_trace is the round's escrow key.
-    _t0 = _prof.now()
-    identity_proof = prove_consistency(
-        ctx.keys.sk, phase1._secret_escrow_ephemeral, phase1.key_image_round, phase1.key_image_epoch,
-        phase1.escrow_ciphertext, rho_t, rho_e, pk_trace,
-        rcons_transcript(phase1.commitment_point, phase1.masked_vector_hash), vrf_alpha=vrf_alpha)
-    _prof.add("client.rcons_prove", _t0)
-
     # FIX.md F7e: publish the PAIRWISE-MASKED blinding vector, not the
     # blindings themselves. Derived from the same per-round pair seeds
     # secagg's vector path uses (`pairwise_round_seed(secret, rho_t)`),
@@ -892,6 +884,19 @@ def round_step_phase2(
         self_secret_bytes(ctx.blinding_self_mask_secret_int), rho_t,
     )
     _prof.add("client.blinding_mask", _t0)
+
+    # R_cons (2026-12-05 rewrite): the escrow encrypts the SAME key whose
+    # sk produced the ring signature's two key images. Statement taken from
+    # phase 1's own public fields; pk_trace is the round's escrow key.
+    # Proven last, over a hash of the sketch and the masked blindings, so the
+    # signer alone can say what sketch belongs to this submission.
+    _t0 = _prof.now()
+    identity_proof = prove_consistency(
+        ctx.keys.sk, phase1._secret_escrow_ephemeral, phase1.key_image_round, phase1.key_image_epoch,
+        phase1.escrow_ciphertext, rho_t, rho_e, pk_trace,
+        rcons_transcript(phase1.commitment_point, phase1.masked_vector_hash,
+                         sketch_digest(sketch_commitment, masked_y_blindings)), vrf_alpha=vrf_alpha)
+    _prof.add("client.rcons_prove", _t0)
 
     return ClientSubmissionPhase2(
         sketch_commitment=sketch_commitment,

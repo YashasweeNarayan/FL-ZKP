@@ -62,7 +62,7 @@ def run_attack_false_not_sampled_claim(sk, pk, vrf_alpha: bytes, sampling_rate: 
     e = Scalar.random()
     ct = encrypt(pk, pk_trace, ephemeral=e)
     sig = clsag.sign(sk, idx, ring, b"freeride" + ct.c1.b + ct.c2.b, b"rho_t", b"rho_e")
-    tx = rcons_transcript(Point.hash_to_point(b"freeride-c"), b"\x00" * 32)
+    tx = rcons_transcript(Point.hash_to_point(b"freeride-c"), b"\x00" * 32, b"\x00" * 64)
     proof = prove_consistency(sk, e, sig.key_image_round, sig.key_image_epoch, ct, b"rho_t", b"rho_e",
                               pk_trace, tx, vrf_alpha=vrf_alpha)
     v4_ok = verify_consistency(proof, sig.key_image_round, sig.key_image_epoch, ct, b"rho_t", b"rho_e",

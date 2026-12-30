@@ -54,7 +54,7 @@ from crypto.clsag import sign as clsag_sign
 from crypto.elgamal_threshold import encrypt as elgamal_encrypt
 from crypto.pedersen import commit as pedersen_commit
 from crypto.rangeproof import prove_range, recompose_commitment
-from crypto.r_cons import prove_consistency, rcons_transcript
+from crypto.r_cons import prove_consistency, rcons_transcript, sketch_digest
 from crypto.ristretto import Point, Scalar, scalar_mul_base
 from crypto.secagg import (
     P_MASK, aggregate_masked, pairwise_mask, pairwise_round_seed, self_mask,
@@ -162,14 +162,15 @@ def _build_env(cheater: int | None = None):
             rps.append(rp)
 
         seeds = {j: pairwise_round_seed(secrets[k][j], RHO_T) for j in range(N_CLIENTS) if j != k}
+        _myb = NP.mask_blinding_vector(
+                y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
+            )
         phase2s[k] = ClientSubmissionPhase2(
             sketch_commitment=sc,
             wraparound_bindings=bindings,
             wraparound_range_proofs=rps,
-            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash), vrf_alpha=VRF_ALPHA),
-            masked_y_blindings=NP.mask_blinding_vector(
-                y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
-            ),
+            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash, sketch_digest(sc, _myb)), vrf_alpha=VRF_ALPHA),
+            masked_y_blindings=_myb,
         )
 
     def unmask_provider(accepted_idx, excluded_idx):
@@ -203,6 +204,7 @@ def _build_env(cheater: int | None = None):
         return partial_q, straddling, blinding_shares, SHARE_T
 
     return SimpleNamespace(
+        ring=ring, sks=sks, secrets=secrets,
         submissions=submissions, phase2s=phase2s, masked_vectors=masked_vectors,
         q_true=q_true, projector=projector, unmask_provider=unmask_provider,
         blame_material_provider=blame_material_provider,
@@ -215,7 +217,7 @@ def _run(env, **kw):
         unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: env.masked_vectors[k],
         sketch_dim=SKETCH_M, sigma_t=SIGMA_T, quant_bits=QUANT_BITS, density=DENSITY,
-        pk_trace=Point.hash_to_point(b"e2e-pk-trace"), n_tests=N_TESTS, sketch_projector=env.projector,
+        pk_trace=Point.hash_to_point(b"e2e-pk-trace"), n_tests=N_TESTS, sketch_projector=env.projector, ring=env.ring,
         **kw,
     )
 
@@ -277,7 +279,7 @@ def test_v3_rejects_an_over_bound_norm():
         unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: env.masked_vectors[k],
         sketch_dim=SKETCH_M, sigma_t=SIGMA_T, quant_bits=QUANT_BITS, density=DENSITY,
-        pk_trace=Point.hash_to_point(b"e2e-pk-trace"), n_tests=N_TESTS, sketch_projector=env.projector,
+        pk_trace=Point.hash_to_point(b"e2e-pk-trace"), n_tests=N_TESTS, sketch_projector=env.projector, ring=env.ring,
     )
     assert out.aborted
     assert out.rejected_reasons, "nobody was rejected at all"
@@ -313,15 +315,15 @@ def test_f7e_failure_without_a_blame_provider_is_unattributed_but_still_aborts()
     assert "not localized" in out.abort_reason
 
 
-def test_f7e_not_run_is_reported_as_none_not_failure():
-    """A pre-F7e submission (no masked blinding vector) must leave the
-    round running with the check marked un-run, not abort it as though
-    cheating had been detected."""
+def test_submission_without_masked_blindings_is_rejected():
+    """Leaving out the masked blinding vector must not switch F7e off
+    (FIX.md 2026-12-30: it did, and an A1-scale update behind a lying
+    sketch was then accepted). tests/test_revocation.py runs that attack."""
     env = _build_env()
     env.phase2s[4].masked_y_blindings = None
     out = _run(env)
-    assert not out.aborted, out.abort_reason
-    assert out.aggregate_sketch_check_passed is None
+    assert "F7e_masked_blindings_missing" in out.rejected_reasons[4]
+    assert 4 not in out.accepted_client_indices
 
 
 def test_aggregate_is_exact_when_a_configured_client_never_submits_at_all():
@@ -404,12 +406,13 @@ def test_aggregate_is_exact_when_a_configured_client_never_submits_at_all():
             bindings.append(NP.prove_wraparound_binding(y, y_bl, w, window, tx, recompose_commitment(rp), agg_bl))
             rps.append(rp)
         seeds = {j: pairwise_round_seed(secrets[k][j], RHO_T) for j in range(TOTAL) if j != k}
+        _myb = NP.mask_blinding_vector(
+                y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
+            )
         phase2s[k] = ClientSubmissionPhase2(
             sketch_commitment=sc, wraparound_bindings=bindings, wraparound_range_proofs=rps,
-            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash), vrf_alpha=VRF_ALPHA),
-            masked_y_blindings=NP.mask_blinding_vector(
-                y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
-            ),
+            identity_binding_proof=prove_consistency(sks[k], _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash, sketch_digest(sc, _myb)), vrf_alpha=VRF_ALPHA),
+            masked_y_blindings=_myb,
         )
 
     def unmask_provider(accepted_idx, excluded_idx):
@@ -433,7 +436,7 @@ def test_aggregate_is_exact_when_a_configured_client_never_submits_at_all():
         unmask_provider=unmask_provider,
         masked_vector_provider=lambda k: masked_vectors[k],
         sketch_dim=SKETCH_M, sigma_t=SIGMA_T, quant_bits=QUANT_BITS, density=DENSITY,
-        pk_trace=pk_trace, n_tests=N_TESTS, sketch_projector=projector,
+        pk_trace=pk_trace, n_tests=N_TESTS, sketch_projector=projector, ring=ring,
     )
     assert not out.aborted, f"{out.abort_reason} / {out.rejected_reasons}"
     expected = aggregate_masked(q_true[k] for k in out.accepted_client_indices)

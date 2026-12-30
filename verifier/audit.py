@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from crypto.pedersen import Commitment, commit_sum, verify_opening
 from crypto.ristretto import Scalar
 from crypto.clsag import verify_with_scopes
-from crypto.r_cons import verify_consistency, rcons_transcript, opened_identity_ring_index
+from crypto.r_cons import verify_consistency, rcons_transcript, opened_identity_ring_index, sketch_digest
 from crypto.elgamal_threshold import verify_partial, combine_partials
 
 
@@ -103,7 +103,8 @@ def independent_opening_reverification(
     r_cons_valid = verify_consistency(
         accused_phase2.identity_binding_proof, accused_submission.key_image_round,
         accused_submission.key_image_epoch, ct, rho_t, rho_e, pk_trace,
-        rcons_transcript(accused_submission.commitment_point, accused_submission.masked_vector_hash),
+        rcons_transcript(accused_submission.commitment_point, accused_submission.masked_vector_hash,
+                         sketch_digest(accused_phase2.sketch_commitment, accused_phase2.masked_y_blindings)),
         vrf_alpha=vrf_alpha)
     if not r_cons_valid:
         return OpeningAuditReport(opening_valid=False, detail="the accused round's R_cons proof does not verify -- the escrow is not proven to encrypt the signer's key")

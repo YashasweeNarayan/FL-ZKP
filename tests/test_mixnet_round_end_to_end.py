@@ -52,7 +52,7 @@ def runs():
         unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: masked[k],
         sketch_dim=base.SKETCH_M, sigma_t=base.SIGMA_T, quant_bits=base.QUANT_BITS,
-        density=base.DENSITY, n_tests=base.N_TESTS, sketch_projector=env.projector, pk_trace=base.Point.hash_to_point(b"e2e-pk-trace"),
+        density=base.DENSITY, n_tests=base.N_TESTS, sketch_projector=env.projector, ring=env.ring, pk_trace=base.Point.hash_to_point(b"e2e-pk-trace"),
     )
     return env, direct, via_mix, subs, stats
 
@@ -95,7 +95,7 @@ def _transported_round(env, **kw):
         unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: masked[k],
         sketch_dim=base.SKETCH_M, sigma_t=base.SIGMA_T, quant_bits=base.QUANT_BITS,
-        density=base.DENSITY, n_tests=base.N_TESTS, sketch_projector=env.projector, pk_trace=base.Point.hash_to_point(b"e2e-pk-trace"), **kw)
+        density=base.DENSITY, n_tests=base.N_TESTS, sketch_projector=env.projector, ring=env.ring, pk_trace=base.Point.hash_to_point(b"e2e-pk-trace"), **kw)
 
 
 def test_lying_sketch_is_still_caught_and_localized_through_the_mixnet():
@@ -138,6 +138,6 @@ def test_outcome_comparison_detects_a_difference():
         base.MODEL_DIM, unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: env.masked_vectors[k], sketch_dim=base.SKETCH_M,
         sigma_t=base.SIGMA_T, quant_bits=base.QUANT_BITS, density=base.DENSITY, n_tests=base.N_TESTS,
-        sketch_projector=env.projector, pk_trace=base.Point.hash_to_point(b"e2e-pk-trace"))
+        sketch_projector=env.projector, ring=env.ring, pk_trace=base.Point.hash_to_point(b"e2e-pk-trace"))
     cmp = _compare_round_outcomes(a, b)
     assert not cmp["identical"] and not cmp["accepted_same"]

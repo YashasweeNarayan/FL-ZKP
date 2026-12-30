@@ -31,7 +31,7 @@ def run_attack(sks, ring, attacker: int, victim: int, pk_trace, rho_t: bytes, rh
     message = b"attacker-update" + laundered.c1.b + laundered.c2.b
     sig = clsag.sign(sks[attacker], attacker, ring, message, rho_t, rho_e)
     signature_valid = clsag.verify_with_scopes(sig, message, rho_t, rho_e)
-    tx = rcons_transcript(Point.hash_to_point(b"attacker-commitment"), b"\x00" * 32)
+    tx = rcons_transcript(Point.hash_to_point(b"attacker-commitment"), b"\x00" * 32, b"\x00" * 64)
     proof = prove_consistency(sks[attacker], e, sig.key_image_round, sig.key_image_epoch, laundered,
                               rho_t, rho_e, pk_trace, tx)
     v4_accepts = verify_consistency(proof, sig.key_image_round, sig.key_image_epoch, laundered,

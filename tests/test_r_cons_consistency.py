@@ -41,7 +41,7 @@ def _submission(world, signer, escrowed=None, message=b"m"):
     ct = encrypt(ring[escrowed], pk_trace, ephemeral=e)
     sig = clsag.sign(sks[signer], signer, ring, message + ct.c1.b + ct.c2.b, RHO_T, RHO_E)
     c_k = Point.hash_to_point(b"c_k" + message)
-    tx = rcons_transcript(c_k, b"h" * 32)
+    tx = rcons_transcript(c_k, b"h" * 32, b"s" * 64)
     return sig, ct, e, tx
 
 
@@ -93,7 +93,7 @@ def test_escrow_under_a_different_trace_key_is_rejected(world):
     e = Scalar.random()
     ct = encrypt(ring[2], rogue, ephemeral=e)
     sig = clsag.sign(sks[2], 2, ring, b"m" + ct.c1.b + ct.c2.b, RHO_T, RHO_E)
-    tx = rcons_transcript(Point.hash_to_point(b"c"), b"h" * 32)
+    tx = rcons_transcript(Point.hash_to_point(b"c"), b"h" * 32, b"s" * 64)
     pr = prove_consistency(sks[2], e, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, rogue, tx)
     assert verify_consistency(pr, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, rogue, tx)
     assert not verify_consistency(pr, sig.key_image_round, sig.key_image_epoch, ct, RHO_T, RHO_E, pk_trace, tx)

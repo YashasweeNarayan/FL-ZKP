@@ -64,7 +64,7 @@ from crypto.clsag import sign as clsag_sign
 from crypto.elgamal_threshold import encrypt as elgamal_encrypt
 from crypto.pedersen import commit as pedersen_commit
 from crypto.rangeproof import prove_range, recompose_commitment
-from crypto.r_cons import prove_consistency, rcons_transcript
+from crypto.r_cons import prove_consistency, rcons_transcript, sketch_digest
 from crypto.ristretto import Point, Scalar, scalar_mul_base
 from crypto.secagg import (
     P_MASK, pairwise_mask, pairwise_round_seed, self_mask,
@@ -145,14 +145,15 @@ def _one_client_submission(k, sk, ring, secrets, self_secrets, blinding_self_sec
         bindings.append(NP.prove_wraparound_binding(y, y_bl, w, window, tx, recompose_commitment(rp), agg_bl))
         rps.append(rp)
     seeds = {j: pairwise_round_seed(secrets[k][j], RHO_T) for j in range(n_participants) if j != k}
+    _myb = NP.mask_blinding_vector(
+            y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
+        )
     phase2 = ClientSubmissionPhase2(
         sketch_commitment=sc,
         wraparound_bindings=bindings,
         wraparound_range_proofs=rps,
-        identity_binding_proof=prove_consistency(sk, _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash), vrf_alpha=VRF_ALPHA),
-        masked_y_blindings=NP.mask_blinding_vector(
-            y_bl, k, seeds, self_secret_bytes(blinding_self_secrets[k]), RHO_T,
-        ),
+        identity_binding_proof=prove_consistency(sk, _escrow_e, sig.key_image_round, sig.key_image_epoch, escrow, RHO_T, RHO_E, pk_trace, rcons_transcript(commitment.point, masked_hash, sketch_digest(sc, _myb)), vrf_alpha=VRF_ALPHA),
+        masked_y_blindings=_myb,
     )
     return phase1, phase2, masked
 
@@ -239,6 +240,7 @@ def _build_sybil_env():
         return UnmaskingMaterial(shares, seeds, SHARE_T, blinding_shares)
 
     return SimpleNamespace(
+        ring=ring, sks=sks, secrets=secrets,
         submissions=submissions, phase2s=phase2s, masked_vectors=masked_vectors,
         projector=projector, unmask_provider=unmask_provider, n_participants=n_participants,
     )
@@ -251,7 +253,7 @@ def _run(env):
         unmask_provider=env.unmask_provider,
         masked_vector_provider=lambda k: env.masked_vectors[k],
         sketch_dim=SKETCH_M, sigma_t=SIGMA_T, quant_bits=QUANT_BITS, density=DENSITY,
-        pk_trace=Point.hash_to_point(b"a3-real-round-pk-trace"), n_tests=N_TESTS, sketch_projector=env.projector,
+        pk_trace=Point.hash_to_point(b"a3-real-round-pk-trace"), n_tests=N_TESTS, sketch_projector=env.projector, ring=env.ring,
     )
 
 

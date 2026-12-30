@@ -69,11 +69,20 @@ class EvidenceBoard:
     def recompute_total(self, pseudonym: bytes, epoch: int) -> float:
         """The accused pseudonym's evidence total, computed from the board
         alone with the protocol's own formula (fl/evidence.py), in round
-        order -- the same sum the server's accumulator forms."""
+        order -- the same sum the server's accumulator forms.
+
+        Only entries that passed V1 and V4 count: otherwise anyone could post
+        a large v under somebody else's pseudonym. And each round counts once
+        (its largest such entry), so replaying a client's own submission
+        within the round adds nothing (FIX.md 2026-12-30)."""
         total = 0.0
-        for r, e in self.entries_in_epoch(epoch):
-            if e.pseudonym == pseudonym:
-                total += norm_only_evidence(int_sketch_norm(e.v, self.m, self.density), r.B_t)
+        for r in self.rounds:
+            if r.epoch != epoch:
+                continue
+            evs = [norm_only_evidence(int_sketch_norm(e.v, self.m, self.density), r.B_t)
+                   for e in r.entries if e.pseudonym == pseudonym and e.escrow_bound]
+            if evs:
+                total += max(evs)
         return total
 
     def escrow_belongs_to(self, pseudonym: bytes, epoch: int, escrow) -> bool:

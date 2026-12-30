@@ -42,6 +42,8 @@ are real (and so the round's cohort size), never whose they are.
 """
 from __future__ import annotations
 
+import hashlib
+
 from dataclasses import dataclass
 
 from .ristretto import Point, Scalar, scalar_mul_base
@@ -71,10 +73,34 @@ def sampling_decision(proof: "RConsProof", sampling_rate: float) -> bool | None:
     return is_sampled(hashlib.sha256(proof.vrf_tag.b).digest(), sampling_rate)
 
 
-def rcons_transcript(commitment_point: Point, masked_vector_hash: bytes) -> bytes:
+def sketch_digest(sketch_commitment, masked_y_blindings=None) -> bytes:
+    """Hash of everything phase 2 says about the hidden sketch: the
+    coordinate commitments, the squares' commitments, the public v, the
+    opening scalar, and the masked blinding vector F7e consumes."""
+    h = hashlib.sha512(b"janus-fl-sketch-digest:v1:")
+    h.update(len(sketch_commitment.y_commitments).to_bytes(4, "little"))
+    for c in sketch_commitment.y_commitments:
+        h.update(c.point.b)
+    h.update(len(sketch_commitment.sq_commitments).to_bytes(4, "little"))
+    for c in sketch_commitment.sq_commitments:
+        h.update(c.point.b)
+    v = str(int(sketch_commitment.v)).encode()
+    h.update(len(v).to_bytes(4, "little") + v + sketch_commitment.aggregate_blinding.b)
+    if masked_y_blindings is None:
+        h.update(b"no-blindings")
+    else:
+        h.update(b"blindings" + len(masked_y_blindings).to_bytes(4, "little"))
+        for r in masked_y_blindings:
+            h.update(r.b if isinstance(r, Scalar) else int(r).to_bytes(32, "little"))
+    return h.digest()
+
+
+def rcons_transcript(commitment_point: Point, masked_vector_hash: bytes, sketch_hash: bytes) -> bytes:
     """Binds the proof to this submission's update (c_k and the hash of its
-    masked vector), so a proof cannot be moved onto another update."""
-    return b"janus-fl-r_cons:v2:" + commitment_point.b + masked_vector_hash
+    masked vector) and to its sketch (`sketch_digest`), so a proof cannot be
+    moved onto another update and nobody but the signer can attach a sketch,
+    and hence a public norm v, to a submission (FIX.md 2026-12-30)."""
+    return b"janus-fl-r_cons:v3:" + commitment_point.b + masked_vector_hash + sketch_hash
 
 
 def _statement(key_image_round: Point, key_image_epoch: Point, escrow_ct, rho_t: bytes, rho_e: bytes,

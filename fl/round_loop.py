@@ -46,6 +46,7 @@ from .norm_rule import (bootstrap_from_server_root, update_threshold_ema, update
 from .suspect_tracker import SuspectTracker
 from .models import flatten_state_dict, unflatten_to_state_dict
 from .eval_hook import EVAL_FAILED, run_eval_fn_safely
+from .bulletin import escrow_bound_from_reasons
 from .trace_wiring import EpochEvidenceState
 
 
@@ -306,7 +307,7 @@ def resume_start_round(resume_from: dict) -> int:
     return min(resume_from["round"], last_recorded) + 1
 
 
-def save_checkpoint(path: str, round_idx: int, w_t, threshold, history: list, suspect_tracker: SuspectTracker) -> None:
+def save_checkpoint(path: str, round_idx: int, w_t, threshold, history: list, suspect_tracker: SuspectTracker, revocations=None) -> None:
     """2026-11-15, scaling to multi-hour free-tier Colab runs: persist
     everything `run_training_loop` needs to resume after round
     `round_idx` -- the flat model weights, the norm-rule threshold
@@ -335,6 +336,7 @@ def save_checkpoint(path: str, round_idx: int, w_t, threshold, history: list, su
         "threshold": threshold,
         "history": history,
         "suspect_tracker": suspect_tracker,
+        "revocations": revocations,   # public data only (initial ring, openings); None when revocation is off
     }, tmp_path)
     os.replace(tmp_path, path)
 
@@ -467,6 +469,8 @@ def run_training_loop(
     cheater_client_idx: "int | list[int] | set[int] | None" = None,  # ATTACK SIMULATION ONLY (FIX.md F7e/F7f Colab gate) -- see round_step_phase2's _cheat_zero_sketch docstring. Never set this for a real round. None -> no cheater, the honest default. FIX.md 2026-11-16: generalized from a single int to also accept a list/set of indices, for a malicious-FRACTION run (e.g. 7 of 50 clients) rather than one lone cheater -- a bare int still works exactly as before (every existing call site, F11's gate included, is unaffected), it's just normalized to a one-element set internally. Every named index gets the SAME cheater_force_delta (see below) and the SAME _cheat_zero_sketch treatment; there is currently no way to give different indices different attacks in one call -- for that, call this function with disjoint index sets across SEPARATE attack-type notebooks/cells, not by composing it here.
     cheater_force_delta: "np.ndarray | None" = None,  # ATTACK SIMULATION ONLY (FIX.md F10's follow-up, attacks/a1_scaling.py run through a real round). Only takes effect when cheater_client_idx is also set -- EVERY index named by cheater_client_idx gets round_step_phase1's _force_delta=cheater_force_delta instead of its real (trained-or-zero) delta, so a crafted model-replacement-scale update goes through the REAL masking/sketching/range-proof pipeline alongside genuinely honest clients in the same round, rather than a hand-built submission tested in isolation. None -> no override (default; also a no-op if cheater_client_idx is None). Mutually exclusive with `cheater_delta_transform` (asserted below) -- set at most one.
     cheater_delta_transform: "Callable[[np.ndarray, float], np.ndarray] | None" = None,  # ATTACK SIMULATION ONLY (2026-11-20, alongside the baseline-attack craft functions in attacks/baseline_norm_attacks.py). For an attack that needs this round's REAL trained delta and/or this round's active norm bound rather than a hand-picked replacement (sign-flip, noise injection, scale-to-threshold, low-and-slow evidence evasion) -- unlike cheater_force_delta, which replaces Step 1's output outright. Called as `cheater_delta_transform(real_delta, bound_in_update_units(threshold.B_t, ctx.quant_bits))` (FIX.md 2026-12-07: B_t is a norm of the QUANTIZED update; the float delta must be crafted against B_t / 2**quant_bits) for every index named by cheater_client_idx, where `real_delta` is that client's actual Step-1 output (trained, or zero if not VRF-sampled this round) and `threshold.B_t` is THIS round's active R_norm bound (as it stood before this round's own update, same timing `fl/trace_wiring.py`'s per-round evidence uses) -- plumbed down to `round_step_phase1`'s `_delta_transform` as a single-argument closure over `threshold.B_t`, so `fl/client.py` itself never needs to know what B_t means. None -> no transform (default; also a no-op if cheater_client_idx is None). Mutually exclusive with `cheater_force_delta` (asserted below) -- set at most one.
+    revocations: "RevocationRegister | None" = None,  # FIX.md 2026-12-30: fl/revocation.py register. Given -> every round signs and verifies over revocations.ring_for_round(t), so a key opened in round r is out from round r+1 on: honest clients drop it from the ring, the pairwise masks and the share holders. The caller's on_pseudonym_flagged posts the committee's openings to it. None -> the ring never changes.
+    attack_schedule: "Callable[[int, int, bool], object] | None" = None,  # ATTACK SIMULATION ONLY: (round, client, revoked) -> None (behave honestly this round), an np.ndarray (send this update) or a callable (delta, B_t in update units) -> delta. For the clients in cheater_client_idx; exclusive with cheater_force_delta / cheater_delta_transform. With `revocations`, a revoked attacker keeps submitting: even-indexed ones sign over the last ring that contained their key, odd-indexed ones over the current ring from a position that is not theirs.
     eval_fn: "callable | None" = None,  # FIX.md F21 (2026-11-17): optional (round_idx, w_t) -> dict|float callback, called once per successfully-completed round, right after this round's w_t is applied -- result stored under history[-1]["eval"]. Lets a caller get an accuracy-vs-round curve (the standard convergence-curve benchmark expected of an FL paper) without this module importing torch/eval logic itself: the caller's notebook already has evaluate_accuracy + model_shapes + the test set, so it closes over those and passes a thin wrapper. None -> no eval, no extra cost, existing callers (tests, attack notebooks that don't pass this) are unaffected. An exception from eval_fn is caught and logged, never allowed to abort training -- an eval bug must not cost a round of already-paid-for GPU + crypto work.
     f7f_share_threshold: int = 4,  # FIX.md F7f (2026-11-15): a SEPARATE, low Shamir threshold for F7f's subgroup reconstruction during bisection -- NEVER the main secagg_share_threshold. The main threshold (default (2n/3)+1, a super-majority chosen for the WHOLE round's dropout/collusion resistance) is almost always bigger than any bisection-floor-sized subgroup, so reusing it for F7f made every leaf group unverifiable and therefore automatically "suspect" regardless of guilt (Gate E caught this: an innocent client got banned, the real cheater never did). This threshold governs a SECOND, independent Shamir sharing of each client's secrets, used ONLY during F7f's subgroup checks -- the main round's security is untouched by this value.
     anon_transport: bool = False,  # FIX.md 2026-12-05 (mixnet in the round): True -> every phase-1 payload, phase-2 payload and post-acceptance blinding reveal crosses a fresh 3-hop onion mix cascade (fl/anon_transport.py) and the server verifies the copies that come out the far end, unordered and unlabeled. False -> previous in-process hand-off (default, unchanged behaviour).
@@ -555,6 +559,10 @@ def run_training_loop(
         "cheater_force_delta and cheater_delta_transform are mutually exclusive -- "
         "pass at most one (see either parameter's docstring above)."
     )
+    assert attack_schedule is None or (cheater_force_delta is None and cheater_delta_transform is None), (
+        "attack_schedule is mutually exclusive with cheater_force_delta and cheater_delta_transform.")
+    if revocations is not None and [p.b for p in revocations.base_ring] != [p.b for p in ring]:
+        raise ValueError("revocations.base_ring must be this run's published ring")
     if suspect_tracker is None:
         suspect_tracker = SuspectTracker()
     # FIX.md F6: local-training hyperparameters now come from CFG's
@@ -630,6 +638,11 @@ def run_training_loop(
         threshold = resume_from["threshold"]
         history = resume_from["history"]
         suspect_tracker = resume_from["suspect_tracker"]
+        _saved_reg = resume_from.get("revocations")
+        if (_saved_reg is None) != (revocations is None):
+            raise ValueError("checkpoint and this call disagree on whether revocation is on")
+        if _saved_reg is not None:
+            revocations.restore(_saved_reg)
         start_round = resume_start_round(resume_from)
         if verbose and start_round != resume_from["round"] + 1:
             print(f"WARNING: checkpoint says round {resume_from['round']} but history ends at "
@@ -681,7 +694,29 @@ def run_training_loop(
         # FIX.md F7f: clients the tracker has banned or currently has
         # quarantined sit this round out entirely -- they submit nothing,
         # rather than being excluded later at the verification stage.
-        eligible_this_round = suspect_tracker.eligible(range(n_clients))
+        # FIX.md 2026-12-30: the round's ring follows from the posted openings.
+        # `roster` = the clients whose key is in it; everyone on it masks
+        # against, and shares secrets with, the roster only.
+        if revocations is None:
+            ring_t, _revoked = ring, set()
+        else:
+            if not revocations.verify_all():
+                raise RuntimeError("a posted revocation does not verify; honest clients do not sign over this ring")
+            ring_t = revocations.ring_for_round(t_round)
+            _revoked = set(revocations.revoked_positions(t_round))
+        roster = [i for i in range(n_clients) if i not in _revoked]
+        _ring_pos = {i: pos for pos, i in enumerate(roster)}
+        _stale_ring = ring if not _revoked else revocations.ring_for_round(
+            min(o.round_opened for o in revocations.openings))
+        round_share_t = (share_t if secagg_share_threshold is not None or not _revoked
+                         else (2 * len(roster)) // 3 + 1)
+        _not_banned = set(suspect_tracker.eligible(range(n_clients)))
+        # A revoked client has no place in the protocol; in an attack
+        # simulation it keeps sending anyway, and V1 has to stop it.
+        eligible_this_round = [i for i in range(n_clients) if i in _not_banned
+                               and (i not in _revoked or i in _cheater_indices)]
+        _attack_now = ({} if attack_schedule is None else
+                       {i: attack_schedule(t_round, i, i in _revoked) for i in _cheater_indices})
         if verbose and len(eligible_this_round) < n_clients:
             excluded_this_round = sorted(set(range(n_clients)) - set(eligible_this_round))
             print(f"  round {t_round}: {excluded_this_round} sitting out "
@@ -709,7 +744,7 @@ def run_training_loop(
         # round's unmask_provider never touches these.
         accountability_self_mask_shares_held = {}
         accountability_blinding_shares_held = {}
-        holder_ids = list(range(1, n_clients + 1))
+        holder_ids = [i + 1 for i in roster]
         # FIX.md F5: q_k and x_k go here instead of staying on the
         # submissions, so peak RAM stops scaling with n_clients. Closed
         # in the `finally` below -- an aborted round must not leave
@@ -726,22 +761,39 @@ def run_training_loop(
             pairwise_mask_cache_this_round = None
             _clip_factors_this_round = {}  # EVALUATION ONLY: client index -> clip factor (honest, sampled)
             for client_idx in eligible_this_round:
+                if client_idx not in _revoked:
+                    _sign_ring, _sign_pos = ring_t, _ring_pos[client_idx]
+                elif client_idx % 2 == 0:      # the last ring that still held its key: a valid signature, wrong ring
+                    _sign_ring = _stale_ring
+                    _sign_pos = next(p for p, pk in enumerate(_stale_ring) if pk.b == ring[client_idx].b)
+                else:                          # the current ring, from a position that is not its own
+                    _sign_ring, _sign_pos = ring_t, client_idx % len(ring_t)
                 ctx = ClientRoundContext(
-                    keys=ClientKeys(sk=client_sks[client_idx], pk=ring[client_idx], index=client_idx),
-                    ring=ring,
-                    pairwise_secrets=pairwise_secrets[client_idx],
+                    keys=ClientKeys(sk=client_sks[client_idx], pk=ring[client_idx], index=client_idx,
+                                    ring_index=_sign_pos),
+                    ring=_sign_ring,
+                    pairwise_secrets=(pairwise_secrets[client_idx] if not _revoked else
+                                      {j: s for j, s in pairwise_secrets[client_idx].items() if j not in _revoked}),
                     self_mask_secret_int=new_self_mask_secret(),
                     blinding_self_mask_secret_int=new_self_mask_secret(),
                     model_dim=model_dim,
                 )
                 ctx_by_client[client_idx] = ctx
-                self_mask_shares_held[client_idx] = share_self_mask_secret(ctx, holder_ids, share_t)
-                blinding_self_mask_shares_held[client_idx] = share_blinding_self_mask_secret(ctx, holder_ids, share_t)
+                self_mask_shares_held[client_idx] = share_self_mask_secret(ctx, holder_ids, round_share_t)
+                blinding_self_mask_shares_held[client_idx] = share_blinding_self_mask_secret(ctx, holder_ids, round_share_t)
                 # FIX.md F7f: SAME two secrets, SECOND independent sharing at
                 # the low f7f_share_threshold -- see this function's docstring
                 # on f7f_share_threshold for why this must not reuse share_t.
                 accountability_self_mask_shares_held[client_idx] = share_self_mask_secret(ctx, holder_ids, f7f_share_threshold)
                 accountability_blinding_shares_held[client_idx] = share_blinding_self_mask_secret(ctx, holder_ids, f7f_share_threshold)
+
+                _planned = _attack_now.get(client_idx)
+                _force = cheater_force_delta if client_idx in _cheater_indices else None
+                _transform = cheater_delta_transform if client_idx in _cheater_indices else None
+                if isinstance(_planned, np.ndarray):
+                    _force = _planned
+                elif _planned is not None:
+                    _transform = _planned
 
                 def _sink(q_k, masked, _k=client_idx):
                     store.put(("q", _k), q_k)
@@ -753,11 +805,10 @@ def run_training_loop(
                     batch_size=batch_size, momentum=momentum,
                     _sim_pairwise_mask_cache=pairwise_mask_cache_this_round,
                     vector_sink=_sink,
-                    _force_delta=(cheater_force_delta if client_idx in _cheater_indices else None),
+                    _force_delta=_force,
                     _delta_transform=(
-                        (lambda d, _bt=bound_in_update_units(threshold.B_t, ctx.quant_bits): cheater_delta_transform(d, _bt))
-                        if (client_idx in _cheater_indices and cheater_delta_transform is not None)
-                        else None
+                        (lambda d, _bt=bound_in_update_units(threshold.B_t, ctx.quant_bits), _f=_transform: _f(d, _bt))
+                        if _transform is not None else None
                     ),
                     clip_norm_q=(clip_target(threshold.B_t, clip_margin) if bound_rule == "median_clip" else None),
                     eval_sink=_clip_factors_this_round,
@@ -805,6 +856,7 @@ def run_training_loop(
                         client_idx in _cheater_indices
                         and cheater_force_delta is None
                         and cheater_delta_transform is None
+                        and attack_schedule is None
                     ),
                 )
             _t_phase2 = time.time() - _t_phase2_start
@@ -845,7 +897,7 @@ def run_training_loop(
                     policy.release_pairwise_seed(k)
                     for j in accepted_idx:
                         seeds[(j, k)] = pairwise_round_seed(pairwise_secrets[j][k], _rho)
-                return UnmaskingMaterial(shares, seeds, share_t, blinding_shares)
+                return UnmaskingMaterial(shares, seeds, round_share_t, blinding_shares)
 
             def blame_material_provider(group, _held=accountability_self_mask_shares_held,
                                          _bheld=accountability_blinding_shares_held,
@@ -894,7 +946,7 @@ def run_training_loop(
                 group_set = set(group)
                 if len(group) < _acc_t:
                     return None
-                outside = [k for k in range(n_clients) if k not in group_set]
+                outside = [k for k in roster if k not in group_set]
                 straddling = {}
                 for j in group:
                     for k in outside:
@@ -921,7 +973,8 @@ def run_training_loop(
                                 # divided by len(accepted), which counts the
                                 # ~(1-p)*n dummy (q_k=0) submissions and
                                 # shrinks every update by ~1/p.
-                                sampling_rate=sampling_rate, pk_trace=pk_trace)
+                                sampling_rate=sampling_rate, pk_trace=pk_trace,
+                                ring=ring_t, roster=roster)
             _t_verify = time.time() - _t_verify_start
 
             _transport_equivalence = None
@@ -936,7 +989,8 @@ def run_training_loop(
                                     sketch_projector=TorchSketchProjector(seed=sigma_t, m=sketch_m, d=model_dim),
                                     blame_material_provider=blame_material_provider,
                                     f7f_share_threshold=f7f_share_threshold,
-                                    sampling_rate=sampling_rate, pk_trace=pk_trace)
+                                    sampling_rate=sampling_rate, pk_trace=pk_trace,
+                                    ring=ring_t, roster=roster)
                 _transport_equivalence = _compare_round_outcomes(outcome, _direct)
                 _transport_equivalence["direct_verify_seconds"] = time.time() - _t_direct_start
                 _transport_equivalence["transported_verify_seconds"] = _t_verify
@@ -1030,6 +1084,11 @@ def run_training_loop(
             pseudonym_norm_pairs = []
             pseudonym_to_escrow = {}
             for i in eligible_this_round:
+                # FIX.md 2026-12-30: only a submission that passed V1 and V4 is
+                # proven to come from the pseudonym's owner; anything else must
+                # not add to its total (the holders apply the same rule).
+                if not escrow_bound_from_reasons(outcome.rejected_reasons.get(i)):
+                    continue
                 _pseudonym = phase1_by_client[i].key_image_epoch.b
                 pseudonym_norm_pairs.append((
                     _pseudonym,
@@ -1043,7 +1102,7 @@ def run_training_loop(
                 # docstring above.
                 pseudonym_to_escrow[_pseudonym] = phase1_by_client[i].escrow_ciphertext
             if evidence_board is not None:
-                from .bulletin import BoardEntry, escrow_bound_from_reasons
+                from .bulletin import BoardEntry
                 evidence_board.post_round(t_round, t_round // epoch_rounds, _evidence_B_t_this_round, [
                     BoardEntry(pseudonym=phase1_by_client[i].key_image_epoch.b,
                                v=int(phase2_by_client[i].sketch_commitment.v),
@@ -1111,6 +1170,8 @@ def run_training_loop(
                 "accepted_client_indices": outcome.accepted_client_indices,  # 2026-11-15: added alongside cheater_force_delta so a per-round attack's rejection is visible without re-deriving it from the count alone -- symmetric with the aborted branch above, which already logs this detail.
                 "rejected_reasons": outcome.rejected_reasons,  # client_index -> list[str]; empty dict on an all-honest round, matches the aborted branch's own key name
                 "v5_passed": audit.v5_passed,
+                "ring_size": len(ring_t),                   # keys this round's signatures were checked against
+                "revoked_client_indices": sorted(_revoked),  # EVALUATION ONLY (the server sees keys, not indices)
                 "f7e_passed": outcome.aggregate_sketch_check_passed,   # True / None (not run); False never reaches here, it aborts above
                 "aggregate_exact": aggregate_exact,
                 "B_t": threshold.B_t,
@@ -1172,7 +1233,7 @@ def run_training_loop(
             # hours of already-paid-for GPU + crypto work -- see
             # load_checkpoint()'s docstring for the resume path.
             if checkpoint_path and round_completed(history, t_round):
-                save_checkpoint(checkpoint_path, t_round, w_t, threshold, history, suspect_tracker)
+                save_checkpoint(checkpoint_path, t_round, w_t, threshold, history, suspect_tracker, revocations)
                 if on_checkpoint_saved is not None:
                     on_checkpoint_saved(checkpoint_path, t_round)
 

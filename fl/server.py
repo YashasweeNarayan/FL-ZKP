@@ -19,7 +19,7 @@ from fl.aggregation import real_contributor_count
 
 from crypto.clsag import verify_with_scopes, same_round_same_signer
 from crypto.rangeproof import verify_range, verify_recomposition, recompose_commitment
-from crypto.r_cons import verify_consistency, rcons_transcript, sampling_decision
+from crypto.r_cons import verify_consistency, rcons_transcript, sampling_decision, sketch_digest
 from fl import profiling as _prof
 from crypto.pedersen import commit_sum, verify_opening, commit as pedersen_commit, Commitment
 from crypto.ristretto import Scalar
@@ -54,8 +54,15 @@ def derive_B_t(previous_round_committed_norms: np.ndarray, kappa: float = 1.0) -
     return compute_threshold(previous_round_committed_norms, k=kappa)
 
 
-def check_V1_ring_signature(submission, rho_t: bytes, rho_e: bytes) -> bool:
-    """FIX.md F7a: the signed message now includes a hash of the
+def check_V1_ring_signature(submission, rho_t: bytes, rho_e: bytes, ring: list) -> bool:
+    """The signature must be over the CURRENT PUBLISHED ring (`ring`, never
+    the one the client attached), and the submission's two key images must
+    be the signature's own (FIX.md 2026-12-30). Without the first an
+    outsider, or a revoked client, signs over a ring of its choosing;
+    without the second a member signs with its real key but links and
+    escrows a throwaway one, which defeats V2 and tracing.
+
+    FIX.md F7a: the signed message now includes a hash of the
     client's masked vector (`submission.masked_vector_hash`), so this
     check (unchanged in mechanism -- still CLSAG verification) now
     ALSO attests that `masked_vector_hash` genuinely belongs with this
@@ -65,6 +72,11 @@ def check_V1_ring_signature(submission, rho_t: bytes, rho_e: bytes) -> bool:
     shape, not silently accepted under the old one.
     """
     sig = submission.ring_signature
+    if [p.b for p in sig.ring] != [p.b for p in ring]:
+        return False
+    if (sig.key_image_round.b != submission.key_image_round.b
+            or sig.key_image_epoch.b != submission.key_image_epoch.b):
+        return False
     message = (
         submission.commitment_point.b
         + submission.escrow_ciphertext.c1.b
@@ -151,7 +163,8 @@ def check_V4_consistency(submission, phase2, rho_t: bytes, rho_e: bytes, pk_trac
     return verify_consistency(
         phase2.identity_binding_proof, submission.key_image_round, submission.key_image_epoch,
         submission.escrow_ciphertext, rho_t, rho_e, pk_trace,
-        rcons_transcript(submission.commitment_point, submission.masked_vector_hash), vrf_alpha=vrf_alpha)
+        rcons_transcript(submission.commitment_point, submission.masked_vector_hash,
+                         sketch_digest(phase2.sketch_commitment, phase2.masked_y_blindings)), vrf_alpha=vrf_alpha)
 
 
 def check_V6_sampling(phase2, sampling_rate: float) -> str | None:
@@ -177,12 +190,15 @@ def check_V6_sampling(phase2, sampling_rate: float) -> str | None:
 def verify_submission(submission, phase2, rho_t: bytes, rho_e: bytes, vrf_alpha: bytes, B_t: float,
                        seen_key_images_this_round: set, sketch_dim: int, model_dim: int,
                        sigma_t: bytes, quant_bits: int = 16, density: float = 1.0 / 3.0,
-                       n_tests: int = 40, pk_trace=None, sampling_rate: float = 1.0) -> VerificationResult:
+                       n_tests: int = 40, pk_trace=None, sampling_rate: float = 1.0,
+                       ring: list = None) -> VerificationResult:
+    if not ring:
+        raise ValueError("verify_submission: the current published ring is required for V1")
     if pk_trace is None:
         raise ValueError("verify_submission: pk_trace is required for V4 (R_cons)")
     reasons = []
     _t0 = _prof.now()
-    if not check_V1_ring_signature(submission, rho_t, rho_e):
+    if not check_V1_ring_signature(submission, rho_t, rho_e, ring):
         reasons.append("V1_ring_signature_failed")
     _prof.add("server.V1", _t0)
     _t0 = _prof.now()
@@ -208,6 +224,11 @@ def verify_submission(submission, phase2, rho_t: bytes, rho_e: bytes, vrf_alpha:
         if v6 is not None:
             reasons.append(v6)
     _prof.add("server.V4_V6", _t0)
+    # FIX.md 2026-12-30: F7e needs every accepted client's masked blinding
+    # vector. A client that leaves it out would switch F7e off for the whole
+    # round and could hide any update behind an unrelated sketch.
+    if len(getattr(phase2, "masked_y_blindings", None) or ()) != sketch_dim:
+        reasons.append("F7e_masked_blindings_missing")
     return VerificationResult(accepted=(len(reasons) == 0), reasons_rejected=reasons)
 
 
@@ -418,6 +439,8 @@ def run_round(
     blame_material_provider=None,  # FIX.md F7f: callable(group) -> (partial_q, straddling_pair_seeds, group_blinding_self_mask_shares, group_share_threshold) or None. Omit to abort without attribution on an F7e failure.
     pk_trace=None,                 # 2026-12-05: the trace committee's escrow key; REQUIRED (V4 verifies the escrow under it)
     f7f_share_threshold: int = 4,  # FIX.md F7f (2026-11-15): bisection's min_group_size floor -- MUST be <= whatever threshold blame_material_provider's own subgroup reconstruction actually uses, or every leaf group becomes unverifiable regardless of guilt (see fl/round_loop.py's f7f_share_threshold docstring). NOT the main secagg share_threshold.
+    ring: list = None,             # REQUIRED: the current published ring (list[Point]); V1 compares every signature's ring with it
+    roster: list = None,           # client indices whose keys are in the ring, i.e. those the accepted clients masked against. None -> all of range(n_clients). A revoked client is not on it.
 ) -> RoundOutcome:
     if sketch_dim is None or sigma_t is None:
         raise ValueError(
@@ -449,7 +472,7 @@ def run_round(
         result = verify_submission(submission, phase2, rho_t, rho_e, vrf_alpha, B_t, seen_key_images,
                                     sketch_dim=sketch_dim, model_dim=model_dim, sigma_t=sigma_t,
                                     quant_bits=quant_bits, density=density, n_tests=n_tests,
-                                    pk_trace=pk_trace, sampling_rate=sampling_rate)
+                                    pk_trace=pk_trace, sampling_rate=sampling_rate, ring=ring)
         if result.accepted:
             seen_key_images.add(submission.key_image_round.b)
             accepted.append((client_index, submission))
@@ -562,7 +585,8 @@ def run_round(
     # aggregate whenever `submissions` is a strict subset of the full
     # client set -- `n_clients` (previously an unused parameter here) is
     # what makes that distinction available.
-    excluded_indices = [idx for idx in range(n_clients) if idx not in accepted_set]
+    excluded_indices = [idx for idx in (range(n_clients) if roster is None else roster)
+                        if idx not in accepted_set]
     material = unmask_provider(accepted_indices, excluded_indices)
     _t0 = _prof.now()
     try:
@@ -595,6 +619,10 @@ def run_round(
         sketch_projector, blame_material_provider, f7f_share_threshold,
     )
     _prof.add("server.F7e", _t0)
+    if sketch_ok is None:
+        # Not checked is not passed: an unverified aggregate is never applied.
+        return RoundOutcome(aborted=True, abort_reason=f"F7e could not run: {sketch_detail}",
+                            rejected_reasons=rejected_reasons, accepted_client_indices=accepted_indices)
     if sketch_ok is False:
         # ABORT rather than apply: an aggregate that fails this check is
         # not the sum of what was committed, which is the same class of

@@ -162,4 +162,5 @@ def test_unbound_escrow_cannot_be_opened(world):
                                                          escrow_bound=False)])
     req = OpeningRequest(EPOCH, w["pseud"][a], board.recompute_total(w["pseud"][a], EPOCH), w["cert"], esc)
     chk = holder_check_request(req, board, R, P, ALPHA)
-    assert chk.recomputed_total > chk.theta and not chk.ok
+    assert chk.recomputed_total == 0.0 and not chk.ok      # and it adds no evidence either
+    assert any("escrow" in r for r in chk.reasons)
