@@ -193,7 +193,7 @@ def test_assertion_does_not_fire_with_only_force_delta():
     # assertion did not fire for this single-param case: if it had,
     # we'd see AssertionError here instead, since the assert runs
     # strictly before flatten_state_dict.
-    with pytest.raises(RuntimeError, match="torch"):
+    with pytest.raises((RuntimeError, AttributeError), match="torch|state_dict"):   # model=None fails after the assertion, with or without torch
         run_training_loop(
             model=None,
             model_dim=MODEL_DIM,
@@ -211,7 +211,7 @@ def test_assertion_does_not_fire_with_only_force_delta():
 
 
 def test_assertion_does_not_fire_with_only_delta_transform():
-    with pytest.raises(RuntimeError, match="torch"):
+    with pytest.raises((RuntimeError, AttributeError), match="torch|state_dict"):   # model=None fails after the assertion, with or without torch
         run_training_loop(
             model=None,
             model_dim=MODEL_DIM,

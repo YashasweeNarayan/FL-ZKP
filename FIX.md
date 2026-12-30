@@ -5127,3 +5127,54 @@ no session past 12 h, the crashed run resumed, same model-init RNG draw for
 a seed in every notebook and session. The simulation found a bug, fixed
 before delivery: with a clone that tracks only main, a rejected push's
 `git fetch origin <branch>` left origin/<branch> stale, so every retry failed.
+
+## 2026-12-30: revocation takes effect in training; five verification gaps closed (branch revocation; runs NOT done yet)
+
+**Revocation.** Until now an opened key left only the ring used for the
+residual-anonymity count; opened attackers kept signing over the full ring
+and were rejected by V3/V6 every round. fl/revocation.py::RevocationRegister
+derives each round's ring from the posted openings (each re-verified: t_c
+Chaum-Pedersen partials, key in the ring): a key opened in round r is out of
+the ring, the pairwise masks and the share holders from round r + 1, and the
+secret-sharing threshold follows the roster (floor(2n'/3) + 1). Clients check
+the same openings before signing over a shorter ring, so the server cannot
+shrink an anonymity set on its own. A checkpoint keeps the register, and
+resuming with fresh keys is refused, since it would readmit everyone.
+
+**Gaps found while building it.** Each was confirmed by running the attack
+against the previous code, and each now has a test:
+
+1. V1 verified the signature over the ring attached to it and never compared
+   that ring with the published one: an outsider signing over its own ring
+   passed V1 and V4. Now V1 requires the current published ring.
+2. V1 did not compare the submission's key images with the signature's: a
+   member could sign with its key but link and escrow a throwaway key, which
+   defeats V2 and makes an opening name nobody. Now they must be equal.
+3. R_cons bound c_k and h(x_k) but not the sketch, so anyone could attach a
+   sketch with a huge public v to an honest client's submission. The R_cons
+   transcript (v3) now also hashes the sketch commitments, v and the masked
+   blinding vector (crypto/r_cons.py::sketch_digest).
+4. Submissions that failed V1 or V4 still added evidence to the pseudonym
+   they claimed, on the server and in the holders' recomputation. Only
+   V1/V4-verified entries count now, and a pseudonym counts once per round
+   (its largest entry), so replaying a submission adds nothing.
+5. A client that omitted its masked blinding vector made F7e "not run", and
+   the round went on: an A1-scale update behind an unrelated sketch was
+   accepted. Such a submission is now rejected, and a round whose F7e check
+   cannot run is aborted.
+
+**Do earlier results stand?** Yes for what they measured. In every recorded
+run all clients signed over the published ring with their own key images,
+attached their own sketch and sent their blindings, so none of the new
+rejections would have fired. The paper must describe 3 (R_cons statement),
+and the runs of Table 4 predate these checks.
+
+**Runs built:** notebooks/revocation/RUN_REVOCATION_{config}.ipynb (builder
+notebooks/_build_revocation_runs.py), 4 configurations x seeds 1-3, 20
+rounds, 7 attackers: honest in rounds 0-4, model replacement in round 5,
+then sign flips clipped to an honest size, which V3 accepts, so that after
+revocation only V1 can stop them. Results branch: results-revocation.
+
+Tests: tests/test_revocation.py, 13 tests, including a 12-client training run
+with the counterfactual (without revocation the same attackers' sign flips
+are accepted again).
